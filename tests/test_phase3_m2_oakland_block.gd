@@ -183,12 +183,11 @@ func _run() -> void:
 	_assert(prev_inst.get_node_or_null("OaklandWorld") != null, "oakland_dev_preview must instance OaklandWorld")
 	_free_node(prev_inst)
 
-	# 6. Verify online-only main.tscn separation & clean project.godot (no M3 input mappings yet)
+	# 6. Verify online-only main.tscn separation (dev preview stays strictly separate from boot/client entry)
 	var main_tscn_txt := FileAccess.get_file_as_string("res://scenes/boot/main.tscn")
 	_assert(main_tscn_txt.find("oakland_dev_preview") == -1, "main.tscn must NEVER reference oakland_dev_preview.tscn")
 	var client_app_txt := FileAccess.get_file_as_string("res://scripts/client/client_app.gd")
 	_assert(client_app_txt.find("oakland_dev_preview") == -1, "client_app.gd must NEVER reference oakland_dev_preview.tscn")
-	_assert(not InputMap.has_action("move_forward") and not InputMap.has_action("player_move_forward"), "Milestone 3 locomotion input actions must NOT be added to project.godot yet")
 
 	await process_frame
 

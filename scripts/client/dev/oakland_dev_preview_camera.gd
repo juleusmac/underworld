@@ -32,6 +32,8 @@ func _notification(what: int) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
+	if not current:
+		return
 	if event is InputEventMouseButton:
 		var mouse_btn: InputEventMouseButton = event as InputEventMouseButton
 		if mouse_btn.button_index == MOUSE_BUTTON_RIGHT:
@@ -60,6 +62,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _process(delta: float) -> void:
+	if not current:
+		return
 	var move_input := Vector3.ZERO
 	if Input.is_key_pressed(KEY_W) or Input.is_key_pressed(KEY_UP):
 		move_input.z -= 1.0
