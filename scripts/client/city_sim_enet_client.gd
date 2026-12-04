@@ -304,7 +304,7 @@ func ingest_decoded_snapshot_chunk(snap: Dictionary) -> void:
 	var s_tick := int(snap.get("server_tick", 0))
 	_paused = bool(snap.get("paused", false))
 
-	if not _has_self_snapshot or SimProtocol.is_seq_newer(s_tick, _latest_self_tick) or s_tick == _latest_self_tick:
+	if not _has_self_snapshot or SimProtocol.is_seq_newer(s_tick, _latest_self_tick):
 		_latest_self_tick = s_tick
 		_has_self_snapshot = true
 		var self_st: Dictionary = snap.get("self_state", {}) as Dictionary

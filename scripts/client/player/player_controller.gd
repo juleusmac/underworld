@@ -165,6 +165,7 @@ func _process_online_physics(delta: float, cfg: Dictionary) -> void:
 			"cam_yaw": cam_yaw,
 			"sprint": _cmd_accum_sprint,
 			"jump": _cmd_accum_jump,
+			"prev_jump_held": bool(_kin_state.get("prev_jump_held", false)),
 			"post_pos": global_position,
 			"post_vel": velocity
 		})
@@ -230,13 +231,16 @@ func apply_authoritative_snapshot(snap: Dictionary) -> void:
 			break
 
 	var err_dist := 0.0
+	var ack_prev_jump := false
 	if ack_idx >= 0:
 		var pred_at_ack: Vector3 = _pred_history[ack_idx]["post_pos"] as Vector3
+		ack_prev_jump = bool(_pred_history[ack_idx].get("prev_jump_held", false))
 		err_dist = pred_at_ack.distance_to(server_pos)
 		_pred_history = _pred_history.slice(ack_idx + 1)
 	else:
 		# No matching ack (initial snapshot or older than ring): compare directly & trim older
-		while not _pred_history.is_empty() and int(_pred_history[0]["seq"]) <= ack_seq:
+		while not _pred_history.is_empty() and not SimProtocol.is_seq_newer(int(_pred_history[0]["seq"]), ack_seq):
+			ack_prev_jump = bool(_pred_history[0].get("prev_jump_held", false))
 			_pred_history.pop_front()
 		if _pred_history.is_empty():
 			err_dist = global_position.distance_to(server_pos)
@@ -251,19 +255,28 @@ func apply_authoritative_snapshot(snap: Dictionary) -> void:
 	if sub_dt <= 0.001:
 		sub_dt = SimProtocol.SIM_TICK_DT
 	var substeps := maxi(1, roundi(SimProtocol.SIM_TICK_DT / sub_dt))
+	var server_flags := int(snap.get("flags", 0))
+	var server_grounded := (server_flags & SimProtocol.STATE_GROUNDED) != 0
 
 	# Authoritative reset: server always wins
 	global_position = server_pos
 	velocity = server_vel
+	if server_grounded:
+		floor_snap_length = floor_snap_m
+		apply_floor_snap()
 
 	if err_dist > reconcile_snap_threshold_m:
 		_pred_history.clear()
+		_kin_state["coyote_timer"] = coyote_time_s if server_grounded else 0.0
+		_kin_state["prev_jump_held"] = ack_prev_jump
 		_visual_err_offset = Vector3.ZERO
 		_reconcile_snap_count += 1
 		return
 
-	# Replay unacknowledged predictions over authoritative server state
+	# Replay unacknowledged predictions over authoritative server state cleanly
 	var replay_state := _kin_state.duplicate()
+	replay_state["coyote_timer"] = coyote_time_s if server_grounded else 0.0
+	replay_state["prev_jump_held"] = ack_prev_jump
 	for entry: Dictionary in _pred_history:
 		for _s: int in range(substeps):
 			PlayerKinematics.step_body(
