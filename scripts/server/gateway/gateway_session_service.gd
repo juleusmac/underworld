@@ -172,6 +172,14 @@ func claim_join_ticket(
 
 		var lease_id := String(lease["lease_id"])
 		var char_id := int(lease["character_id"])
+		var was_transfer := (st == "transferring")
+		if was_transfer:
+			var upd_city := store.execute(
+				"UPDATE characters SET current_city_id = ?, updated_at = ? WHERE id = ?;",
+				[clean_city, ts, char_id]
+			)
+			if not upd_city:
+				return {"ok": false, "error": store.get_last_error()}
 		var upd_ok := store.execute(
 			"UPDATE session_leases SET join_ticket_hash = '', state = 'active', heartbeat_at = ?, expires_at = ? WHERE lease_id = ?;",
 			[ts, lease_expires_at, lease_id]
@@ -190,6 +198,7 @@ func claim_join_ticket(
 			"character_id": char_id,
 			"shard_id": clean_shard,
 			"city_id": clean_city,
+			"was_transfer": was_transfer,
 			"expires_at": lease_expires_at,
 			"character": snap["character"]
 		}
@@ -261,25 +270,30 @@ func begin_intra_shard_city_transfer(
 	checkpoint_patch: Dictionary = {},
 	ttl_seconds: int = DEFAULT_TICKET_TTL_SECONDS,
 	now_ts: int = -1,
-	request_id: String = ""
+	request_id: String = "",
+	expected_shard_id: String = ""
 ) -> Dictionary:
 	if _persistence == null or not _persistence.is_ready():
 		return {"ok": false, "error": "Gateway persistence is not ready."}
 
 	var clean_from := from_city_id.strip_edges()
 	var clean_to := to_city_id.strip_edges()
+	var clean_shard := expected_shard_id.strip_edges()
 	if not WorldTopology.is_valid_city_id(clean_from) or not WorldTopology.is_valid_city_id(clean_to):
 		return {"ok": false, "code": "ERR_INVALID_CITY", "error": "Invalid source or destination city."}
 	if clean_from == clean_to:
 		return {"ok": false, "code": "ERR_SAME_CITY", "error": "Source and destination city must differ."}
+	if not clean_shard.is_empty() and not WorldTopology.is_valid_shard_id(clean_shard):
+		return {"ok": false, "code": "ERR_INVALID_SHARD", "error": "Invalid official shard_id '%s'." % clean_shard}
 
 	var clean_lease := lease_id.strip_edges()
 	var ts := now_ts if now_ts >= 0 else int(Time.get_unix_time_from_system())
 	var ticket_expiry := ts + maxi(5, ttl_seconds)
 	var raw_ticket := _generate_token()
 	var ticket_hash := raw_ticket.sha256_text()
+	var expired_box := {"lease_id": ""}
 
-	return _persistence.execute_write("begin_intra_shard_city_transfer", func(store: SQLiteGatewayStore) -> Dictionary:
+	var res := _persistence.execute_write("begin_intra_shard_city_transfer", func(store: SQLiteGatewayStore) -> Dictionary:
 		var rows := store.query_rows(
 			"SELECT shard_id, city_id, state, expires_at FROM session_leases WHERE character_id = ? AND lease_id = ?;",
 			[character_id, clean_lease]
@@ -288,14 +302,29 @@ func begin_intra_shard_city_transfer(
 			return {"ok": false, "code": "ERR_INVALID_LEASE", "error": "Session lease not found."}
 
 		var lease: Dictionary = rows[0]
+		var shard_id := String(lease["shard_id"])
+		if not clean_shard.is_empty() and shard_id != clean_shard:
+			return {"ok": false, "code": "ERR_SHARD_MISMATCH", "error": "Lease shard '%s' does not match '%s'." % [shard_id, clean_shard]}
 		if String(lease["state"]) != "active":
 			return {"ok": false, "code": "ERR_LEASE_NOT_ACTIVE", "error": "Only active leases can initiate city transfer."}
 		if String(lease["city_id"]) != clean_from:
 			return {"ok": false, "code": "ERR_CITY_MISMATCH", "error": "Lease is in '%s', not '%s'." % [String(lease["city_id"]), clean_from]}
 		if int(lease["expires_at"]) <= ts:
+			expired_box["lease_id"] = clean_lease
 			return {"ok": false, "code": "ERR_LEASE_EXPIRED", "error": "Session lease expired."}
 
-		var shard_id := String(lease["shard_id"])
+		var char_rows := store.query_rows(
+			"SELECT shard_id, current_city_id FROM characters WHERE id = ?;",
+			[character_id]
+		)
+		if char_rows.is_empty():
+			return {"ok": false, "code": "ERR_CHARACTER_NOT_FOUND", "error": "Character not found."}
+		var ch: Dictionary = char_rows[0]
+		if String(ch["shard_id"]) != shard_id:
+			return {"ok": false, "code": "ERR_SHARD_MISMATCH", "error": "Character shard mismatch during transfer."}
+		if String(ch["current_city_id"]) != clean_from:
+			return {"ok": false, "code": "ERR_CITY_MISMATCH", "error": "Character is persisted in '%s', not '%s'." % [String(ch["current_city_id"]), clean_from]}
+
 		if _city_registry != null and not _city_registry.is_city_available(shard_id, clean_to, ts):
 			return {
 				"ok": false,
@@ -309,12 +338,8 @@ func begin_intra_shard_city_transfer(
 			if not cp_res.get("ok", false):
 				return cp_res
 
-		if not store.execute(
-			"UPDATE characters SET current_city_id = ?, updated_at = ? WHERE id = ?;",
-			[clean_to, ts, character_id]
-		):
-			return {"ok": false, "error": store.get_last_error()}
-
+		# Keep characters.current_city_id at clean_from until destination claims the transfer ticket,
+		# preventing a failed/expired handoff from stranding the character in an unvisited city.
 		if not store.execute(
 			"""UPDATE session_leases
 			SET city_id = ?, join_ticket_hash = ?, state = 'transferring', heartbeat_at = ?, expires_at = ?
@@ -330,9 +355,167 @@ func begin_intra_shard_city_transfer(
 			"to_city_id": clean_to,
 			"lease_id": clean_lease,
 			"join_ticket": raw_ticket,
+			"transfer_ticket": raw_ticket,
 			"expires_at": ticket_expiry
 		}
 	, request_id)
+	if not String(expired_box["lease_id"]).is_empty():
+		_purge_lease_by_id(String(expired_box["lease_id"]))
+	return res
+
+
+func abort_intra_shard_city_transfer(
+	character_id: int,
+	lease_id: String,
+	from_city_id: String,
+	expected_shard_id: String = "",
+	now_ts: int = -1,
+	lease_ttl_seconds: int = DEFAULT_LEASE_TTL_SECONDS
+) -> Dictionary:
+	if _persistence == null or not _persistence.is_ready():
+		return {"ok": false, "error": "Gateway persistence is not ready."}
+
+	var clean_lease := lease_id.strip_edges()
+	var clean_from := from_city_id.strip_edges()
+	var clean_shard := expected_shard_id.strip_edges()
+	if not WorldTopology.is_valid_city_id(clean_from):
+		return {"ok": false, "code": "ERR_INVALID_CITY", "error": "Invalid source city_id for transfer abort."}
+
+	var ts := now_ts if now_ts >= 0 else int(Time.get_unix_time_from_system())
+	var restored_expiry := ts + maxi(10, lease_ttl_seconds)
+	var expired_box := {"lease_id": ""}
+
+	var res := _persistence.execute_write("abort_intra_shard_city_transfer", func(store: SQLiteGatewayStore) -> Dictionary:
+		var rows := store.query_rows(
+			"SELECT account_id, shard_id, city_id, state, expires_at FROM session_leases WHERE character_id = ? AND lease_id = ?;",
+			[character_id, clean_lease]
+		)
+		if rows.is_empty():
+			return {"ok": false, "code": "ERR_INVALID_LEASE", "error": "Session lease not found."}
+
+		var lease: Dictionary = rows[0]
+		var shard_id := String(lease["shard_id"])
+		if not clean_shard.is_empty() and shard_id != clean_shard:
+			return {"ok": false, "code": "ERR_SHARD_MISMATCH", "error": "Abort lease shard mismatch."}
+
+		var st := String(lease["state"])
+		if st == "active":
+			if String(lease["city_id"]) != clean_from:
+				return {"ok": false, "code": "ERR_TRANSFER_ALREADY_COMPLETED", "error": "Destination city already completed the transfer."}
+			var already_snap := GatewayCharacterService.get_character_snapshot_in_tx(store, character_id)
+			if not already_snap.get("ok", false):
+				return already_snap
+			return {
+				"ok": true,
+				"already_restored": true,
+				"lease_id": clean_lease,
+				"account_id": int(lease["account_id"]),
+				"character_id": character_id,
+				"shard_id": shard_id,
+				"city_id": clean_from,
+				"expires_at": int(lease["expires_at"]),
+				"character": already_snap["character"]
+			}
+
+		if st != "transferring":
+			return {"ok": false, "code": "ERR_INVALID_TRANSFER_STATE", "error": "Lease state '%s' cannot abort transfer." % st}
+
+		if int(lease["expires_at"]) <= ts:
+			expired_box["lease_id"] = clean_lease
+			return {"ok": false, "code": "ERR_LEASE_EXPIRED", "error": "Transfer authorization already expired."}
+
+		var char_rows := store.query_rows("SELECT current_city_id FROM characters WHERE id = ?;", [character_id])
+		if char_rows.is_empty():
+			return {"ok": false, "code": "ERR_CHARACTER_NOT_FOUND", "error": "Character not found."}
+		if String(char_rows[0]["current_city_id"]) != clean_from:
+			return {"ok": false, "code": "ERR_TRANSFER_ALREADY_COMPLETED", "error": "Character ownership already moved to destination."}
+
+		if not store.execute(
+			"""UPDATE session_leases
+			SET city_id = ?, join_ticket_hash = '', state = 'active', heartbeat_at = ?, expires_at = ?
+			WHERE lease_id = ?;""",
+			[clean_from, ts, restored_expiry, clean_lease]
+		):
+			return {"ok": false, "error": store.get_last_error()}
+
+		var snap := GatewayCharacterService.get_character_snapshot_in_tx(store, character_id)
+		if not snap.get("ok", false):
+			return snap
+
+		return {
+			"ok": true,
+			"restored": true,
+			"lease_id": clean_lease,
+			"account_id": int(lease["account_id"]),
+			"character_id": character_id,
+			"shard_id": shard_id,
+			"city_id": clean_from,
+			"expires_at": restored_expiry,
+			"character": snap["character"]
+		}
+	)
+	if not String(expired_box["lease_id"]).is_empty():
+		_purge_lease_by_id(String(expired_box["lease_id"]))
+	return res
+
+
+func recover_stranded_transfer(account_id: int, character_id: int, now_ts: int = -1) -> Dictionary:
+	if _persistence == null or not _persistence.is_ready():
+		return {"ok": false, "error": "Gateway persistence is not ready."}
+
+	var ts := now_ts if now_ts >= 0 else int(Time.get_unix_time_from_system())
+	return _persistence.execute_write("recover_stranded_transfer", func(store: SQLiteGatewayStore) -> Dictionary:
+		var char_rows := store.query_rows(
+			"SELECT id, account_id, shard_id, current_city_id FROM characters WHERE id = ?;",
+			[character_id]
+		)
+		if char_rows.is_empty():
+			return {"ok": false, "code": "ERR_CHARACTER_NOT_FOUND", "error": "Character not found."}
+		var ch: Dictionary = char_rows[0]
+		if int(ch["account_id"]) != account_id:
+			return {"ok": false, "code": "ERR_CHARACTER_OWNERSHIP", "error": "Character does not belong to account."}
+
+		var rows := store.query_rows(
+			"SELECT lease_id, shard_id, city_id, state, expires_at FROM session_leases WHERE character_id = ?;",
+			[character_id]
+		)
+		if rows.is_empty():
+			return {
+				"ok": true,
+				"recovered": false,
+				"already_clear": true,
+				"character_id": character_id,
+				"shard_id": String(ch["shard_id"]),
+				"current_city_id": String(ch["current_city_id"])
+			}
+
+		var lease: Dictionary = rows[0]
+		var st := String(lease["state"])
+		if st != "transferring":
+			return {"ok": false, "code": "ERR_TRANSFER_NOT_PENDING", "error": "Character lease state is '%s', not transferring." % st}
+
+		var dest_shard := String(lease["shard_id"])
+		var dest_city := String(lease["city_id"])
+		var is_expired := int(lease["expires_at"]) <= ts
+		var dest_online := (_city_registry != null and _city_registry.is_city_available(dest_shard, dest_city, ts))
+		if not is_expired and dest_online:
+			return {
+				"ok": false,
+				"code": "ERR_TRANSFER_IN_PROGRESS",
+				"error": "Transfer to %s/%s is still active while destination is ONLINE." % [dest_shard, dest_city]
+			}
+
+		if not store.execute("DELETE FROM session_leases WHERE character_id = ?;", [character_id]):
+			return {"ok": false, "error": store.get_last_error()}
+
+		return {
+			"ok": true,
+			"recovered": true,
+			"character_id": character_id,
+			"shard_id": String(ch["shard_id"]),
+			"current_city_id": String(ch["current_city_id"])
+		}
+	)
 
 
 func release_lease(

@@ -9,6 +9,9 @@ var _peers: Array[Dictionary] = []
 var _next_peer_seq: int = 0
 var _active_players: Dictionary = {} # character_id (int) -> Dictionary
 var _peer_to_character: Dictionary = {} # peer_id (String) -> int
+var _pending_state_patches: Dictionary = {} # character_id (int) -> Dictionary
+var _pending_outgoing_transfers: Dictionary = {} # character_id (int) -> Dictionary
+var _in_flight_transfers: Dictionary = {} # character_id (int) -> bool
 var _last_error: String = ""
 var _post_claim_test_hook: Callable = Callable()
 
@@ -76,6 +79,36 @@ func get_active_player_record(character_id: int) -> Dictionary:
 	if not _active_players.has(character_id):
 		return {}
 	return (_active_players[character_id] as Dictionary).duplicate(true)
+
+
+func set_active_player_position(character_id: int, position: Vector3) -> Dictionary:
+	if not _active_players.has(character_id):
+		return {"ok": false, "code": "ERR_CHARACTER_NOT_SPAWNED", "error": "Character %d is not spawned in city." % character_id}
+	var rec: Dictionary = _active_players[character_id]
+	rec["last_position"] = position
+	return {"ok": true}
+
+
+func stage_authoritative_state_patch(character_id: int, patch: Dictionary) -> Dictionary:
+	if not _active_players.has(character_id):
+		return {"ok": false, "code": "ERR_CHARACTER_NOT_SPAWNED", "error": "Character %d is not spawned in city." % character_id}
+	var cur: Dictionary = (_pending_state_patches.get(character_id, {}) as Dictionary).duplicate(true)
+	for k_var: Variant in patch.keys():
+		var k := String(k_var)
+		if k == "delta_cash_cents" or k == "delta_bank_cents":
+			cur[k] = int(cur.get(k, 0)) + int(patch[k])
+		else:
+			cur[k] = patch[k]
+	if patch.has("pos_x") or patch.has("pos_y") or patch.has("pos_z"):
+		var rec: Dictionary = _active_players[character_id]
+		var prev_pos: Vector3 = rec.get("last_position", CitySpawnContract.get_default_spawn_position(_controller.city_id))
+		rec["last_position"] = Vector3(
+			float(patch.get("pos_x", prev_pos.x)),
+			float(patch.get("pos_y", prev_pos.y)),
+			float(patch.get("pos_z", prev_pos.z))
+		)
+	_pending_state_patches[character_id] = cur
+	return {"ok": true}
 
 
 func prepare_spawn_from_claim(claim_data: Dictionary, client_peer_id: String = "direct") -> Dictionary:
@@ -190,6 +223,144 @@ func enter_with_ticket(client_peer_id: String, enter_request: Dictionary) -> Dic
 	return prep
 
 
+func begin_character_transfer(client_peer_id: String, transfer_request: Dictionary) -> Dictionary:
+	if _controller == null or not _controller.is_registered():
+		return {"ok": false, "code": "ERR_CITY_NOT_READY", "error": "City node is not registered and ONLINE."}
+
+	var req_check := CityEntryProtocol.validate_client_request(transfer_request)
+	if not req_check.get("ok", false):
+		return req_check
+	if String(transfer_request.get("message_type", "")) != CityEntryProtocol.MSG_CITY_TRANSFER:
+		return {"ok": false, "code": "ERR_INVALID_REQUEST", "error": "Expected city_transfer request."}
+
+	var payload: Dictionary = transfer_request["payload"]
+	var char_id := int(payload["character_id"])
+	var to_city := String(payload["to_city_id"]).strip_edges()
+
+	if _in_flight_transfers.has(char_id):
+		return {"ok": false, "code": "ERR_TRANSFER_IN_PROGRESS", "error": "Transfer for character %d is already executing." % char_id}
+
+	if _pending_outgoing_transfers.has(char_id):
+		var pending_rec: Dictionary = _pending_outgoing_transfers[char_id]
+		if client_peer_id.is_empty() or String(pending_rec.get("peer_id", "")) == client_peer_id:
+			return {"ok": false, "code": "ERR_TRANSFER_IN_PROGRESS", "error": "Transfer for character %d is already in progress." % char_id}
+		return {"ok": false, "code": "ERR_UNAUTHORIZED_TRANSFER", "error": "Peer does not own active character %d." % char_id}
+
+	if not client_peer_id.is_empty() and int(_peer_to_character.get(client_peer_id, 0)) != char_id:
+		return {"ok": false, "code": "ERR_UNAUTHORIZED_TRANSFER", "error": "Peer does not own active character %d." % char_id}
+
+	if not _active_players.has(char_id):
+		return {"ok": false, "code": "ERR_CHARACTER_NOT_SPAWNED", "error": "Character %d is not spawned in city." % char_id}
+
+	if not WorldTopology.is_valid_city_id(to_city):
+		return {"ok": false, "code": "ERR_INVALID_CITY", "error": "Unsupported destination city '%s'." % to_city}
+	if to_city == _controller.city_id:
+		return {"ok": false, "code": "ERR_SAME_CITY", "error": "Cannot transfer from '%s' to the same city." % to_city}
+
+	var rec: Dictionary = _active_players[char_id]
+	var lease_id := String(rec["lease_id"])
+	var account_id := int(rec["account_id"])
+	var pos: Vector3 = rec.get("last_position", CitySpawnContract.get_default_spawn_position(_controller.city_id))
+	var staged: Dictionary = (_pending_state_patches.get(char_id, {}) as Dictionary).duplicate(true)
+	var checkpoint_patch := CitySpawnContract.build_pose_checkpoint_patch(pos, staged)
+
+	_in_flight_transfers[char_id] = true
+	var gw_res := _controller.begin_player_transfer(
+		char_id,
+		lease_id,
+		to_city,
+		checkpoint_patch,
+		String(transfer_request.get("request_id", ""))
+	)
+	_in_flight_transfers.erase(char_id)
+
+	if not gw_res.get("ok", false):
+		var err_code := String(gw_res.get("code", "ERR_TRANSFER_FAILED"))
+		if err_code in ["ERR_INSUFFICIENT_CASH", "ERR_INSUFFICIENT_BANK", "ERR_INVALID_PATCH"]:
+			_pending_state_patches.erase(char_id)
+		return {
+			"ok": false,
+			"code": err_code,
+			"error": String(gw_res.get("error", "Gateway rejected city transfer."))
+		}
+
+	# Remove source city session ownership immediately so source & destination never double-own the character.
+	_active_players.erase(char_id)
+	if not client_peer_id.is_empty() and _peer_to_character.get(client_peer_id, 0) == char_id:
+		_peer_to_character.erase(client_peer_id)
+	_pending_state_patches.erase(char_id)
+
+	var xfer_data: Dictionary = gw_res["data"]
+	var expires_at := int(xfer_data.get("expires_at", 0))
+	if not client_peer_id.is_empty():
+		_pending_outgoing_transfers[char_id] = {
+			"peer_id": client_peer_id,
+			"account_id": account_id,
+			"lease_id": lease_id,
+			"to_city_id": to_city,
+			"expires_at": expires_at
+		}
+
+	return {
+		"ok": true,
+		"transfer": {
+			"transfer_ticket": String(xfer_data["transfer_ticket"]),
+			"character_id": char_id,
+			"shard_id": String(xfer_data["shard_id"]),
+			"from_city_id": String(xfer_data["from_city_id"]),
+			"to_city_id": String(xfer_data["to_city_id"]),
+			"destination_host": String(xfer_data["destination_host"]),
+			"destination_port": int(xfer_data["destination_port"]),
+			"expires_at": expires_at
+		}
+	}
+
+
+func abort_character_transfer(client_peer_id: String, abort_request: Dictionary) -> Dictionary:
+	if _controller == null or not _controller.is_registered():
+		return {"ok": false, "code": "ERR_CITY_NOT_READY", "error": "City node is not registered and ONLINE."}
+
+	var req_check := CityEntryProtocol.validate_client_request(abort_request)
+	if not req_check.get("ok", false):
+		return req_check
+	if String(abort_request.get("message_type", "")) != CityEntryProtocol.MSG_CITY_ABORT_TRANSFER:
+		return {"ok": false, "code": "ERR_INVALID_REQUEST", "error": "Expected city_abort_transfer request."}
+
+	var char_id := int(abort_request["payload"]["character_id"])
+	if not _pending_outgoing_transfers.has(char_id):
+		return {"ok": false, "code": "ERR_NO_PENDING_TRANSFER", "error": "No pending outgoing transfer found for character %d." % char_id}
+
+	var rec: Dictionary = _pending_outgoing_transfers[char_id]
+	if not client_peer_id.is_empty() and String(rec.get("peer_id", "")) != client_peer_id:
+		return {"ok": false, "code": "ERR_UNAUTHORIZED_TRANSFER", "error": "Peer does not own pending transfer for character %d." % char_id}
+
+	var lease_id := String(rec["lease_id"])
+	var ab_res := _controller.abort_player_transfer(
+		char_id,
+		lease_id,
+		"destination_handoff_failed",
+		String(abort_request.get("request_id", ""))
+	)
+	_pending_outgoing_transfers.erase(char_id)
+	if not ab_res.get("ok", false):
+		return {
+			"ok": false,
+			"code": String(ab_res.get("code", "ERR_TRANSFER_ABORT_FAILED")),
+			"error": String(ab_res.get("error", "Gateway rejected transfer abort."))
+		}
+
+	var prep := prepare_spawn_from_claim(ab_res["data"] as Dictionary, client_peer_id)
+	if not prep.get("ok", false):
+		_controller.release_player_lease(char_id, lease_id)
+		return prep
+
+	return {
+		"ok": true,
+		"restored": true,
+		"spawn": prep["client_spawn"]
+	}
+
+
 func leave_character(character_id: int, commit_pose: bool = true) -> Dictionary:
 	if not _active_players.has(character_id):
 		return {"ok": false, "code": "ERR_CHARACTER_NOT_SPAWNED", "error": "Character %d is not spawned in city." % character_id}
@@ -198,9 +369,12 @@ func leave_character(character_id: int, commit_pose: bool = true) -> Dictionary:
 	var lease_id := String(rec["lease_id"])
 	var peer_id := String(rec.get("peer_id", ""))
 	var pos: Vector3 = rec.get("last_position", CitySpawnContract.get_default_spawn_position(_controller.city_id))
-	var patch := CitySpawnContract.build_pose_checkpoint_patch(pos) if commit_pose else {}
+	var staged: Dictionary = (_pending_state_patches.get(character_id, {}) as Dictionary).duplicate(true)
+	var patch := CitySpawnContract.build_pose_checkpoint_patch(pos, staged) if commit_pose else {}
 
 	_active_players.erase(character_id)
+	_pending_state_patches.erase(character_id)
+	_pending_outgoing_transfers.erase(character_id)
 	if not peer_id.is_empty() and _peer_to_character.get(peer_id, 0) == character_id:
 		_peer_to_character.erase(peer_id)
 
@@ -209,7 +383,18 @@ func leave_character(character_id: int, commit_pose: bool = true) -> Dictionary:
 	return {"ok": true, "local_only": true}
 
 
+func _clear_pending_transfer_for_peer(peer_id: String) -> void:
+	if peer_id.is_empty():
+		return
+	for char_var: Variant in _pending_outgoing_transfers.keys().duplicate():
+		var char_id := int(char_var)
+		var rec: Dictionary = _pending_outgoing_transfers[char_id]
+		if String(rec.get("peer_id", "")) == peer_id:
+			_pending_outgoing_transfers.erase(char_id)
+
+
 func leave_by_peer(peer_id: String) -> void:
+	_clear_pending_transfer_for_peer(peer_id)
 	if not _peer_to_character.has(peer_id):
 		return
 	var char_id := int(_peer_to_character[peer_id])
@@ -221,6 +406,9 @@ func despawn_all_and_release() -> void:
 	for id_var: Variant in ids:
 		leave_character(int(id_var), true)
 	_peer_to_character.clear()
+	_pending_state_patches.clear()
+	_pending_outgoing_transfers.clear()
+	_in_flight_transfers.clear()
 
 
 func poll_clients() -> int:
@@ -322,5 +510,34 @@ func _handle_client_message(peer_id: String, req: Dictionary) -> Dictionary:
 				String(leave_res.get("code", "")),
 				String(leave_res.get("error", ""))
 			)
+		CityEntryProtocol.MSG_CITY_TRANSFER:
+			var xfer_res := begin_character_transfer(peer_id, req)
+			if not xfer_res.get("ok", false):
+				return CityEntryProtocol.make_response(
+					req_id,
+					msg_type,
+					false,
+					{},
+					String(xfer_res.get("code", "ERR_TRANSFER_FAILED")),
+					String(xfer_res.get("error", "City transfer failed."))
+				)
+			return CityEntryProtocol.make_response(req_id, msg_type, true, {
+				"transfer": xfer_res["transfer"]
+			})
+		CityEntryProtocol.MSG_CITY_ABORT_TRANSFER:
+			var ab_res := abort_character_transfer(peer_id, req)
+			if not ab_res.get("ok", false):
+				return CityEntryProtocol.make_response(
+					req_id,
+					msg_type,
+					false,
+					{},
+					String(ab_res.get("code", "ERR_TRANSFER_ABORT_FAILED")),
+					String(ab_res.get("error", "Failed aborting city transfer."))
+				)
+			return CityEntryProtocol.make_response(req_id, msg_type, true, {
+				"restored": true,
+				"spawn": ab_res["spawn"]
+			})
 		_:
 			return CityEntryProtocol.make_response(req_id, msg_type, false, {}, "ERR_UNKNOWN_MESSAGE", "Unsupported message.")

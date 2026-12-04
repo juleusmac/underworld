@@ -65,6 +65,16 @@ func leave_city(character_id: int) -> Dictionary:
 	return _send_and_wait(req)
 
 
+func transfer_city(character_id: int, to_city_id: String, extra_tamper_fields: Dictionary = {}, request_id: String = "") -> Dictionary:
+	var req := CityEntryProtocol.make_transfer_request(character_id, to_city_id, extra_tamper_fields, request_id)
+	return _send_and_wait(req)
+
+
+func abort_transfer(character_id: int, request_id: String = "") -> Dictionary:
+	var req := CityEntryProtocol.make_abort_transfer_request(character_id, request_id)
+	return _send_and_wait(req)
+
+
 func _send_and_wait(req: Dictionary) -> Dictionary:
 	var req_id := String(req.get("request_id", ""))
 	var msg_type := String(req.get("message_type", ""))

@@ -7,6 +7,8 @@ const PROTOCOL_VERSION := 1
 
 const MSG_CITY_ENTER := "city_enter"
 const MSG_CITY_LEAVE := "city_leave"
+const MSG_CITY_TRANSFER := "city_transfer"
+const MSG_CITY_ABORT_TRANSFER := "city_abort_transfer"
 
 
 static func make_enter_request(join_ticket: String, extra_fields: Dictionary = {}, request_id: String = "") -> Dictionary:
@@ -39,6 +41,42 @@ static func make_leave_request(character_id: int, request_id: String = "") -> Di
 	}
 
 
+static func make_transfer_request(
+	character_id: int,
+	to_city_id: String,
+	extra_fields: Dictionary = {},
+	request_id: String = ""
+) -> Dictionary:
+	var payload := extra_fields.duplicate(true)
+	payload["character_id"] = character_id
+	payload["to_city_id"] = to_city_id.strip_edges()
+	var req_id := request_id.strip_edges()
+	if req_id.is_empty():
+		req_id = GatewayProtocol.generate_request_id(MSG_CITY_TRANSFER)
+	return {
+		"protocol_version": PROTOCOL_VERSION,
+		"message_type": MSG_CITY_TRANSFER,
+		"request_id": req_id,
+		"timestamp": int(Time.get_unix_time_from_system()),
+		"payload": payload
+	}
+
+
+static func make_abort_transfer_request(character_id: int, request_id: String = "") -> Dictionary:
+	var req_id := request_id.strip_edges()
+	if req_id.is_empty():
+		req_id = GatewayProtocol.generate_request_id(MSG_CITY_ABORT_TRANSFER)
+	return {
+		"protocol_version": PROTOCOL_VERSION,
+		"message_type": MSG_CITY_ABORT_TRANSFER,
+		"request_id": req_id,
+		"timestamp": int(Time.get_unix_time_from_system()),
+		"payload": {
+			"character_id": character_id
+		}
+	}
+
+
 static func validate_client_request(request: Dictionary) -> Dictionary:
 	if int(request.get("protocol_version", -1)) != PROTOCOL_VERSION:
 		return {"ok": false, "code": "ERR_PROTOCOL_VERSION", "error": "Unsupported city entry protocol_version."}
@@ -61,6 +99,26 @@ static func validate_client_request(request: Dictionary) -> Dictionary:
 			return {"ok": false, "code": "ERR_INVALID_TICKET", "error": "join_ticket is required."}
 		return {"ok": true}
 	if msg_type == MSG_CITY_LEAVE:
+		if int(payload.get("character_id", 0)) <= 0:
+			return {"ok": false, "code": "ERR_INVALID_REQUEST", "error": "character_id must be positive."}
+		return {"ok": true}
+	if msg_type == MSG_CITY_TRANSFER:
+		var xfer_tamper := GatewayProtocol.reject_client_state_tampering(
+			payload,
+			["shard_id", "from_city_id", "city_id", "to_shard_id", "target_shard_id", "character", "spawn", "session_token", "join_ticket", "transfer_ticket"]
+		)
+		if not xfer_tamper.get("ok", false):
+			return xfer_tamper
+		if int(payload.get("character_id", 0)) <= 0:
+			return {"ok": false, "code": "ERR_INVALID_REQUEST", "error": "character_id must be positive."}
+		var dest := String(payload.get("to_city_id", "")).strip_edges()
+		if dest.is_empty() or not WorldTopology.is_valid_city_id(dest):
+			return {"ok": false, "code": "ERR_INVALID_CITY", "error": "Unsupported destination city '%s'." % dest}
+		return {"ok": true}
+	if msg_type == MSG_CITY_ABORT_TRANSFER:
+		var ab_tamper := GatewayProtocol.reject_client_state_tampering(payload)
+		if not ab_tamper.get("ok", false):
+			return ab_tamper
 		if int(payload.get("character_id", 0)) <= 0:
 			return {"ok": false, "code": "ERR_INVALID_REQUEST", "error": "character_id must be positive."}
 		return {"ok": true}

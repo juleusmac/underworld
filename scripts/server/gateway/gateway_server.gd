@@ -483,6 +483,83 @@ func handle_request(request: Dictionary, peer_id: String = "local", now_ts: int 
 				req_id
 			)
 			return _reply_from_service(req_id, msg_type, cp_res)
+		GatewayProtocol.MSG_BEGIN_CITY_TRANSFER:
+			var xfer_shard := String(request["shard_id"]).strip_edges()
+			var xfer_from := String(payload["from_city_id"]).strip_edges()
+			var xfer_to := String(payload["to_city_id"]).strip_edges()
+			var xfer_peer := _city_registry.verify_city_peer(xfer_shard, xfer_from, peer_id, now_ts)
+			if not xfer_peer.get("ok", false):
+				return _reply_from_service(req_id, msg_type, xfer_peer)
+			var xfer_patch: Dictionary = (payload.get("checkpoint_patch", {}) as Dictionary) if typeof(payload.get("checkpoint_patch", {})) == TYPE_DICTIONARY else {}
+			var xfer_res := _session_service.begin_intra_shard_city_transfer(
+				int(payload["character_id"]),
+				String(payload["lease_id"]),
+				xfer_from,
+				xfer_to,
+				xfer_patch,
+				_config.join_ticket_ttl_sec,
+				now_ts,
+				req_id,
+				xfer_shard
+			)
+			if not xfer_res.get("ok", false):
+				return _reply_from_service(req_id, msg_type, xfer_res)
+			var dest_endpoint := _city_registry.get_public_city_endpoint(xfer_shard, xfer_to)
+			if dest_endpoint.is_empty():
+				_session_service.abort_intra_shard_city_transfer(
+					int(payload["character_id"]),
+					String(xfer_res["lease_id"]),
+					xfer_from,
+					xfer_shard,
+					now_ts,
+					_config.session_lease_ttl_sec
+				)
+				return GatewayProtocol.make_error_response(
+					req_id,
+					msg_type,
+					"ERR_CITY_UNAVAILABLE",
+					"Destination city node %s/%s became unavailable." % [xfer_shard, xfer_to]
+				)
+			var resp_data := {
+				"transfer_ticket": String(xfer_res.get("transfer_ticket", xfer_res["join_ticket"])),
+				"join_ticket": String(xfer_res["join_ticket"]),
+				"lease_id": String(xfer_res["lease_id"]),
+				"character_id": int(payload["character_id"]),
+				"shard_id": xfer_shard,
+				"from_city_id": xfer_from,
+				"to_city_id": xfer_to,
+				"destination_host": String(dest_endpoint["city_host"]),
+				"destination_port": int(dest_endpoint["city_port"]),
+				"expires_at": int(xfer_res["expires_at"])
+			}
+			if xfer_res.get("idempotent_replay", false):
+				resp_data["idempotent_replay"] = true
+			return GatewayProtocol.make_response(req_id, msg_type, true, resp_data)
+		GatewayProtocol.MSG_ABORT_CITY_TRANSFER:
+			var ab_shard := String(request["shard_id"]).strip_edges()
+			var ab_from := String(payload["from_city_id"]).strip_edges()
+			var ab_peer := _city_registry.verify_city_peer(ab_shard, ab_from, peer_id, now_ts)
+			if not ab_peer.get("ok", false):
+				return _reply_from_service(req_id, msg_type, ab_peer)
+			var ab_res := _session_service.abort_intra_shard_city_transfer(
+				int(payload["character_id"]),
+				String(payload["lease_id"]),
+				ab_from,
+				ab_shard,
+				now_ts,
+				_config.session_lease_ttl_sec
+			)
+			return _reply_from_service(req_id, msg_type, ab_res)
+		GatewayProtocol.MSG_RECOVER_TRANSFER:
+			var auth_rec := _require_authenticated_account(payload, now_ts)
+			if not auth_rec.get("ok", false):
+				return _reply_from_service(req_id, msg_type, auth_rec)
+			var rec_res := _session_service.recover_stranded_transfer(
+				int(auth_rec["account_id"]),
+				int(payload["character_id"]),
+				now_ts
+			)
+			return _reply_from_service(req_id, msg_type, rec_res)
 		GatewayProtocol.MSG_RELEASE_LEASE:
 			var rel_shard := String(request["shard_id"]).strip_edges()
 			var rel_city := String(request["city_id"]).strip_edges()

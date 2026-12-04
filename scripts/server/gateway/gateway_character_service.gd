@@ -128,7 +128,12 @@ static func apply_checkpoint_in_tx(
 		if typeof(cd_var) == TYPE_DICTIONARY:
 			city_json = JSON.stringify(cd_var)
 		elif typeof(cd_var) == TYPE_STRING:
+			var parsed_cd: Variant = JSON.parse_string(String(cd_var))
+			if typeof(parsed_cd) != TYPE_DICTIONARY:
+				return {"ok": false, "code": "ERR_INVALID_PATCH", "error": "city_data string must parse to a JSON object."}
 			city_json = String(cd_var)
+		else:
+			return {"ok": false, "code": "ERR_INVALID_PATCH", "error": "city_data must be a Dictionary or JSON object String."}
 
 	if not store.execute(
 		"""UPDATE character_city_states

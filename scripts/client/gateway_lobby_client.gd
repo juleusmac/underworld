@@ -98,5 +98,11 @@ func request_join_ticket(character_id: int, shard_id: String, city_id: String) -
 	return _tcp.request_join_ticket(_session_token, character_id, shard_id, city_id)
 
 
+func recover_transfer(character_id: int) -> Dictionary:
+	if not is_authenticated():
+		return GatewayProtocol.make_error_response("", GatewayProtocol.MSG_RECOVER_TRANSFER, "ERR_NOT_AUTHENTICATED", "Login required before recovering a transfer session.")
+	return _tcp.recover_transfer(_session_token, character_id)
+
+
 func get_transport() -> GatewayTcpClient:
 	return _tcp

@@ -212,6 +212,32 @@ func begin_city_transfer(
 	))
 
 
+func abort_city_transfer(
+	shard_id: String,
+	from_city_id: String,
+	character_id: int,
+	lease_id: String,
+	reason: String = "transfer_aborted",
+	request_id: String = ""
+) -> Dictionary:
+	var payload := GatewayProtocol.build_abort_city_transfer_payload(
+		character_id, lease_id, from_city_id, reason
+	)
+	return send_validated(_make_city_request(
+		GatewayProtocol.MSG_ABORT_CITY_TRANSFER, payload, shard_id, from_city_id, request_id
+	))
+
+
+func recover_transfer(session_token: String, character_id: int, request_id: String = "") -> Dictionary:
+	return send_validated(GatewayProtocol.make_request(
+		GatewayProtocol.MSG_RECOVER_TRANSFER,
+		{"session_token": session_token, "character_id": character_id},
+		"",
+		"",
+		request_id
+	))
+
+
 func release_session_lease(
 	shard_id: String,
 	city_id: String,

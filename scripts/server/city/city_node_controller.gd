@@ -158,6 +158,29 @@ func release_player_lease(
 	return _client.release_session_lease(shard_id, city_id, character_id, lease_id, checkpoint_patch, request_id)
 
 
+func begin_player_transfer(
+	character_id: int,
+	lease_id: String,
+	to_city_id: String,
+	checkpoint_patch: Dictionary = {},
+	request_id: String = ""
+) -> Dictionary:
+	if not is_registered():
+		return {"ok": false, "code": "ERR_CITY_NOT_REGISTERED", "error": "City node must be registered before initiating transfer."}
+	return _client.begin_city_transfer(shard_id, character_id, lease_id, city_id, to_city_id, checkpoint_patch, request_id)
+
+
+func abort_player_transfer(
+	character_id: int,
+	lease_id: String,
+	reason: String = "transfer_aborted",
+	request_id: String = ""
+) -> Dictionary:
+	if not is_registered():
+		return {"ok": false, "code": "ERR_CITY_NOT_REGISTERED", "error": "City node must be registered before aborting transfer."}
+	return _client.abort_city_transfer(shard_id, city_id, character_id, lease_id, reason, request_id)
+
+
 func simulate_unexpected_disconnect() -> void:
 	_registered = false
 	_client.disconnect_from_gateway()

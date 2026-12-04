@@ -25,6 +25,8 @@ const MSG_CLAIM_JOIN_TICKET := "claim_join_ticket"
 const MSG_RENEW_LEASE := "renew_session_lease"
 const MSG_COMMIT_STATE := "commit_character_state"
 const MSG_BEGIN_CITY_TRANSFER := "begin_city_transfer"
+const MSG_ABORT_CITY_TRANSFER := "abort_city_transfer"
+const MSG_RECOVER_TRANSFER := "recover_city_transfer"
 const MSG_RELEASE_LEASE := "release_session_lease"
 
 const ALL_MESSAGE_TYPES: Array[String] = [
@@ -43,6 +45,8 @@ const ALL_MESSAGE_TYPES: Array[String] = [
 	MSG_RENEW_LEASE,
 	MSG_COMMIT_STATE,
 	MSG_BEGIN_CITY_TRANSFER,
+	MSG_ABORT_CITY_TRANSFER,
+	MSG_RECOVER_TRANSFER,
 	MSG_RELEASE_LEASE
 ]
 
@@ -54,6 +58,7 @@ const CITY_SCOPED_MESSAGES: Array[String] = [
 	MSG_RENEW_LEASE,
 	MSG_COMMIT_STATE,
 	MSG_BEGIN_CITY_TRANSFER,
+	MSG_ABORT_CITY_TRANSFER,
 	MSG_RELEASE_LEASE
 ]
 
@@ -291,7 +296,14 @@ static func validate_payload(message_type: String, payload: Dictionary, env_shar
 		MSG_COMMIT_STATE:
 			return validate_commit_state_payload(payload, env_city_id)
 		MSG_BEGIN_CITY_TRANSFER:
-			return validate_city_transfer_payload(payload, env_city_id)
+			return validate_city_transfer_payload(payload, env_shard_id, env_city_id)
+		MSG_ABORT_CITY_TRANSFER:
+			return validate_abort_city_transfer_payload(payload, env_city_id)
+		MSG_RECOVER_TRANSFER:
+			var rec_str := _require_non_empty_strings(payload, ["session_token"])
+			if not rec_str.get("ok", false):
+				return rec_str
+			return _require_positive_ints(payload, ["character_id"])
 		MSG_RELEASE_LEASE:
 			return validate_release_lease_payload(payload)
 		_:
@@ -458,13 +470,19 @@ static func build_city_transfer_payload(
 	}
 
 
-static func validate_city_transfer_payload(payload: Dictionary, env_city_id: String = "") -> Dictionary:
+static func validate_city_transfer_payload(payload: Dictionary, env_shard_id: String = "", env_city_id: String = "") -> Dictionary:
 	var int_check := _require_positive_ints(payload, ["character_id"])
 	if not int_check.get("ok", false):
 		return int_check
 	var str_check := _require_non_empty_strings(payload, ["lease_id", "from_city_id", "to_city_id"])
 	if not str_check.get("ok", false):
 		return str_check
+	if payload.has("to_shard_id") and String(payload["to_shard_id"]).strip_edges() != env_shard_id:
+		return {"ok": false, "code": "ERR_CROSS_SHARD_TRANSFER", "error": "Inter-shard transfer is prohibited."}
+	if payload.has("target_shard_id") and String(payload["target_shard_id"]).strip_edges() != env_shard_id:
+		return {"ok": false, "code": "ERR_CROSS_SHARD_TRANSFER", "error": "Inter-shard transfer is prohibited."}
+	if payload.has("shard_id") and String(payload["shard_id"]).strip_edges() != env_shard_id:
+		return {"ok": false, "code": "ERR_SHARD_MISMATCH", "error": "Transfer shard_id mismatch."}
 	var from_city := String(payload["from_city_id"]).strip_edges()
 	var to_city := String(payload["to_city_id"]).strip_edges()
 	if not WorldTopology.is_valid_city_id(from_city) or not WorldTopology.is_valid_city_id(to_city):
@@ -473,8 +491,42 @@ static func validate_city_transfer_payload(payload: Dictionary, env_city_id: Str
 		return {"ok": false, "code": "ERR_SAME_CITY", "error": "from_city_id and to_city_id must differ."}
 	if not env_city_id.is_empty() and from_city != env_city_id:
 		return {"ok": false, "code": "ERR_CITY_MISMATCH", "error": "Transfer source city must match sending city process."}
-	if payload.has("checkpoint_patch") and typeof(payload["checkpoint_patch"]) != TYPE_DICTIONARY:
-		return {"ok": false, "code": "ERR_INVALID_PATCH", "error": "checkpoint_patch must be a Dictionary."}
+	if payload.has("checkpoint_patch"):
+		if typeof(payload["checkpoint_patch"]) != TYPE_DICTIONARY:
+			return {"ok": false, "code": "ERR_INVALID_PATCH", "error": "checkpoint_patch must be a Dictionary."}
+		var patch: Dictionary = payload["checkpoint_patch"]
+		for forbidden_key: String in ["account_id", "shard_id", "current_city_id", "lease_id", "character_id"]:
+			if patch.has(forbidden_key):
+				return {"ok": false, "code": "ERR_INVALID_PATCH", "error": "checkpoint_patch cannot override '%s'." % forbidden_key}
+	return {"ok": true}
+
+
+static func build_abort_city_transfer_payload(
+	character_id: int,
+	lease_id: String,
+	from_city_id: String,
+	reason: String = "transfer_aborted"
+) -> Dictionary:
+	return {
+		"character_id": character_id,
+		"lease_id": lease_id.strip_edges(),
+		"from_city_id": from_city_id.strip_edges(),
+		"reason": reason.strip_edges()
+	}
+
+
+static func validate_abort_city_transfer_payload(payload: Dictionary, env_city_id: String = "") -> Dictionary:
+	var int_check := _require_positive_ints(payload, ["character_id"])
+	if not int_check.get("ok", false):
+		return int_check
+	var str_check := _require_non_empty_strings(payload, ["lease_id", "from_city_id"])
+	if not str_check.get("ok", false):
+		return str_check
+	var from_city := String(payload["from_city_id"]).strip_edges()
+	if not WorldTopology.is_valid_city_id(from_city):
+		return {"ok": false, "code": "ERR_INVALID_CITY", "error": "Invalid abort from_city_id."}
+	if not env_city_id.is_empty() and from_city != env_city_id:
+		return {"ok": false, "code": "ERR_CITY_MISMATCH", "error": "Abort source city must match sending city process."}
 	return {"ok": true}
 
 
