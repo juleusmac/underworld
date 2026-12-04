@@ -7,6 +7,7 @@ var shard_id: String = ""
 var city_id: String = ""
 var listen_host: String = "127.0.0.1"
 var listen_port: int = 0
+var sim_listen_port: int = 0
 var node_instance_id: String = ""
 var gateway_host: String = "127.0.0.1"
 var gateway_port: int = GatewayConfig.DEFAULT_LISTEN_PORT
@@ -35,6 +36,7 @@ func _init(
 	city_id = p_city_id.strip_edges()
 	listen_host = p_listen_host.strip_edges()
 	listen_port = p_listen_port
+	sim_listen_port = CityConfig.derive_sim_port(listen_port)
 	gateway_host = p_gateway_host.strip_edges()
 	gateway_port = p_gateway_port
 	heartbeat_interval_sec = maxi(1, p_heartbeat_interval_sec)

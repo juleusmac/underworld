@@ -75,6 +75,11 @@ func abort_transfer(character_id: int, request_id: String = "") -> Dictionary:
 	return _send_and_wait(req)
 
 
+func refresh_sim_token(character_id: int, request_id: String = "") -> Dictionary:
+	var req := CityEntryProtocol.make_refresh_sim_token_request(character_id, request_id)
+	return _send_and_wait(req)
+
+
 func _send_and_wait(req: Dictionary) -> Dictionary:
 	var req_id := String(req.get("request_id", ""))
 	var msg_type := String(req.get("message_type", ""))

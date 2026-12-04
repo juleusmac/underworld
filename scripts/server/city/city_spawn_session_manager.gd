@@ -12,6 +12,12 @@ var _peer_to_character: Dictionary = {} # peer_id (String) -> int
 var _pending_state_patches: Dictionary = {} # character_id (int) -> Dictionary
 var _pending_outgoing_transfers: Dictionary = {} # character_id (int) -> Dictionary
 var _in_flight_transfers: Dictionary = {} # character_id (int) -> bool
+var _char_to_entity: Dictionary = {} # character_id (int) -> opaque runtime entity_id (int)
+var _entity_to_char: Dictionary = {} # opaque runtime entity_id (int) -> character_id (int)
+var _pending_sim_tokens: Dictionary = {} # sha256(sim_token) -> Dictionary
+var _sim_session_revoked_cb: Callable = Callable()
+var _sim_session_bound_cb: Callable = Callable()
+var _sim_session_udp_drop_cb: Callable = Callable()
 var _last_error: String = ""
 var _post_claim_test_hook: Callable = Callable()
 
@@ -27,6 +33,85 @@ func get_last_error() -> String:
 func set_post_claim_test_hook(hook: Callable) -> void:
 	## Optional test hook invoked after Gateway claim to simulate malformed state or mid-entry failures.
 	_post_claim_test_hook = hook
+
+
+func set_sim_callbacks(
+	on_revoked: Callable = Callable(),
+	on_bound: Callable = Callable(),
+	on_udp_dropped: Callable = Callable()
+) -> void:
+	_sim_session_revoked_cb = on_revoked
+	_sim_session_bound_cb = on_bound
+	_sim_session_udp_drop_cb = on_udp_dropped
+
+
+func get_entity_id_for_character(character_id: int) -> int:
+	return int(_char_to_entity.get(character_id, 0))
+
+
+func get_character_id_for_entity(entity_id: int) -> int:
+	return int(_entity_to_char.get(entity_id, 0))
+
+
+func get_active_character_ids() -> Array[int]:
+	var out: Array[int] = []
+	for k: Variant in _active_players.keys():
+		out.append(int(k))
+	return out
+
+
+func update_character_lease_expiry(character_id: int, new_expires_at: int) -> void:
+	if _active_players.has(character_id):
+		(_active_players[character_id] as Dictionary)["expires_at"] = new_expires_at
+
+
+func _revoke_pending_tokens_for_char(character_id: int) -> void:
+	for token_hash_var: Variant in _pending_sim_tokens.keys().duplicate():
+		var token_hash := String(token_hash_var)
+		var entry: Dictionary = _pending_sim_tokens[token_hash]
+		if int(entry.get("character_id", 0)) == character_id:
+			_pending_sim_tokens.erase(token_hash)
+
+
+func _issue_sim_token_for_record(rec: Dictionary, now_ts: int = -1) -> Dictionary:
+	var ts := now_ts if now_ts >= 0 else int(Time.get_unix_time_from_system())
+	var char_id := int(rec.get("character_id", 0))
+	var entity_id := int(rec.get("entity_id", 0))
+	var lease_expires_at := int(rec.get("expires_at", 0))
+	if char_id <= 0 or entity_id <= 0:
+		return {"ok": false, "code": "ERR_INVALID_STATE", "error": "Missing runtime entity mapping."}
+	if lease_expires_at <= ts:
+		return {"ok": false, "code": "ERR_LEASE_EXPIRED", "error": "Gateway session lease expired."}
+
+	_revoke_pending_tokens_for_char(char_id)
+	var token_expires_at := mini(ts + SimProtocol.SIM_TOKEN_TTL_SEC, lease_expires_at)
+	if token_expires_at <= ts:
+		return {"ok": false, "code": "ERR_LEASE_EXPIRED", "error": "Insufficient lease validity for sim token."}
+
+	var raw_token := SimProtocol.generate_sim_token()
+	var token_hash := SimProtocol.hash_sim_token(raw_token)
+	_pending_sim_tokens[token_hash] = {
+		"character_id": char_id,
+		"entity_id": entity_id,
+		"account_id": int(rec.get("account_id", 0)),
+		"lease_id": String(rec.get("lease_id", "")),
+		"tcp_peer_id": String(rec.get("peer_id", "")),
+		"expires_at": token_expires_at,
+		"lease_expires_at": lease_expires_at
+	}
+
+	var resolved_sim_port := _controller.sim_listen_port if _controller.sim_listen_port > 0 else CityConfig.derive_sim_port(_controller.listen_port)
+	return {
+		"ok": true,
+		"sim_session": {
+			"sim_host": _controller.listen_host,
+			"sim_udp_port": resolved_sim_port,
+			"sim_token": raw_token,
+			"sim_token_expires_at": token_expires_at,
+			"entity_id": entity_id,
+			"server_tick_hz": SimProtocol.SIM_TICK_HZ
+		}
+	}
 
 
 func start_client_listener(host: String = "", port: int = -1) -> Dictionary:
@@ -158,12 +243,19 @@ func prepare_spawn_from_claim(claim_data: Dictionary, client_peer_id: String = "
 
 	var client_spawn := CitySpawnContract.to_client_spawn_payload(handoff, expires_at)
 	var structured_handoff := CitySpawnContract.to_structured_handoff(handoff, expires_at)
+	var entity_id := SimProtocol.allocate_opaque_entity_id(_entity_to_char, claimed_char_id)
+	var now_ts := int(Time.get_unix_time_from_system())
 
 	var record := {
 		"character_id": claimed_char_id,
 		"account_id": claimed_account_id,
 		"lease_id": claimed_lease,
+		"entity_id": entity_id,
 		"peer_id": client_peer_id,
+		"enet_peer_id": -1,
+		"sim_state": "PENDING_BIND",
+		"sim_issued_at": now_ts,
+		"udp_dropped_at": 0,
 		"expires_at": expires_at,
 		"handoff": handoff,
 		"structured_handoff": structured_handoff,
@@ -171,13 +263,26 @@ func prepare_spawn_from_claim(claim_data: Dictionary, client_peer_id: String = "
 		"last_position": CitySpawnContract.extract_spawn_vector(handoff)
 	}
 	_active_players[claimed_char_id] = record
+	_char_to_entity[claimed_char_id] = entity_id
+	_entity_to_char[entity_id] = claimed_char_id
 	if not client_peer_id.is_empty():
 		_peer_to_character[client_peer_id] = claimed_char_id
+
+	var sim_tok_res := _issue_sim_token_for_record(record, now_ts)
+	if not sim_tok_res.get("ok", false):
+		_active_players.erase(claimed_char_id)
+		_char_to_entity.erase(claimed_char_id)
+		_entity_to_char.erase(entity_id)
+		if not client_peer_id.is_empty():
+			_peer_to_character.erase(client_peer_id)
+		return sim_tok_res
 
 	return {
 		"ok": true,
 		"character_id": claimed_char_id,
+		"entity_id": entity_id,
 		"client_spawn": client_spawn,
+		"sim_session": sim_tok_res["sim_session"],
 		"server_handoff": handoff,
 		"structured_handoff": structured_handoff
 	}
@@ -285,10 +390,18 @@ func begin_character_transfer(client_peer_id: String, transfer_request: Dictiona
 		}
 
 	# Remove source city session ownership immediately so source & destination never double-own the character.
+	var old_entity_id := int(rec.get("entity_id", 0))
+	var old_enet_peer := int(rec.get("enet_peer_id", -1))
+	_revoke_pending_tokens_for_char(char_id)
+	_char_to_entity.erase(char_id)
+	if old_entity_id > 0:
+		_entity_to_char.erase(old_entity_id)
 	_active_players.erase(char_id)
 	if not client_peer_id.is_empty() and _peer_to_character.get(client_peer_id, 0) == char_id:
 		_peer_to_character.erase(client_peer_id)
 	_pending_state_patches.erase(char_id)
+	if _sim_session_revoked_cb.is_valid():
+		_sim_session_revoked_cb.call(char_id, old_entity_id, old_enet_peer, "city_transfer")
 
 	var xfer_data: Dictionary = gw_res["data"]
 	var expires_at := int(xfer_data.get("expires_at", 0))
@@ -357,7 +470,8 @@ func abort_character_transfer(client_peer_id: String, abort_request: Dictionary)
 	return {
 		"ok": true,
 		"restored": true,
-		"spawn": prep["client_spawn"]
+		"spawn": prep["client_spawn"],
+		"sim_session": prep["sim_session"]
 	}
 
 
@@ -372,15 +486,155 @@ func leave_character(character_id: int, commit_pose: bool = true) -> Dictionary:
 	var staged: Dictionary = (_pending_state_patches.get(character_id, {}) as Dictionary).duplicate(true)
 	var patch := CitySpawnContract.build_pose_checkpoint_patch(pos, staged) if commit_pose else {}
 
+	var entity_id := int(rec.get("entity_id", 0))
+	var enet_peer := int(rec.get("enet_peer_id", -1))
+	_revoke_pending_tokens_for_char(character_id)
+	_char_to_entity.erase(character_id)
+	if entity_id > 0:
+		_entity_to_char.erase(entity_id)
 	_active_players.erase(character_id)
 	_pending_state_patches.erase(character_id)
 	_pending_outgoing_transfers.erase(character_id)
 	if not peer_id.is_empty() and _peer_to_character.get(peer_id, 0) == character_id:
 		_peer_to_character.erase(peer_id)
+	if _sim_session_revoked_cb.is_valid():
+		_sim_session_revoked_cb.call(character_id, entity_id, enet_peer, "leave_character")
 
 	if _controller != null and _controller.is_registered():
 		return _controller.release_player_lease(character_id, lease_id, patch)
 	return {"ok": true, "local_only": true}
+
+
+func redeem_sim_token(raw_token: String, enet_peer_id: int, now_ts: int = -1) -> Dictionary:
+	var clean_tok := raw_token.strip_edges()
+	if clean_tok.is_empty() or enet_peer_id < 0:
+		return {"ok": false, "code": "ERR_SIM_AUTH_INVALID", "error": "Missing sim_token or peer ID."}
+	var token_hash := SimProtocol.hash_sim_token(clean_tok)
+	if not _pending_sim_tokens.has(token_hash):
+		return {"ok": false, "code": "ERR_SIM_AUTH_INVALID", "error": "sim_token invalid, expired, or already consumed."}
+
+	var entry: Dictionary = _pending_sim_tokens[token_hash]
+	_pending_sim_tokens.erase(token_hash) # Single-use bearer credential: consume immediately!
+
+	var ts := now_ts if now_ts >= 0 else int(Time.get_unix_time_from_system())
+	if int(entry.get("expires_at", 0)) <= ts:
+		return {"ok": false, "code": "ERR_SIM_TOKEN_EXPIRED", "error": "sim_token expired."}
+
+	var char_id := int(entry["character_id"])
+	if not _active_players.has(char_id):
+		return {"ok": false, "code": "ERR_SIM_SESSION_GONE", "error": "Character session is no longer active."}
+
+	var rec: Dictionary = _active_players[char_id]
+	if int(rec.get("expires_at", 0)) <= ts:
+		return {"ok": false, "code": "ERR_LEASE_EXPIRED", "error": "Gateway session lease expired."}
+	if int(rec.get("enet_peer_id", -1)) != -1:
+		return {"ok": false, "code": "ERR_SIM_ALREADY_BOUND", "error": "Session already bound to an active ENet peer."}
+	if String(rec.get("peer_id", "")) != String(entry.get("tcp_peer_id", "")):
+		return {"ok": false, "code": "ERR_SIM_TCP_MISMATCH", "error": "Owning TCP control peer no longer matches."}
+
+	rec["enet_peer_id"] = enet_peer_id
+	rec["sim_state"] = "BOUND_ACTIVE"
+	rec["udp_dropped_at"] = 0
+
+	var handoff: Dictionary = rec.get("handoff", {})
+	var entity_id := int(rec["entity_id"])
+	if _sim_session_bound_cb.is_valid():
+		_sim_session_bound_cb.call(
+			char_id,
+			entity_id,
+			enet_peer_id,
+			String(handoff.get("name", "Citizen")),
+			rec.get("last_position", Vector3(0.0, 0.5, 0.0)),
+			0.0
+		)
+
+	return {
+		"ok": true,
+		"entity_id": entity_id,
+		"character_id": char_id,
+		"name": String(handoff.get("name", "Citizen")),
+		"pos": rec.get("last_position", Vector3(0.0, 0.5, 0.0))
+	}
+
+
+func mark_enet_disconnected(entity_id: int, now_ts: int = -1) -> Dictionary:
+	var char_id := get_character_id_for_entity(entity_id)
+	if char_id <= 0 or not _active_players.has(char_id):
+		return {"ok": false, "code": "ERR_ENTITY_NOT_FOUND"}
+	var ts := now_ts if now_ts >= 0 else int(Time.get_unix_time_from_system())
+	var rec: Dictionary = _active_players[char_id]
+	var old_peer := int(rec.get("enet_peer_id", -1))
+	rec["enet_peer_id"] = -1
+	rec["sim_state"] = "UDP_RECONNECTING"
+	rec["udp_dropped_at"] = ts
+	if _sim_session_udp_drop_cb.is_valid():
+		_sim_session_udp_drop_cb.call(char_id, entity_id, old_peer)
+	return {"ok": true, "character_id": char_id, "entity_id": entity_id}
+
+
+func refresh_sim_token(client_peer_id: String, character_id: int, now_ts: int = -1) -> Dictionary:
+	if _controller == null or not _controller.is_registered():
+		return {"ok": false, "code": "ERR_CITY_NOT_READY", "error": "City node is not ready."}
+	if not client_peer_id.is_empty() and int(_peer_to_character.get(client_peer_id, 0)) != character_id:
+		return {"ok": false, "code": "ERR_UNAUTHORIZED_REFRESH", "error": "TCP peer does not own active character %d." % character_id}
+	if not _active_players.has(character_id):
+		return {"ok": false, "code": "ERR_CHARACTER_NOT_SPAWNED", "error": "Character %d is not spawned." % character_id}
+
+	var ts := now_ts if now_ts >= 0 else int(Time.get_unix_time_from_system())
+	var rec: Dictionary = _active_players[character_id]
+	if String(rec.get("peer_id", "")) != client_peer_id:
+		return {"ok": false, "code": "ERR_UNAUTHORIZED_REFRESH", "error": "TCP peer ownership mismatch."}
+
+	var sim_state := String(rec.get("sim_state", ""))
+	if sim_state == "UDP_RECONNECTING":
+		var dropped_at := int(rec.get("udp_dropped_at", 0))
+		if dropped_at <= 0 or ts - dropped_at > SimProtocol.UDP_RECONNECT_GRACE_SEC:
+			return {"ok": false, "code": "ERR_UDP_GRACE_EXPIRED", "error": "ENet reconnection grace window elapsed."}
+	elif sim_state == "BOUND_ACTIVE":
+		return {"ok": false, "code": "ERR_SIM_ALREADY_BOUND", "error": "ENet peer is already active."}
+
+	var tok_res := _issue_sim_token_for_record(rec, ts)
+	if not tok_res.get("ok", false):
+		return tok_res
+	rec["sim_state"] = "PENDING_BIND"
+	rec["sim_issued_at"] = ts
+	return {"ok": true, "sim_session": tok_res["sim_session"]}
+
+
+func sweep_sim_grace_timeouts(now_ts: int = -1) -> Array[int]:
+	var ts := now_ts if now_ts >= 0 else int(Time.get_unix_time_from_system())
+	for th_var: Variant in _pending_sim_tokens.keys().duplicate():
+		var th := String(th_var)
+		var entry: Dictionary = _pending_sim_tokens[th]
+		if int(entry.get("expires_at", 0)) <= ts:
+			_pending_sim_tokens.erase(th)
+
+	var expired_chars: Array[int] = []
+	for char_var: Variant in _active_players.keys().duplicate():
+		var cid := int(char_var)
+		var rec: Dictionary = _active_players[cid]
+		var lease_exp := int(rec.get("expires_at", 0))
+		var st := String(rec.get("sim_state", ""))
+		var expired := (lease_exp > 0 and ts >= lease_exp)
+		if not expired and st == "UDP_RECONNECTING":
+			var dropped := int(rec.get("udp_dropped_at", 0))
+			if dropped > 0 and ts - dropped > SimProtocol.UDP_RECONNECT_GRACE_SEC:
+				expired = true
+		elif not expired and st == "PENDING_BIND":
+			var issued := int(rec.get("sim_issued_at", 0))
+			if issued > 0 and ts - issued > SimProtocol.SIM_TOKEN_TTL_SEC:
+				expired = true
+		if expired:
+			expired_chars.append(cid)
+
+	for ec: int in expired_chars:
+		var commit_pose := true
+		var rec: Dictionary = _active_players.get(ec, {})
+		if not rec.is_empty() and ts >= int(rec.get("expires_at", 0)):
+			commit_pose = false # Gateway lease expired -> never write late checkpoint!
+		leave_character(ec, commit_pose)
+
+	return expired_chars
 
 
 func _clear_pending_transfer_for_peer(peer_id: String) -> void:
@@ -401,14 +655,17 @@ func leave_by_peer(peer_id: String) -> void:
 	leave_character(char_id, true)
 
 
-func despawn_all_and_release() -> void:
+func despawn_all_and_release(commit_pose: bool = true) -> void:
 	var ids: Array = _active_players.keys().duplicate()
 	for id_var: Variant in ids:
-		leave_character(int(id_var), true)
+		leave_character(int(id_var), commit_pose)
 	_peer_to_character.clear()
 	_pending_state_patches.clear()
 	_pending_outgoing_transfers.clear()
 	_in_flight_transfers.clear()
+	_pending_sim_tokens.clear()
+	_char_to_entity.clear()
+	_entity_to_char.clear()
 
 
 func poll_clients() -> int:
@@ -488,7 +745,8 @@ func _handle_client_message(peer_id: String, req: Dictionary) -> Dictionary:
 					String(enter_res.get("error", "Failed spawning into city."))
 				)
 			return CityEntryProtocol.make_response(req_id, msg_type, true, {
-				"spawn": enter_res["client_spawn"]
+				"spawn": enter_res["client_spawn"],
+				"sim_session": enter_res["sim_session"]
 			})
 		CityEntryProtocol.MSG_CITY_LEAVE:
 			var char_id := int(req["payload"]["character_id"])
@@ -537,7 +795,23 @@ func _handle_client_message(peer_id: String, req: Dictionary) -> Dictionary:
 				)
 			return CityEntryProtocol.make_response(req_id, msg_type, true, {
 				"restored": true,
-				"spawn": ab_res["spawn"]
+				"spawn": ab_res["spawn"],
+				"sim_session": ab_res["sim_session"]
+			})
+		CityEntryProtocol.MSG_REFRESH_SIM_TOKEN:
+			var rf_char_id := int(req["payload"]["character_id"])
+			var rf_res := refresh_sim_token(peer_id, rf_char_id)
+			if not rf_res.get("ok", false):
+				return CityEntryProtocol.make_response(
+					req_id,
+					msg_type,
+					false,
+					{},
+					String(rf_res.get("code", "ERR_SIM_REFRESH_FAILED")),
+					String(rf_res.get("error", "Failed refreshing sim token."))
+				)
+			return CityEntryProtocol.make_response(req_id, msg_type, true, {
+				"sim_session": rf_res["sim_session"]
 			})
 		_:
 			return CityEntryProtocol.make_response(req_id, msg_type, false, {}, "ERR_UNKNOWN_MESSAGE", "Unsupported message.")

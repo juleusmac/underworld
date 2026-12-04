@@ -20,6 +20,7 @@ var shard_id: String = DEFAULT_SHARD_ID
 var city_id: String = DEFAULT_CITY_ID
 var listen_host: String = DEFAULT_LISTEN_HOST
 var listen_port: int = 0
+var sim_listen_port: int = 0
 var gateway_host: String = DEFAULT_GATEWAY_HOST
 var gateway_port: int = DEFAULT_GATEWAY_PORT
 var internal_secret: String = ""
@@ -33,6 +34,14 @@ static func default_port_for_city(p_city_id: String) -> int:
 	if DEFAULT_CITY_PORTS.has(clean):
 		return int(DEFAULT_CITY_PORTS[clean])
 	return 0
+
+
+static func derive_sim_port(p_listen_port: int) -> int:
+	if p_listen_port <= 0:
+		return 0
+	if p_listen_port + 1000 <= 65535:
+		return p_listen_port + 1000
+	return maxi(1024, p_listen_port - 1000)
 
 
 static func from_cmdline_args(args: PackedStringArray) -> CityConfig:
@@ -50,6 +59,8 @@ static func from_cmdline_args(args: PackedStringArray) -> CityConfig:
 			cfg.listen_host = arg.substr("--city-host=".length()).strip_edges()
 		elif arg.begins_with("--city-port="):
 			cfg.listen_port = int(arg.substr("--city-port=".length()))
+		elif arg.begins_with("--sim-port="):
+			cfg.sim_listen_port = int(arg.substr("--sim-port=".length()))
 		elif arg.begins_with("--gateway-host="):
 			cfg.gateway_host = arg.substr("--gateway-host=".length()).strip_edges()
 		elif arg.begins_with("--gateway-port="):
@@ -69,6 +80,8 @@ static func from_cmdline_args(args: PackedStringArray) -> CityConfig:
 
 	if cfg.listen_port <= 0 and not cfg.city_id.is_empty():
 		cfg.listen_port = default_port_for_city(cfg.city_id)
+	if cfg.sim_listen_port <= 0 and cfg.listen_port > 0:
+		cfg.sim_listen_port = derive_sim_port(cfg.listen_port)
 
 	cfg.internal_secret = GatewayConfig.resolve_secret(explicit_secret, secret_env, secret_file)
 	return cfg
@@ -85,6 +98,9 @@ func validate() -> Dictionary:
 		return {"ok": false, "code": "ERR_INVALID_CONFIG", "error": "listen_host cannot be empty."}
 	if listen_port < 1 or listen_port > 65535:
 		return {"ok": false, "code": "ERR_INVALID_PORT", "error": "city listen_port must be 1..65535 (got %d)." % listen_port}
+	var resolved_sim := sim_listen_port if sim_listen_port > 0 else derive_sim_port(listen_port)
+	if resolved_sim < 1 or resolved_sim > 65535 or resolved_sim == listen_port:
+		return {"ok": false, "code": "ERR_INVALID_PORT", "error": "city sim_listen_port must be a valid distinct port 1..65535 (got %d)." % resolved_sim}
 	if gateway_host.strip_edges().is_empty():
 		return {"ok": false, "code": "ERR_INVALID_CONFIG", "error": "gateway_host cannot be empty."}
 	if gateway_port < 1 or gateway_port > 65535:
@@ -101,24 +117,30 @@ func create_city_node() -> CitySimulationNode:
 	if not val.get("ok", false):
 		return null
 	if city_id.strip_edges() == "oakland":
-		return OaklandCityNode.new(
+		var oak := OaklandCityNode.new(
 			shard_id, listen_host, listen_port, gateway_host, gateway_port,
 			internal_secret, node_instance_id, heartbeat_interval_sec
 		)
-	return ChicagoCityNode.new(
+		oak.get_controller().sim_listen_port = sim_listen_port if sim_listen_port > 0 else derive_sim_port(listen_port)
+		return oak
+	var chi := ChicagoCityNode.new(
 		shard_id, listen_host, listen_port, gateway_host, gateway_port,
 		internal_secret, node_instance_id, heartbeat_interval_sec
 	)
+	chi.get_controller().sim_listen_port = sim_listen_port if sim_listen_port > 0 else derive_sim_port(listen_port)
+	return chi
 
 
 func get_public_summary() -> Dictionary:
 	## Safe log summary: intentionally omits internal_secret.
+	var resolved_sim := sim_listen_port if sim_listen_port > 0 else derive_sim_port(listen_port)
 	return {
 		"pid": OS.get_process_id(),
 		"shard_id": shard_id,
 		"city_id": city_id,
 		"listen_host": listen_host,
 		"listen_port": listen_port,
+		"sim_listen_port": resolved_sim,
 		"gateway_host": gateway_host,
 		"gateway_port": gateway_port,
 		"heartbeat_interval_sec": heartbeat_interval_sec
