@@ -135,6 +135,29 @@ func claim_player_ticket(join_ticket: String) -> Dictionary:
 	return _client.claim_join_ticket(join_ticket, shard_id, city_id)
 
 
+func renew_player_lease(lease_id: String) -> Dictionary:
+	if not is_registered():
+		return {"ok": false, "code": "ERR_CITY_NOT_REGISTERED", "error": "City node must be registered."}
+	return _client.renew_session_lease(shard_id, city_id, lease_id)
+
+
+func commit_player_state(character_id: int, lease_id: String, patch: Dictionary, request_id: String = "") -> Dictionary:
+	if not is_registered():
+		return {"ok": false, "code": "ERR_CITY_NOT_REGISTERED", "error": "City node must be registered."}
+	return _client.commit_character_state(shard_id, city_id, character_id, lease_id, patch, request_id)
+
+
+func release_player_lease(
+	character_id: int,
+	lease_id: String,
+	checkpoint_patch: Dictionary = {},
+	request_id: String = ""
+) -> Dictionary:
+	if not is_registered():
+		return {"ok": false, "code": "ERR_CITY_NOT_REGISTERED", "error": "City node must be registered."}
+	return _client.release_session_lease(shard_id, city_id, character_id, lease_id, checkpoint_patch, request_id)
+
+
 func simulate_unexpected_disconnect() -> void:
 	_registered = false
 	_client.disconnect_from_gateway()
@@ -146,4 +169,5 @@ func shutdown(reason: String = "shutdown") -> Dictionary:
 		res = _client.unregister_city_node(shard_id, city_id, reason)
 	_registered = false
 	_client.disconnect_from_gateway()
+	_client.set_pump_callback(Callable())
 	return res

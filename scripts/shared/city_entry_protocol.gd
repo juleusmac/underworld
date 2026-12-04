@@ -1,0 +1,81 @@
+class_name CityEntryProtocol
+extends RefCounted
+## Typed Client <-> City Simulation Entry protocol (versioned, tamper-checked).
+## Clients present only a single-use join_ticket; authoritative character state comes from Gateway.
+
+const PROTOCOL_VERSION := 1
+
+const MSG_CITY_ENTER := "city_enter"
+const MSG_CITY_LEAVE := "city_leave"
+
+
+static func make_enter_request(join_ticket: String, extra_fields: Dictionary = {}, request_id: String = "") -> Dictionary:
+	var payload := extra_fields.duplicate(true)
+	payload["join_ticket"] = join_ticket.strip_edges()
+	var req_id := request_id.strip_edges()
+	if req_id.is_empty():
+		req_id = GatewayProtocol.generate_request_id(MSG_CITY_ENTER)
+	return {
+		"protocol_version": PROTOCOL_VERSION,
+		"message_type": MSG_CITY_ENTER,
+		"request_id": req_id,
+		"timestamp": int(Time.get_unix_time_from_system()),
+		"payload": payload
+	}
+
+
+static func make_leave_request(character_id: int, request_id: String = "") -> Dictionary:
+	var req_id := request_id.strip_edges()
+	if req_id.is_empty():
+		req_id = GatewayProtocol.generate_request_id(MSG_CITY_LEAVE)
+	return {
+		"protocol_version": PROTOCOL_VERSION,
+		"message_type": MSG_CITY_LEAVE,
+		"request_id": req_id,
+		"timestamp": int(Time.get_unix_time_from_system()),
+		"payload": {
+			"character_id": character_id
+		}
+	}
+
+
+static func validate_client_request(request: Dictionary) -> Dictionary:
+	if int(request.get("protocol_version", -1)) != PROTOCOL_VERSION:
+		return {"ok": false, "code": "ERR_PROTOCOL_VERSION", "error": "Unsupported city entry protocol_version."}
+	var msg_type := String(request.get("message_type", "")).strip_edges()
+	var req_id := String(request.get("request_id", "")).strip_edges()
+	if msg_type.is_empty() or req_id.is_empty():
+		return {"ok": false, "code": "ERR_INVALID_REQUEST", "error": "Missing message_type or request_id."}
+	if not request.has("payload") or typeof(request["payload"]) != TYPE_DICTIONARY:
+		return {"ok": false, "code": "ERR_INVALID_PAYLOAD", "error": "Payload must be a Dictionary."}
+
+	var payload: Dictionary = request["payload"]
+	if msg_type == MSG_CITY_ENTER:
+		var tamper := GatewayProtocol.reject_client_state_tampering(
+			payload,
+			["character_id", "shard_id", "city_id", "character", "spawn", "session_token"]
+		)
+		if not tamper.get("ok", false):
+			return tamper
+		if String(payload.get("join_ticket", "")).strip_edges().is_empty():
+			return {"ok": false, "code": "ERR_INVALID_TICKET", "error": "join_ticket is required."}
+		return {"ok": true}
+	if msg_type == MSG_CITY_LEAVE:
+		if int(payload.get("character_id", 0)) <= 0:
+			return {"ok": false, "code": "ERR_INVALID_REQUEST", "error": "character_id must be positive."}
+		return {"ok": true}
+
+	return {"ok": false, "code": "ERR_UNKNOWN_MESSAGE", "error": "Unsupported city entry message '%s'." % msg_type}
+
+
+static func make_response(request_id: String, message_type: String, ok: bool, data: Dictionary = {}, code: String = "", error: String = "") -> Dictionary:
+	return {
+		"protocol_version": PROTOCOL_VERSION,
+		"request_id": request_id.strip_edges(),
+		"message_type": message_type.strip_edges(),
+		"ok": ok,
+		"code": code.strip_edges(),
+		"error": error,
+		"timestamp": int(Time.get_unix_time_from_system()),
+		"data": data.duplicate(true)
+	}

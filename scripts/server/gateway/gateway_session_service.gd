@@ -340,12 +340,16 @@ func release_lease(
 	lease_id: String,
 	checkpoint_patch: Dictionary = {},
 	now_ts: int = -1,
-	request_id: String = ""
+	request_id: String = "",
+	expected_shard_id: String = "",
+	expected_city_id: String = ""
 ) -> Dictionary:
 	if _persistence == null or not _persistence.is_ready():
 		return {"ok": false, "error": "Gateway persistence is not ready."}
 
 	var clean_lease := lease_id.strip_edges()
+	var clean_shard := expected_shard_id.strip_edges()
+	var clean_city := expected_city_id.strip_edges()
 	var ts := now_ts if now_ts >= 0 else int(Time.get_unix_time_from_system())
 
 	return _persistence.execute_write("release_lease", func(store: SQLiteGatewayStore) -> Dictionary:
@@ -357,6 +361,10 @@ func release_lease(
 			return {"ok": false, "code": "ERR_INVALID_LEASE", "error": "Session lease not found."}
 
 		var lease: Dictionary = rows[0]
+		if not clean_shard.is_empty() and String(lease["shard_id"]) != clean_shard:
+			return {"ok": false, "code": "ERR_DESTINATION_MISMATCH", "error": "Lease does not belong to shard '%s'." % clean_shard}
+		if not clean_city.is_empty() and String(lease["city_id"]) != clean_city:
+			return {"ok": false, "code": "ERR_DESTINATION_MISMATCH", "error": "Lease does not belong to city '%s'." % clean_city}
 		if not checkpoint_patch.is_empty() and String(lease["state"]) == "active":
 			var cp_res := GatewayCharacterService.apply_checkpoint_in_tx(
 				store,

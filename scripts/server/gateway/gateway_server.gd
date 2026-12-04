@@ -454,6 +454,52 @@ func handle_request(request: Dictionary, peer_id: String = "local", now_ts: int 
 				now_ts
 			)
 			return _reply_from_service(req_id, msg_type, claim_res)
+		GatewayProtocol.MSG_RENEW_LEASE:
+			var renew_shard := String(request["shard_id"]).strip_edges()
+			var renew_city := String(request["city_id"]).strip_edges()
+			var renew_peer := _city_registry.verify_city_peer(renew_shard, renew_city, peer_id, now_ts)
+			if not renew_peer.get("ok", false):
+				return _reply_from_service(req_id, msg_type, renew_peer)
+			var renew_res := _session_service.renew_heartbeat(
+				String(payload["lease_id"]),
+				renew_shard,
+				renew_city,
+				_config.session_lease_ttl_sec,
+				now_ts
+			)
+			return _reply_from_service(req_id, msg_type, renew_res)
+		GatewayProtocol.MSG_COMMIT_STATE:
+			var cp_shard := String(request["shard_id"]).strip_edges()
+			var cp_city := String(payload["city_id"]).strip_edges()
+			var cp_peer := _city_registry.verify_city_peer(cp_shard, cp_city, peer_id, now_ts)
+			if not cp_peer.get("ok", false):
+				return _reply_from_service(req_id, msg_type, cp_peer)
+			var cp_res := _character_service.commit_character_checkpoint(
+				int(payload["character_id"]),
+				String(payload["lease_id"]),
+				cp_city,
+				payload["patch"] as Dictionary,
+				now_ts,
+				req_id
+			)
+			return _reply_from_service(req_id, msg_type, cp_res)
+		GatewayProtocol.MSG_RELEASE_LEASE:
+			var rel_shard := String(request["shard_id"]).strip_edges()
+			var rel_city := String(request["city_id"]).strip_edges()
+			var rel_peer := _city_registry.verify_city_peer(rel_shard, rel_city, peer_id, now_ts)
+			if not rel_peer.get("ok", false):
+				return _reply_from_service(req_id, msg_type, rel_peer)
+			var rel_patch: Dictionary = (payload.get("checkpoint_patch", {}) as Dictionary) if typeof(payload.get("checkpoint_patch", {})) == TYPE_DICTIONARY else {}
+			var rel_res := _session_service.release_lease(
+				int(payload["character_id"]),
+				String(payload["lease_id"]),
+				rel_patch,
+				now_ts,
+				req_id,
+				rel_shard,
+				rel_city
+			)
+			return _reply_from_service(req_id, msg_type, rel_res)
 		_:
 			return GatewayProtocol.make_error_response(
 				req_id,

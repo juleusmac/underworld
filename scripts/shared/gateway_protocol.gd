@@ -57,6 +57,43 @@ const CITY_SCOPED_MESSAGES: Array[String] = [
 	MSG_RELEASE_LEASE
 ]
 
+const FORBIDDEN_CLIENT_STATE_KEYS: Array[String] = [
+	"account_id",
+	"cash_cents",
+	"bank_cents",
+	"career_id",
+	"career_rank_key",
+	"heat_level",
+	"reputation_score",
+	"influence_state_json",
+	"city_data_json",
+	"lease_id",
+	"pos_x",
+	"pos_y",
+	"pos_z",
+	"spawn_x",
+	"spawn_y",
+	"spawn_z"
+]
+
+
+static func reject_client_state_tampering(payload: Dictionary, extra_forbidden: Array[String] = []) -> Dictionary:
+	for k: String in FORBIDDEN_CLIENT_STATE_KEYS:
+		if payload.has(k):
+			return {
+				"ok": false,
+				"code": "ERR_CLIENT_STATE_TAMPERING",
+				"error": "Client payload cannot specify server-authoritative field '%s'." % k
+			}
+	for ek: String in extra_forbidden:
+		if payload.has(ek):
+			return {
+				"ok": false,
+				"code": "ERR_CLIENT_STATE_TAMPERING",
+				"error": "Client payload cannot specify server-authoritative field '%s'." % ek
+			}
+	return {"ok": true}
+
 
 static func generate_request_id(prefix: String = "req") -> String:
 	var clean_prefix := prefix.strip_edges()
@@ -227,6 +264,9 @@ static func validate_payload(message_type: String, payload: Dictionary, env_shar
 		MSG_AUTH_LOGOUT, MSG_LIST_CHARACTERS:
 			return _require_non_empty_strings(payload, ["session_token"])
 		MSG_CREATE_CHARACTER:
+			var tamper_create := reject_client_state_tampering(payload, ["character_id", "character"])
+			if not tamper_create.get("ok", false):
+				return tamper_create
 			var str_res := _require_non_empty_strings(payload, ["session_token", "name", "shard_id", "starting_city_id"])
 			if not str_res.get("ok", false):
 				return str_res
@@ -234,6 +274,9 @@ static func validate_payload(message_type: String, payload: Dictionary, env_shar
 				return {"ok": false, "code": "ERR_INVALID_FIELD", "error": "appearance must be a Dictionary."}
 			return _validate_shard_and_city(String(payload["shard_id"]), String(payload["starting_city_id"]))
 		MSG_REQUEST_JOIN_TICKET:
+			var tamper_jt := reject_client_state_tampering(payload, ["character"])
+			if not tamper_jt.get("ok", false):
+				return tamper_jt
 			var jt_str := _require_non_empty_strings(payload, ["session_token", "shard_id", "city_id"])
 			if not jt_str.get("ok", false):
 				return jt_str
