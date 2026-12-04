@@ -220,16 +220,16 @@ func _run() -> void:
 	_assert(oak_enter.get("ok", false), "Entering Oakland from LobbyScreen failed: %s" % oak_enter.get("error", ""))
 	await _pump_frames(2)
 
-	# 4. Verify SessionStagingScreen shows authoritative state cleanly without secrets, then leaves cleanly!
-	_assert(app.get_current_screen_name() == "SESSION_STAGING", "Expected transition to SESSION_STAGING screen.")
-	var staging := app.get_active_view() as SessionStagingScreen
-	_assert(staging != null, "Expected SessionStagingScreen active view.")
-	_assert(staging._header_label.text.find("Grove_Gus") != -1 and staging._header_label.text.find("Oakland") != -1, "Staging header missing character/city.")
-	_assert(staging._details_label.text.find("lease_id") == -1 and staging._details_label.text.find("account_id") == -1 and staging._details_label.text.find("phase3_m1_test_secret_1929") == -1, "Staging UI must never expose internal secrets, account IDs, or lease IDs.")
+	# 4. Verify OnlineCityWorld replaces M1 staging for walkable Oakland without exposing secrets, then leaves cleanly!
+	_assert(app.get_current_screen_name() == "CITY_WORLD", "Expected transition to CITY_WORLD screen for Oakland.")
+	var world_view := app.get_active_view() as OnlineCityWorld
+	_assert(world_view != null, "Expected OnlineCityWorld active view.")
+	_assert(world_view._header_label.text.find("Grove_Gus") != -1 and world_view._header_label.text.find("Oakland") != -1, "Online HUD header missing character/city.")
+	_assert(world_view._header_label.text.find("lease_id") == -1 and world_view._status_label.text.find("account_id") == -1 and world_view._header_label.text.find("phase3_m1_test_secret_1929") == -1, "Online HUD must never expose internal secrets, account IDs, or lease IDs.")
 	_assert(JSON.stringify(oak_enter).find("lease_id") == -1 and JSON.stringify(oak_enter).find("account_id") == -1 and JSON.stringify(oak_enter).find("phase3_m1_test_secret_1929") == -1, "Client spawn result must never contain internal secrets, account IDs, or lease IDs.")
 
-	var leave_res := staging.leave_city_safely()
-	_assert(leave_res.get("ok", false), "Safe city leave from staging failed.")
+	var leave_res := world_view.leave_city_safely()
+	_assert(leave_res.get("ok", false), "Safe city leave from OnlineCityWorld failed.")
 	await _pump_frames(2)
 	_assert(app.get_current_screen_name() == "LOBBY", "Leave city must return smoothly to LOBBY.")
 
@@ -271,7 +271,7 @@ func _run() -> void:
 	var oak_reenter := lobby.enter_selected_character()
 	_assert(oak_reenter.get("ok", false), "Enter Oakland after leave & Gateway restart must succeed: %s" % oak_reenter.get("error", ""))
 	await _pump_frames(2)
-	(app.get_active_view() as SessionStagingScreen).leave_city_safely()
+	(app.get_active_view() as OnlineCityWorld).leave_city_safely()
 	await _pump_frames(2)
 
 	# Clean teardown of scene tree & child OS processes

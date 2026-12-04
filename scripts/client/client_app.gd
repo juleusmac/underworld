@@ -7,13 +7,15 @@ enum Screen {
 	MAIN_MENU,
 	AUTH,
 	LOBBY,
-	SESSION_STAGING
+	SESSION_STAGING,
+	CITY_WORLD
 }
 
 const SCENE_MAIN_MENU := preload("res://scenes/ui/main_menu_screen.tscn")
 const SCENE_AUTH := preload("res://scenes/ui/auth_screen.tscn")
 const SCENE_LOBBY := preload("res://scenes/ui/lobby_screen.tscn")
 const SCENE_SESSION_STAGING := preload("res://scenes/ui/session_staging_screen.tscn")
+const SCENE_ONLINE_CITY_WORLD := preload("res://scenes/world/online_city_world.tscn")
 
 var _coordinator: ClientSessionCoordinator = null
 var _screen_host: Control = null
@@ -82,6 +84,8 @@ func get_current_screen_name() -> String:
 			return "LOBBY"
 		Screen.SESSION_STAGING:
 			return "SESSION_STAGING"
+		Screen.CITY_WORLD:
+			return "CITY_WORLD"
 		_:
 			return "UNKNOWN"
 
@@ -113,7 +117,11 @@ func navigate_to(screen: Screen, context: Dictionary = {}) -> void:
 			var lobby := SCENE_LOBBY.instantiate() as LobbyScreen
 			lobby.set_coordinator(_coordinator)
 			lobby.city_entered.connect(func(spawn_payload: Dictionary) -> void:
-				navigate_to(Screen.SESSION_STAGING, {"spawn": spawn_payload})
+				var cid := String(spawn_payload.get("location", {}).get("city_id", ""))
+				if cid == "oakland":
+					navigate_to(Screen.CITY_WORLD, {"spawn": spawn_payload})
+				else:
+					navigate_to(Screen.SESSION_STAGING, {"spawn": spawn_payload})
 			)
 			lobby.logged_out.connect(func() -> void: navigate_to(Screen.AUTH))
 			_mount_view(lobby)
@@ -123,6 +131,19 @@ func navigate_to(screen: Screen, context: Dictionary = {}) -> void:
 			staging.left_city.connect(func() -> void: navigate_to(Screen.LOBBY))
 			_mount_view(staging)
 			staging.display_spawn(context.get("spawn", {}) as Dictionary)
+		Screen.CITY_WORLD:
+			var city_world := SCENE_ONLINE_CITY_WORLD.instantiate() as OnlineCityWorld
+			city_world.set_coordinator(_coordinator)
+			city_world.left_city.connect(func(msg: String) -> void:
+				navigate_to(Screen.LOBBY)
+				if not msg.is_empty() and _active_view is LobbyScreen:
+					var lb := _active_view as LobbyScreen
+					if lb._feedback_label != null:
+						lb._feedback_label.text = msg
+			)
+			city_world.logged_out.connect(func(_msg: String) -> void: navigate_to(Screen.AUTH))
+			_mount_view(city_world)
+			city_world.enter_online_world(context.get("spawn", {}) as Dictionary)
 
 
 func _mount_view(view: Control) -> void:

@@ -22,12 +22,33 @@ extends CharacterBody3D
 @export var max_step_height_m: float = PlayerMovementSpec.MAX_STEP_HEIGHT_M
 @export var enforce_block_bounds: bool = true
 
+@export_group("Online Prediction")
+@export var online_mode: bool = false
+@export var reconcile_deadband_m: float = 0.03
+@export var reconcile_snap_threshold_m: float = 1.50
+@export var reconcile_smoothing_speed: float = 15.0
+
+const MAX_PREDICTION_HISTORY: int = 64
+
 var _collision_shape: CollisionShape3D
 var _visual_rig: PlayerVisualRig
 var _camera_rig: PlayerCameraRig
 
 var _controls_enabled: bool = true
+var _online_paused: bool = false
 var _kin_state: Dictionary = PlayerKinematics.new_state()
+
+var _sim_client: CitySimEnetClient = null
+var _pred_seq: int = 0
+var _pred_history: Array[Dictionary] = []
+var _last_acked_server_tick: int = -1
+var _tick_substep_accum: int = 0
+var _cmd_accum_axes: Vector2 = Vector2.ZERO
+var _cmd_accum_sprint: bool = false
+var _cmd_accum_jump: bool = false
+var _visual_err_offset: Vector3 = Vector3.ZERO
+var _last_reconcile_error_m: float = 0.0
+var _reconcile_snap_count: int = 0
 
 
 func _ready() -> void:
@@ -57,6 +78,20 @@ func _build_kin_config() -> Dictionary:
 
 func _physics_process(delta: float) -> void:
 	var cfg := _build_kin_config()
+
+	# Smoothly decay any minor prediction reconciliation error on visual & camera framing
+	if not _visual_err_offset.is_zero_approx():
+		var decay := exp(-reconcile_smoothing_speed * delta)
+		_visual_err_offset *= decay
+		if _visual_err_offset.length() < 0.002:
+			_visual_err_offset = Vector3.ZERO
+		if _visual_rig != null:
+			_visual_rig.position = Vector3(_visual_err_offset.x, _visual_rig.position.y, _visual_err_offset.z)
+
+	if online_mode:
+		_process_online_physics(delta, cfg)
+		return
+
 	if not _controls_enabled:
 		var res_idle := PlayerKinematics.step_body(self, _kin_state, Vector2.ZERO, 0.0, false, false, delta, cfg)
 		if _visual_rig != null:
@@ -74,6 +109,70 @@ func _physics_process(delta: float) -> void:
 	var jump_held := Input.is_action_pressed(PlayerMovementSpec.ACTION_JUMP)
 	var step_res := PlayerKinematics.step_body(self, _kin_state, move_input, cam_yaw, sprint_held, jump_held, delta, cfg)
 
+	_apply_step_visuals(step_res, delta)
+
+
+func _process_online_physics(delta: float, cfg: Dictionary) -> void:
+	if _online_paused:
+		velocity = Vector3.ZERO
+		if _visual_rig != null:
+			_visual_rig.update_locomotion(0.0, walk_speed, sprint_speed, 0.0, is_on_floor(), false, delta)
+		return
+
+	var move_input := Vector2.ZERO
+	var sprint_held := false
+	var jump_held := false
+	if _controls_enabled:
+		move_input = Input.get_vector(
+			PlayerMovementSpec.ACTION_MOVE_LEFT,
+			PlayerMovementSpec.ACTION_MOVE_RIGHT,
+			PlayerMovementSpec.ACTION_MOVE_FORWARD,
+			PlayerMovementSpec.ACTION_MOVE_BACKWARD
+		)
+		sprint_held = Input.is_action_pressed(PlayerMovementSpec.ACTION_SPRINT)
+		jump_held = Input.is_action_pressed(PlayerMovementSpec.ACTION_JUMP)
+
+	var cam_yaw := _camera_rig.get_camera_yaw() if _camera_rig != null else 0.0
+	var step_res := PlayerKinematics.step_body(self, _kin_state, move_input, cam_yaw, sprint_held, jump_held, delta, cfg)
+	_apply_step_visuals(step_res, delta)
+
+	# Align ENet INPUT_CMD emission cleanly to 30 Hz even when client physics runs at 60 Hz
+	var substeps := maxi(1, roundi(SimProtocol.SIM_TICK_DT / maxf(delta, 0.001)))
+	if _tick_substep_accum == 0:
+		_cmd_accum_axes = move_input
+		_cmd_accum_sprint = sprint_held
+		_cmd_accum_jump = jump_held
+	else:
+		if move_input.length_squared() > _cmd_accum_axes.length_squared():
+			_cmd_accum_axes = move_input
+		_cmd_accum_sprint = _cmd_accum_sprint or sprint_held
+		_cmd_accum_jump = _cmd_accum_jump or jump_held
+	_tick_substep_accum += 1
+
+	if _tick_substep_accum >= substeps:
+		_tick_substep_accum = 0
+		_pred_seq += 1
+		var btns := 0
+		if _cmd_accum_sprint:
+			btns |= SimProtocol.BTN_SPRINT
+		if _cmd_accum_jump:
+			btns |= SimProtocol.BTN_JUMP
+		if _sim_client != null and _sim_client.is_sim_authenticated():
+			_sim_client.send_input_cmd(_pred_seq, _cmd_accum_axes, cam_yaw, btns)
+		_pred_history.append({
+			"seq": _pred_seq,
+			"move_axes": _cmd_accum_axes,
+			"cam_yaw": cam_yaw,
+			"sprint": _cmd_accum_sprint,
+			"jump": _cmd_accum_jump,
+			"post_pos": global_position,
+			"post_vel": velocity
+		})
+		while _pred_history.size() > MAX_PREDICTION_HISTORY:
+			_pred_history.pop_front()
+
+
+func _apply_step_visuals(step_res: Dictionary, delta: float) -> void:
 	var step_dy := float(step_res.get("step_delta_y", 0.0))
 	if step_dy > 0.0:
 		if _visual_rig != null:
@@ -95,6 +194,109 @@ func _physics_process(delta: float) -> void:
 			bool(step_res.get("sprinting", false)),
 			delta
 		)
+
+
+func bind_online_sim(sim_client: CitySimEnetClient) -> void:
+	online_mode = true
+	_sim_client = sim_client
+	_pred_seq = 0
+	_pred_history.clear()
+	_last_acked_server_tick = -1
+	_tick_substep_accum = 0
+	_visual_err_offset = Vector3.ZERO
+
+
+func set_online_paused(paused: bool) -> void:
+	_online_paused = paused
+
+
+func apply_authoritative_snapshot(snap: Dictionary) -> void:
+	if snap.is_empty():
+		return
+	var s_tick := int(snap.get("server_tick", 0))
+	if _last_acked_server_tick >= 0 and not SimProtocol.is_seq_newer(s_tick, _last_acked_server_tick) and s_tick != _last_acked_server_tick:
+		return
+	_last_acked_server_tick = s_tick
+
+	var ack_seq := int(snap.get("ack_seq", 0))
+	var server_pos: Vector3 = snap.get("pos", global_position)
+	var server_vel: Vector3 = snap.get("vel", Vector3.ZERO)
+
+	# Locate stored prediction matching ack_seq
+	var ack_idx := -1
+	for i: int in range(_pred_history.size()):
+		if int(_pred_history[i]["seq"]) == ack_seq:
+			ack_idx = i
+			break
+
+	var err_dist := 0.0
+	if ack_idx >= 0:
+		var pred_at_ack: Vector3 = _pred_history[ack_idx]["post_pos"] as Vector3
+		err_dist = pred_at_ack.distance_to(server_pos)
+		_pred_history = _pred_history.slice(ack_idx + 1)
+	else:
+		# No matching ack (initial snapshot or older than ring): compare directly & trim older
+		while not _pred_history.is_empty() and int(_pred_history[0]["seq"]) <= ack_seq:
+			_pred_history.pop_front()
+		if _pred_history.is_empty():
+			err_dist = global_position.distance_to(server_pos)
+
+	_last_reconcile_error_m = err_dist
+	if err_dist <= reconcile_deadband_m:
+		return
+
+	var prev_world := global_position
+	var cfg := _build_kin_config()
+	var sub_dt := get_physics_process_delta_time()
+	if sub_dt <= 0.001:
+		sub_dt = SimProtocol.SIM_TICK_DT
+	var substeps := maxi(1, roundi(SimProtocol.SIM_TICK_DT / sub_dt))
+
+	# Authoritative reset: server always wins
+	global_position = server_pos
+	velocity = server_vel
+
+	if err_dist > reconcile_snap_threshold_m:
+		_pred_history.clear()
+		_visual_err_offset = Vector3.ZERO
+		_reconcile_snap_count += 1
+		return
+
+	# Replay unacknowledged predictions over authoritative server state
+	var replay_state := _kin_state.duplicate()
+	for entry: Dictionary in _pred_history:
+		for _s: int in range(substeps):
+			PlayerKinematics.step_body(
+				self,
+				replay_state,
+				entry["move_axes"] as Vector2,
+				float(entry["cam_yaw"]),
+				bool(entry["sprint"]),
+				bool(entry["jump"]),
+				sub_dt,
+				cfg
+			)
+		entry["post_pos"] = global_position
+		entry["post_vel"] = velocity
+	_kin_state = replay_state
+
+	var diff := prev_world - global_position
+	if diff.length() <= reconcile_snap_threshold_m:
+		_visual_err_offset = Vector3(diff.x, 0.0, diff.z)
+	else:
+		_visual_err_offset = Vector3.ZERO
+
+
+func get_last_reconcile_error_m() -> float:
+	return _last_reconcile_error_m
+
+
+func get_reconcile_snap_count() -> int:
+	return _reconcile_snap_count
+
+
+func get_prediction_history_size() -> int:
+	return _pred_history.size()
 
 
 func teleport_to_spawn(spawn_pos: Vector3, facing_yaw_rad: float = 0.0) -> void:

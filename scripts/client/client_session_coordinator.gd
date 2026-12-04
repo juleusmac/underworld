@@ -8,6 +8,7 @@ signal shards_updated(shards: Array)
 signal characters_updated(characters: Array)
 signal city_session_entered(spawn_payload: Dictionary)
 signal city_session_left()
+signal sim_connection_lost(reason: String)
 
 var gateway_host: String = GatewayConfig.DEFAULT_LISTEN_HOST
 var gateway_port: int = GatewayConfig.DEFAULT_LISTEN_PORT
@@ -15,6 +16,7 @@ var connect_timeout_ms: int = 1500
 
 var _lobby: GatewayLobbyClient = GatewayLobbyClient.new()
 var _city_client: CityEntryClient = CityEntryClient.new()
+var _sim_client: CitySimEnetClient = CitySimEnetClient.new()
 var _cached_shards: Array = []
 var _cached_characters: Array = []
 var _active_spawn: Dictionary = {}
@@ -203,13 +205,65 @@ func request_and_enter_city(character_id: int, shard_id: String, city_id: String
 		_city_client.disconnect_from_city()
 		return enter_res
 
-	_active_spawn = (enter_res.get("data", {}).get("spawn", {}) as Dictionary).duplicate(true)
+	var ent_data: Dictionary = enter_res.get("data", {}) as Dictionary
+	var spawn_dict: Dictionary = (ent_data.get("spawn", {}) as Dictionary).duplicate(true)
+	var sim_sess: Dictionary = ent_data.get("sim_session", {}) as Dictionary
+
+	if not sim_sess.is_empty():
+		var sim_host := String(sim_sess.get("sim_host", String(data.get("city_host", ""))))
+		var sim_port := int(sim_sess.get("sim_udp_port", 0))
+		var sim_tok := String(sim_sess.get("sim_token", ""))
+		var sim_res := _sim_client.connect_and_auth(sim_host, sim_port, sim_tok, connect_timeout_ms)
+		if not sim_res.get("ok", false):
+			# Cleanly release Gateway lease if ENet session bind fails
+			var fail_char_id := int(spawn_dict.get("identity", {}).get("character_id", character_id))
+			if fail_char_id > 0 and _city_client.is_connected_to_city():
+				_city_client.leave_city(fail_char_id)
+			_city_client.disconnect_from_city()
+			return sim_res
+		spawn_dict["sim_runtime"] = {
+			"entity_id": _sim_client.get_local_entity_id(),
+			"server_tick_hz": int(sim_sess.get("server_tick_hz", SimProtocol.SIM_TICK_HZ))
+		}
+
+	_active_spawn = spawn_dict
 	city_session_entered.emit(_active_spawn)
 	return {"ok": true, "spawn": _active_spawn}
 
 
+func try_refresh_and_reconnect_sim() -> Dictionary:
+	if _active_spawn.is_empty() or not _city_client.is_connected_to_city():
+		return {"ok": false, "code": "ERR_CITY_DISCONNECTED", "error": "City control TCP connection is not active."}
+	var char_id := int(_active_spawn.get("identity", {}).get("character_id", 0))
+	if char_id <= 0:
+		return {"ok": false, "code": "ERR_INVALID_STATE", "error": "Missing active character_id."}
+	var rf := _city_client.refresh_sim_token(char_id)
+	if not rf.get("ok", false):
+		return rf
+	var sim_sess: Dictionary = rf.get("data", {}).get("sim_session", {}) as Dictionary
+	var host_fallback := String(_last_ticket_info.get("city_host", gateway_host))
+	var sim_res := _sim_client.connect_and_auth(
+		String(sim_sess.get("sim_host", host_fallback)),
+		int(sim_sess.get("sim_udp_port", 0)),
+		String(sim_sess.get("sim_token", "")),
+		connect_timeout_ms
+	)
+	if not sim_res.get("ok", false):
+		sim_connection_lost.emit(String(sim_res.get("error", "Failed re-binding ENet.")))
+	return sim_res
+
+
+func poll_active_sim() -> void:
+	if _sim_client.is_enet_connected():
+		_sim_client.poll()
+	if _sim_client.was_disconnected() and not _active_spawn.is_empty():
+		var reason := _sim_client.get_disconnect_reason()
+		sim_connection_lost.emit(reason)
+
+
 func leave_active_city() -> Dictionary:
 	var res: Dictionary = {"ok": true, "not_in_city": true}
+	_sim_client.disconnect_sim()
 	if not _active_spawn.is_empty():
 		var char_id := int(_active_spawn.get("identity", {}).get("character_id", 0))
 		if char_id > 0 and _city_client.is_connected_to_city():
@@ -218,6 +272,10 @@ func leave_active_city() -> Dictionary:
 		_active_spawn.clear()
 		city_session_left.emit()
 	return res
+
+
+func get_sim_client() -> CitySimEnetClient:
+	return _sim_client
 
 
 func recover_stranded_transfer(character_id: int) -> Dictionary:
