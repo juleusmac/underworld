@@ -1,0 +1,33 @@
+# Godot 4+ generated cache
+.godot/
+
+# Godot C# / Mono build artifacts (if ever used)
+.mono/
+data_*/
+mono_crash.*.json
+
+# Export and build outputs
+builds/
+exports/
+*.pck
+*.zip
+
+# Local SQLite databases, logs, and temporary files
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.log
+*.tmp
+*.bak
+
+# OS and IDE files
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
