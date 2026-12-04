@@ -6,6 +6,8 @@ extends RefCounted
 # Humanoid capsule collision proportions (meters)
 const CAPSULE_RADIUS: float = 0.36
 const CAPSULE_HEIGHT: float = 1.76
+const COLLISION_LAYER_PLAYER: int = 2
+const COLLISION_MASK_WORLD: int = 1
 
 # Locomotion speeds & physics (meters / seconds)
 const WALK_SPEED: float = 4.4

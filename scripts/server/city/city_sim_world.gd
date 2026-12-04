@@ -218,6 +218,7 @@ func step_simulation(delta: float, udp_reconnecting_entities: Dictionary = {}, n
 
 		if udp_reconnecting_entities.has(eid):
 			queue.clear()
+			actor["last_received_seq"] = int(actor["last_processed_seq"])
 			PlayerKinematics.step_body(body, kin_state, Vector2.ZERO, float(actor["last_yaw"]), false, false, step_dt, kin_cfg)
 			updated_positions[int(actor["character_id"])] = body.global_position
 			continue

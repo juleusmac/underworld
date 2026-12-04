@@ -14,6 +14,7 @@ var _local_entity_id: int = 0
 var _local_name: String = ""
 var _initial_pos: Vector3 = Vector3(0.0, 0.5, 0.0)
 var _initial_yaw: float = 0.0
+var _initial_ack_seq: int = 0
 var _server_tick_hz: int = SimProtocol.SIM_TICK_HZ
 var _paused: bool = false
 
@@ -65,6 +66,10 @@ func get_initial_pos() -> Vector3:
 
 func get_initial_yaw() -> float:
 	return _initial_yaw
+
+
+func get_initial_ack_seq() -> int:
+	return _initial_ack_seq
 
 
 func is_simulation_paused() -> bool:
@@ -201,6 +206,7 @@ func connect_and_auth(
 							if arr.size() >= 3:
 								_initial_pos = Vector3(float(arr[0]), float(arr[1]), float(arr[2]))
 							_initial_yaw = float(pl.get("yaw", 0.0))
+							_initial_ack_seq = int(pl.get("ack_seq", 0))
 							_server_tick_hz = int(pl.get("server_tick_hz", SimProtocol.SIM_TICK_HZ))
 							_paused = bool(pl.get("paused", false))
 							_authenticated = true

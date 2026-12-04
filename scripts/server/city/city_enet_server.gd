@@ -267,6 +267,7 @@ func _handle_peer_packet(
 
 		var ok_pos := spawn_pos
 		var ok_yaw := 0.0
+		var ok_ack_seq := 0
 		if sim_world != null:
 			if not sim_world.has_actor(bound_eid):
 				sim_world.spawn_actor(bound_eid, int(bind_res["character_id"]), String(bind_res["name"]), spawn_pos, 0.0, now_ms)
@@ -274,12 +275,14 @@ func _handle_peer_packet(
 			if not live_st.is_empty():
 				ok_pos = live_st.get("pos", spawn_pos)
 				ok_yaw = float(live_st.get("yaw", 0.0))
+				ok_ack_seq = int(live_st.get("ack_seq", 0))
 
 		var ok_pkt := SimProtocol.encode_control(SimProtocol.OP_AUTH_SIM_OK, {
 			"entity_id": bound_eid,
 			"name": String(bind_res["name"]),
 			"pos": [ok_pos.x, ok_pos.y, ok_pos.z],
 			"yaw": ok_yaw,
+			"ack_seq": ok_ack_seq,
 			"server_tick": sim_world.get_server_tick() if sim_world != null else 0,
 			"server_tick_hz": SimProtocol.SIM_TICK_HZ,
 			"paused": sim_world.is_simulation_paused() if sim_world != null else false

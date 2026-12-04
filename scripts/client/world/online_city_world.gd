@@ -231,6 +231,9 @@ func _handle_udp_disconnect(sim_cli: CitySimEnetClient) -> void:
 		if rf.get("ok", false):
 			_reconnecting_udp = false
 			if _local_player != null:
+				if _local_player.global_position.distance_to(sim_cli.get_initial_pos()) > 0.25:
+					_local_player.global_position = sim_cli.get_initial_pos()
+					_local_player.velocity = Vector3.ZERO
 				_local_player.bind_online_sim(sim_cli)
 				_local_player.set_online_paused(sim_cli.is_simulation_paused())
 		else:

@@ -200,7 +200,8 @@ func _apply_step_visuals(step_res: Dictionary, delta: float) -> void:
 func bind_online_sim(sim_client: CitySimEnetClient) -> void:
 	online_mode = true
 	_sim_client = sim_client
-	_pred_seq = 0
+	if sim_client != null:
+		_pred_seq = maxi(_pred_seq, sim_client.get_initial_ack_seq())
 	_pred_history.clear()
 	_last_acked_server_tick = -1
 	_tick_substep_accum = 0

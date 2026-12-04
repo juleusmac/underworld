@@ -34,6 +34,8 @@ static func new_state(initial_facing_yaw: float = 0.0) -> Dictionary:
 
 
 static func configure_body(body: CharacterBody3D, cfg: Dictionary = {}) -> void:
+	body.collision_layer = PlayerMovementSpec.COLLISION_LAYER_PLAYER
+	body.collision_mask = PlayerMovementSpec.COLLISION_MASK_WORLD
 	body.floor_stop_on_slope = true
 	body.floor_constant_speed = true
 	body.floor_block_on_wall = true
