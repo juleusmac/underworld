@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Environment" path="res://scenes/world/oakland/oakland_env.tres" id="1_jll87"]
+[ext_resource type="PackedScene" path="res://scenes/world/oakland/oakland_block.tscn" id="2_o4uwb"]
+
+[node name="OaklandWorld" type="Node3D" unique_id=1897306595]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=579572620]
+environment = ExtResource("1_jll87")
+
+[node name="DuskKeyLight" type="DirectionalLight3D" parent="." unique_id=970770613]
+transform = Transform3D(0.7880108, -0.34427354, 0.51040655, 0, 0.8290376, 0.5591929, -0.6156615, -0.44065002, 0.65329057, 0, 0, 0)
+light_color = Color(0.96, 0.8, 0.58, 1)
+light_energy = 1.05
+shadow_enabled = true
+
+[node name="CityGridBlocks" type="Node3D" parent="." unique_id=1693689104]
+
+[node name="Block_0_0" type="Node3D" parent="CityGridBlocks" unique_id=828077183 instance=ExtResource("2_o4uwb")]

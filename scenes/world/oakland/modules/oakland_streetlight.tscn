@@ -1,0 +1,59 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/materials/oakland/trim_black.tres" id="1_g36kh"]
+[ext_resource type="Material" path="res://assets/materials/oakland/lamp_bulb.tres" id="2_tfaiv"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_fi6e8"]
+material = ExtResource("1_g36kh")
+top_radius = 0.22
+bottom_radius = 0.22
+height = 0.55
+radial_segments = 12
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_yaswp"]
+material = ExtResource("1_g36kh")
+top_radius = 0.08
+bottom_radius = 0.08
+height = 4.4
+radial_segments = 12
+
+[sub_resource type="BoxMesh" id="BoxMesh_uw86s"]
+material = ExtResource("1_g36kh")
+size = Vector3(0.08, 0.08, 0.9)
+
+[sub_resource type="BoxMesh" id="BoxMesh_3jxga"]
+material = ExtResource("1_g36kh")
+size = Vector3(0.38, 0.14, 0.38)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ahpui"]
+material = ExtResource("2_tfaiv")
+size = Vector3(0.28, 0.28, 0.28)
+
+[node name="OaklandStreetlight" type="Node3D" unique_id=1579844978]
+
+[node name="BasePlinth" type="MeshInstance3D" parent="." unique_id=2040183563]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.275, 0)
+mesh = SubResource("CylinderMesh_fi6e8")
+
+[node name="Pole" type="MeshInstance3D" parent="." unique_id=1380348136]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.4, 0)
+mesh = SubResource("CylinderMesh_yaswp")
+
+[node name="Arm" type="MeshInstance3D" parent="." unique_id=13914666]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.55, 0.35)
+mesh = SubResource("BoxMesh_uw86s")
+
+[node name="LanternCap" type="MeshInstance3D" parent="." unique_id=1263399861]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.72, 0.72)
+mesh = SubResource("BoxMesh_3jxga")
+
+[node name="LanternGlass" type="MeshInstance3D" parent="." unique_id=920992104]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, 0.72)
+mesh = SubResource("BoxMesh_ahpui")
+
+[node name="WarmPoolLight" type="OmniLight3D" parent="." unique_id=591850230]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.15, 0.72)
+light_color = Color(0.98, 0.76, 0.38, 1)
+light_energy = 1.65
+omni_range = 15.0
+omni_attenuation = 1.4

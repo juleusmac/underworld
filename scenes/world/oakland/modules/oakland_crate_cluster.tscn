@@ -1,0 +1,29 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/materials/oakland/wood_door.tres" id="1_51172"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_ynx2w"]
+material = ExtResource("1_51172")
+size = Vector3(1.1, 0.9, 1.1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_lg3gl"]
+material = ExtResource("1_51172")
+size = Vector3(0.95, 0.85, 0.95)
+
+[sub_resource type="BoxMesh" id="BoxMesh_ff5e4"]
+material = ExtResource("1_51172")
+size = Vector3(0.85, 0.75, 0.85)
+
+[node name="OaklandCrateCluster" type="Node3D" unique_id=1100846181]
+
+[node name="CrateA" type="MeshInstance3D" parent="." unique_id=699785779]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.55, 0.45, 0)
+mesh = SubResource("BoxMesh_ynx2w")
+
+[node name="CrateB" type="MeshInstance3D" parent="." unique_id=2135513159]
+transform = Transform3D(0.9702957, 0, 0.2419219, 0, 1, 0, -0.2419219, 0, 0.9702957, 0.62, 0.425, 0.12)
+mesh = SubResource("BoxMesh_lg3gl")
+
+[node name="CrateTop" type="MeshInstance3D" parent="." unique_id=390619764]
+transform = Transform3D(0.99026805, 0, -0.1391731, 0, 1, 0, 0.1391731, 0, 0.99026805, -0.35, 1.275, 0)
+mesh = SubResource("BoxMesh_ff5e4")

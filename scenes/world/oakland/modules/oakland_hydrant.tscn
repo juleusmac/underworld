@@ -1,0 +1,47 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/materials/oakland/hydrant_red.tres" id="1_78f0k"]
+[ext_resource type="Material" path="res://assets/materials/oakland/chrome.tres" id="2_8iihi"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_jw3l4"]
+material = ExtResource("1_78f0k")
+top_radius = 0.2
+bottom_radius = 0.2
+height = 0.14
+radial_segments = 12
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_8wy8d"]
+material = ExtResource("1_78f0k")
+top_radius = 0.14
+bottom_radius = 0.14
+height = 0.66
+radial_segments = 12
+
+[sub_resource type="BoxMesh" id="BoxMesh_cfifl"]
+material = ExtResource("2_8iihi")
+size = Vector3(0.42, 0.14, 0.14)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_400j1"]
+material = ExtResource("2_8iihi")
+top_radius = 0.17
+bottom_radius = 0.17
+height = 0.12
+radial_segments = 12
+
+[node name="OaklandHydrant" type="Node3D" unique_id=12505272]
+
+[node name="Base" type="MeshInstance3D" parent="." unique_id=719496379]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.07, 0)
+mesh = SubResource("CylinderMesh_jw3l4")
+
+[node name="Body" type="MeshInstance3D" parent="." unique_id=534798995]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.44, 0)
+mesh = SubResource("CylinderMesh_8wy8d")
+
+[node name="Nozzles" type="MeshInstance3D" parent="." unique_id=419403408]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.58, 0)
+mesh = SubResource("BoxMesh_cfifl")
+
+[node name="Cap" type="MeshInstance3D" parent="." unique_id=1920259099]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
+mesh = SubResource("CylinderMesh_400j1")

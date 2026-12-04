@@ -1,0 +1,59 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://assets/materials/oakland/trim_black.tres" id="1_y4plm"]
+[ext_resource type="Material" path="res://assets/materials/oakland/charcoal_facade.tres" id="2_jgik5"]
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_r2f5w"]
+material = ExtResource("1_y4plm")
+top_radius = 0.055
+bottom_radius = 0.055
+height = 3.3
+radial_segments = 12
+
+[sub_resource type="BoxMesh" id="BoxMesh_4r3ve"]
+material = ExtResource("2_jgik5")
+size = Vector3(1.15, 0.22, 0.05)
+
+[sub_resource type="BoxMesh" id="BoxMesh_k5fmt"]
+material = ExtResource("2_jgik5")
+size = Vector3(0.05, 0.22, 1.05)
+
+[node name="OaklandStreetSign" type="Node3D" unique_id=746749650]
+
+[node name="Post" type="MeshInstance3D" parent="." unique_id=892512078]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.65, 0)
+mesh = SubResource("CylinderMesh_r2f5w")
+
+[node name="PlateMain" type="MeshInstance3D" parent="." unique_id=647797691]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1, 0)
+mesh = SubResource("BoxMesh_4r3ve")
+
+[node name="PlateCross" type="MeshInstance3D" parent="." unique_id=1233842749]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.86, 0)
+mesh = SubResource("BoxMesh_k5fmt")
+
+[node name="LabelMain_F" type="Label3D" parent="." unique_id=1076656923]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1, 0.032)
+pixel_size = 0.004
+modulate = Color(0.95, 0.8, 0.36, 1)
+text = "1929 GAME ST."
+
+[node name="LabelCross_R" type="Label3D" parent="." unique_id=1469519695]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0.032, 2.86, 0)
+pixel_size = 0.004
+modulate = Color(0.95, 0.95, 0.92, 1)
+text = "GRAND AVE"
+font_size = 30
+
+[node name="LabelMain_B" type="Label3D" parent="." unique_id=622066129]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 3.1, -0.032)
+pixel_size = 0.004
+modulate = Color(0.95, 0.8, 0.36, 1)
+text = "1929 GAME ST."
+
+[node name="LabelCross_L" type="Label3D" parent="." unique_id=1614273314]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -0.032, 2.86, 0)
+pixel_size = 0.004
+modulate = Color(0.95, 0.95, 0.92, 1)
+text = "GRAND AVE"
+font_size = 30
