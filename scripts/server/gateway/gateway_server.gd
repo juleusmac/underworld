@@ -1,0 +1,297 @@
+class_name GatewayServer
+extends RefCounted
+## Authoritative Gateway process controller: lifecycle, locking, health reporting, and TCP framing.
+
+enum State {
+	STOPPED,
+	STARTING,
+	READY,
+	FAILED,
+	STOPPING
+}
+
+var _state: State = State.STOPPED
+var _config: GatewayConfig = null
+var _instance_lock: GatewayInstanceLock = GatewayInstanceLock.new()
+var _persistence: GatewayPersistence = GatewayPersistence.new()
+var _auth_service: GatewayAuthService = null
+var _character_service: GatewayCharacterService = null
+var _session_service: GatewaySessionService = null
+
+var _tcp_server: TCPServer = null
+var _peers: Array[Dictionary] = []
+var _started_at: int = 0
+var _last_error: String = ""
+
+
+func get_state() -> State:
+	return _state
+
+
+func get_state_name() -> String:
+	match _state:
+		State.STOPPED:
+			return "STOPPED"
+		State.STARTING:
+			return "STARTING"
+		State.READY:
+			return "READY"
+		State.FAILED:
+			return "FAILED"
+		State.STOPPING:
+			return "STOPPING"
+		_:
+			return "UNKNOWN"
+
+
+func is_ready() -> bool:
+	return (
+		_state == State.READY
+		and _instance_lock.is_locked()
+		and _persistence.is_ready()
+		and _auth_service != null
+		and _character_service != null
+		and _session_service != null
+	)
+
+
+func get_last_error() -> String:
+	return _last_error
+
+
+func get_auth_service() -> GatewayAuthService:
+	return _auth_service
+
+
+func get_character_service() -> GatewayCharacterService:
+	return _character_service
+
+
+func get_session_service() -> GatewaySessionService:
+	return _session_service
+
+
+func startup(config: GatewayConfig) -> Dictionary:
+	_last_error = ""
+	if _state == State.READY:
+		return {"ok": true, "already_running": true, "health": get_health_report()}
+	if _state == State.STARTING or _state == State.STOPPING:
+		_last_error = "Gateway cannot start while in state %s." % get_state_name()
+		return {"ok": false, "code": "ERR_INVALID_STATE", "error": _last_error}
+
+	_state = State.STARTING
+	if config == null:
+		_fail_startup("GatewayConfig is required.")
+		return {"ok": false, "code": "ERR_INVALID_CONFIG", "error": _last_error}
+
+	var cfg_check := config.validate()
+	if not cfg_check.get("ok", false):
+		_fail_startup(String(cfg_check.get("error", "Invalid GatewayConfig.")))
+		return {"ok": false, "code": String(cfg_check.get("code", "ERR_INVALID_CONFIG")), "error": _last_error}
+
+	_config = config
+	var resolved_dir := String(cfg_check["resolved_db_dir"])
+
+	# 1. Claim exclusive instance lock before touching SQLite.
+	var lock_res := _instance_lock.acquire(resolved_dir, config.listen_host, config.listen_port)
+	if not lock_res.get("ok", false):
+		_fail_startup(String(lock_res.get("error", "Failed acquiring Gateway instance lock.")), false)
+		return {
+			"ok": false,
+			"code": String(lock_res.get("code", "ERR_GATEWAY_LOCKED")),
+			"error": _last_error
+		}
+
+	# 2. Initialize single-writer SQLite persistence, integrity check, migrations, and stale session recovery.
+	var db_res := _persistence.startup(
+		resolved_dir,
+		config.synchronous_mode,
+		config.auto_recover_corrupt,
+		config.busy_timeout_ms
+	)
+	if not db_res.get("ok", false):
+		_fail_startup(String(db_res.get("error", "Gateway persistence startup failed.")), true)
+		return {
+			"ok": false,
+			"code": "ERR_PERSISTENCE_STARTUP",
+			"error": _last_error,
+			"corrupted": db_res.get("corrupted", false)
+		}
+
+	# 3. Construct authoritative domain services ONLY after DB is verified ready.
+	_auth_service = GatewayAuthService.new(_persistence, config.pbkdf2_iterations)
+	_character_service = GatewayCharacterService.new(_persistence)
+	_session_service = GatewaySessionService.new(_persistence)
+
+	# 4. Bind TCP listener if networking is enabled.
+	if config.enable_network:
+		var srv := TCPServer.new()
+		var listen_err := srv.listen(config.listen_port, config.listen_host)
+		if listen_err != OK:
+			_fail_startup("Failed binding Gateway TCP listener on %s:%d (err=%d)." % [
+				config.listen_host, config.listen_port, listen_err
+			], true)
+			return {"ok": false, "code": "ERR_LISTEN_FAILED", "error": _last_error}
+		_tcp_server = srv
+
+	_started_at = int(Time.get_unix_time_from_system())
+	_state = State.READY
+
+	return {
+		"ok": true,
+		"health": get_health_report(),
+		"recovered_stale_lock": lock_res.get("recovered_stale", false),
+		"recovered_from_backup": db_res.get("recovered_from_backup", false),
+		"cleared_stale_leases": db_res.get("cleared_stale_leases", 0)
+	}
+
+
+func _fail_startup(err_msg: String, release_lock: bool = true) -> void:
+	_last_error = err_msg
+	_state = State.FAILED
+	_close_network()
+	_clear_services()
+	if _persistence.is_ready():
+		_persistence.shutdown(false)
+	if release_lock and _instance_lock.is_locked():
+		_instance_lock.release()
+
+
+func shutdown() -> Dictionary:
+	if _state == State.STOPPED:
+		return {"ok": true, "already_stopped": true}
+
+	_state = State.STOPPING
+	_last_error = ""
+	_close_network()
+	_clear_services()
+
+	var create_bak := _config.create_shutdown_backup if _config != null else true
+	var shut_res := _persistence.shutdown(create_bak)
+	var lock_ok := _instance_lock.release()
+
+	_started_at = 0
+	_state = State.STOPPED
+
+	if not shut_res.get("ok", false):
+		_last_error = String(shut_res.get("error", "Persistence shutdown failed."))
+		return {"ok": false, "error": _last_error, "lock_released": lock_ok}
+	if not lock_ok:
+		_last_error = "Failed releasing Gateway instance lock."
+		return {"ok": false, "error": _last_error, "lock_released": false}
+
+	return {
+		"ok": true,
+		"lock_released": true,
+		"shutdown_backup_path": shut_res.get("shutdown_backup_path", "")
+	}
+
+
+func _clear_services() -> void:
+	_auth_service = null
+	_character_service = null
+	_session_service = null
+
+
+func _close_network() -> void:
+	for entry: Dictionary in _peers:
+		var peer := entry.get("peer") as StreamPeerTCP
+		if peer != null:
+			peer.disconnect_from_host()
+	_peers.clear()
+	if _tcp_server != null:
+		_tcp_server.stop()
+		_tcp_server = null
+
+
+func get_health_report() -> Dictionary:
+	var ready := is_ready()
+	var uptime := maxi(0, int(Time.get_unix_time_from_system()) - _started_at) if ready else 0
+	return {
+		"ready": ready,
+		"state": get_state_name(),
+		"pid": OS.get_process_id(),
+		"uptime_sec": uptime,
+		"sqlite_version": _persistence.get_store_version() if ready else "",
+		"schema_version": _persistence.get_schema_version() if ready else -1,
+		"db_path": _persistence.get_db_path() if ready else "",
+		"listen_host": _config.listen_host if _config != null else "",
+		"listen_port": _config.listen_port if (_config != null and _config.enable_network) else 0,
+		"active_connections": _peers.size(),
+		"last_error": _last_error
+	}
+
+
+func poll_network() -> int:
+	if not is_ready() or _tcp_server == null:
+		return 0
+
+	while _tcp_server.is_connection_available():
+		var client := _tcp_server.take_connection()
+		if client != null:
+			client.set_no_delay(true)
+			_peers.append({"peer": client, "buffer": PackedByteArray()})
+
+	var handled := 0
+	var keep_peers: Array[Dictionary] = []
+	for entry: Dictionary in _peers:
+		var peer := entry["peer"] as StreamPeerTCP
+		var buf: PackedByteArray = entry["buffer"]
+		var drain := GatewayTcpCodec.drain_incoming_envelopes(peer, buf)
+		if drain.get("disconnected", false):
+			if peer != null:
+				peer.disconnect_from_host()
+			continue
+
+		entry["buffer"] = drain["buffer"]
+		var envelopes: Array = drain["envelopes"]
+		var close_peer := false
+		for req_var: Variant in envelopes:
+			var req: Dictionary = req_var as Dictionary
+			var resp := handle_request(req)
+			var send_err := GatewayTcpCodec.send_envelope(peer, resp)
+			if send_err != OK:
+				close_peer = true
+				break
+			handled += 1
+
+		if close_peer:
+			peer.disconnect_from_host()
+		else:
+			keep_peers.append(entry)
+
+	_peers = keep_peers
+	return handled
+
+
+func handle_request(request: Dictionary) -> Dictionary:
+	var req_id := String(request.get("request_id", "")).strip_edges()
+	var msg_type := String(request.get("message_type", "")).strip_edges()
+
+	var valid := GatewayProtocol.validate_request_envelope(request)
+	if not valid.get("ok", false):
+		return GatewayProtocol.make_error_response(
+			req_id,
+			msg_type,
+			String(valid.get("code", "ERR_INVALID_REQUEST")),
+			String(valid.get("error", "Invalid request envelope."))
+		)
+
+	if not is_ready():
+		return GatewayProtocol.make_error_response(
+			req_id,
+			msg_type,
+			"ERR_GATEWAY_NOT_READY",
+			"Gateway is not ready (state=%s)." % get_state_name()
+		)
+
+	match msg_type:
+		GatewayProtocol.MSG_HEALTH_PING:
+			return GatewayProtocol.make_response(req_id, msg_type, true, get_health_report())
+		_:
+			return GatewayProtocol.make_error_response(
+				req_id,
+				msg_type,
+				"ERR_NOT_ENABLED_IN_STAGE",
+				"Message '%s' is reserved for subsequent Stage 3 checkpoints." % msg_type
+			)

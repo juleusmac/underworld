@@ -1,0 +1,70 @@
+class_name GatewayConfig
+extends RefCounted
+## Validated startup configuration for the centralized Auth & Persistence Gateway.
+
+const DEFAULT_LISTEN_HOST := "127.0.0.1"
+const DEFAULT_LISTEN_PORT := 7100
+const DEFAULT_PBKDF2_ITERATIONS := GatewayAuthService.DEFAULT_PBKDF2_ITERATIONS
+const DEFAULT_BUSY_TIMEOUT_MS := 5000
+
+var db_dir: String = ""
+var listen_host: String = DEFAULT_LISTEN_HOST
+var listen_port: int = DEFAULT_LISTEN_PORT
+var synchronous_mode: String = SQLiteGatewayStore.SYNC_FULL
+var auto_recover_corrupt: bool = false
+var create_shutdown_backup: bool = true
+var enable_network: bool = true
+var busy_timeout_ms: int = DEFAULT_BUSY_TIMEOUT_MS
+var pbkdf2_iterations: int = DEFAULT_PBKDF2_ITERATIONS
+var internal_secret: String = ""
+
+
+func _init() -> void:
+	db_dir = SQLiteGatewayStore.default_gateway_data_dir()
+
+
+static func from_cmdline_args(args: PackedStringArray) -> GatewayConfig:
+	var cfg := GatewayConfig.new()
+	for arg: String in args:
+		if arg.begins_with("--gateway-db-dir="):
+			cfg.db_dir = arg.substr("--gateway-db-dir=".length()).strip_edges()
+		elif arg.begins_with("--gateway-host="):
+			cfg.listen_host = arg.substr("--gateway-host=".length()).strip_edges()
+		elif arg.begins_with("--gateway-port="):
+			cfg.listen_port = int(arg.substr("--gateway-port=".length()))
+		elif arg.begins_with("--gateway-sync="):
+			cfg.synchronous_mode = arg.substr("--gateway-sync=".length()).strip_edges().to_upper()
+		elif arg == "--gateway-recover":
+			cfg.auto_recover_corrupt = true
+		elif arg == "--gateway-no-shutdown-backup":
+			cfg.create_shutdown_backup = false
+		elif arg == "--gateway-no-network":
+			cfg.enable_network = false
+		elif arg.begins_with("--gateway-secret="):
+			cfg.internal_secret = arg.substr("--gateway-secret=".length()).strip_edges()
+		elif arg.begins_with("--gateway-pbkdf2-iters="):
+			cfg.pbkdf2_iterations = int(arg.substr("--gateway-pbkdf2-iters=".length()))
+	return cfg
+
+
+func validate() -> Dictionary:
+	var path_check := SQLiteGatewayStore.is_path_allowed_for_db(db_dir.path_join(GatewayPersistence.DB_FILENAME))
+	if not path_check.get("ok", false):
+		return {"ok": false, "code": "ERR_INVALID_CONFIG", "error": String(path_check.get("error", "Invalid db_dir."))}
+
+	if synchronous_mode != SQLiteGatewayStore.SYNC_FULL and synchronous_mode != SQLiteGatewayStore.SYNC_NORMAL:
+		return {"ok": false, "code": "ERR_INVALID_CONFIG", "error": "Invalid synchronous_mode: %s" % synchronous_mode}
+
+	if enable_network:
+		if listen_host.strip_edges().is_empty():
+			return {"ok": false, "code": "ERR_INVALID_CONFIG", "error": "listen_host cannot be empty."}
+		if listen_port < 1 or listen_port > 65535:
+			return {"ok": false, "code": "ERR_INVALID_CONFIG", "error": "listen_port must be 1..65535 (got %d)." % listen_port}
+
+	if pbkdf2_iterations < 1:
+		return {"ok": false, "code": "ERR_INVALID_CONFIG", "error": "pbkdf2_iterations must be >= 1."}
+
+	if busy_timeout_ms < 0:
+		return {"ok": false, "code": "ERR_INVALID_CONFIG", "error": "busy_timeout_ms must be >= 0."}
+
+	return {"ok": true, "resolved_db_dir": String(path_check["resolved_path"]).get_base_dir()}
