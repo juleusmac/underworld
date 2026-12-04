@@ -14,6 +14,7 @@ const MSG_UNREGISTER_CITY := "unregister_city_node"
 # Client-to-Gateway pre-spawn auth & character lobby messages
 const MSG_AUTH_REGISTER := "auth_register"
 const MSG_AUTH_LOGIN := "auth_login"
+const MSG_AUTH_LOGOUT := "auth_logout"
 const MSG_LIST_SHARDS := "list_shards"
 const MSG_LIST_CHARACTERS := "list_characters"
 const MSG_CREATE_CHARACTER := "create_character"
@@ -33,6 +34,7 @@ const ALL_MESSAGE_TYPES: Array[String] = [
 	MSG_UNREGISTER_CITY,
 	MSG_AUTH_REGISTER,
 	MSG_AUTH_LOGIN,
+	MSG_AUTH_LOGOUT,
 	MSG_LIST_SHARDS,
 	MSG_LIST_CHARACTERS,
 	MSG_CREATE_CHARACTER,
@@ -222,12 +224,14 @@ static func validate_payload(message_type: String, payload: Dictionary, env_shar
 			return validate_unregister_city_payload(payload, env_shard_id, env_city_id)
 		MSG_AUTH_REGISTER, MSG_AUTH_LOGIN:
 			return _require_non_empty_strings(payload, ["username", "password"])
-		MSG_LIST_CHARACTERS:
+		MSG_AUTH_LOGOUT, MSG_LIST_CHARACTERS:
 			return _require_non_empty_strings(payload, ["session_token"])
 		MSG_CREATE_CHARACTER:
 			var str_res := _require_non_empty_strings(payload, ["session_token", "name", "shard_id", "starting_city_id"])
 			if not str_res.get("ok", false):
 				return str_res
+			if payload.has("appearance") and typeof(payload["appearance"]) != TYPE_DICTIONARY:
+				return {"ok": false, "code": "ERR_INVALID_FIELD", "error": "appearance must be a Dictionary."}
 			return _validate_shard_and_city(String(payload["shard_id"]), String(payload["starting_city_id"]))
 		MSG_REQUEST_JOIN_TICKET:
 			var jt_str := _require_non_empty_strings(payload, ["session_token", "shard_id", "city_id"])

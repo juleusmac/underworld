@@ -201,6 +201,33 @@ func is_city_available(shard_id: String, city_id: String, now_ts: int = -1) -> b
 	return int(_nodes[key]["state"]) == NodeState.ONLINE
 
 
+func verify_city_peer(shard_id: String, city_id: String, peer_id: String, now_ts: int = -1) -> Dictionary:
+	if now_ts >= 0:
+		sweep_missed_heartbeats(now_ts)
+	var key := _node_key(shard_id, city_id)
+	if not _nodes.has(key):
+		return {"ok": false, "code": "ERR_CITY_UNAVAILABLE", "error": "City node '%s' is not registered." % key}
+	var entry: Dictionary = _nodes[key]
+	if int(entry["state"]) != NodeState.ONLINE:
+		return {"ok": false, "code": "ERR_CITY_UNAVAILABLE", "error": "City node '%s' is currently %s." % [key, state_to_string(int(entry["state"]) as NodeState)]}
+	if String(entry["peer_id"]) != peer_id:
+		return {"ok": false, "code": "ERR_UNAUTHORIZED_CITY_CLAIM", "error": "Caller peer '%s' is not authorized for city '%s'." % [peer_id, key]}
+	return {"ok": true}
+
+
+func get_public_city_endpoint(shard_id: String, city_id: String) -> Dictionary:
+	var key := _node_key(shard_id, city_id)
+	if not _nodes.has(key):
+		return {}
+	var entry: Dictionary = _nodes[key]
+	if int(entry["state"]) != NodeState.ONLINE:
+		return {}
+	return {
+		"city_host": String(entry["listen_host"]),
+		"city_port": int(entry["listen_port"])
+	}
+
+
 func get_node_info(shard_id: String, city_id: String) -> Dictionary:
 	var key := _node_key(shard_id, city_id)
 	if not _nodes.has(key):

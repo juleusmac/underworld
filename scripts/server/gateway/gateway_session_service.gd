@@ -142,8 +142,9 @@ func claim_join_ticket(
 	var clean_city := city_id.strip_edges()
 	var ts := now_ts if now_ts >= 0 else int(Time.get_unix_time_from_system())
 	var lease_expires_at := ts + maxi(10, lease_ttl_seconds)
+	var expired_box := {"lease_id": ""}
 
-	return _persistence.execute_write("claim_join_ticket", func(store: SQLiteGatewayStore) -> Dictionary:
+	var res := _persistence.execute_write("claim_join_ticket", func(store: SQLiteGatewayStore) -> Dictionary:
 		var rows := store.query_rows(
 			"SELECT character_id, account_id, lease_id, shard_id, city_id, state, expires_at FROM session_leases WHERE join_ticket_hash = ?;",
 			[ticket_hash]
@@ -153,7 +154,7 @@ func claim_join_ticket(
 
 		var lease: Dictionary = rows[0]
 		if int(lease["expires_at"]) <= ts:
-			store.execute("DELETE FROM session_leases WHERE lease_id = ?;", [String(lease["lease_id"])])
+			expired_box["lease_id"] = String(lease["lease_id"])
 			return {"ok": false, "code": "ERR_TICKET_EXPIRED", "error": "Join ticket expired."}
 
 		var st := String(lease["state"])
@@ -193,6 +194,16 @@ func claim_join_ticket(
 			"character": snap["character"]
 		}
 	)
+	if not String(expired_box["lease_id"]).is_empty():
+		_purge_lease_by_id(String(expired_box["lease_id"]))
+	return res
+
+
+func _purge_lease_by_id(lease_id: String) -> void:
+	_persistence.execute_write("purge_expired_lease", func(store: SQLiteGatewayStore) -> Dictionary:
+		var ok := store.execute("DELETE FROM session_leases WHERE lease_id = ?;", [lease_id])
+		return {"ok": ok, "error": store.get_last_error()}
+	)
 
 
 func renew_heartbeat(
@@ -210,8 +221,9 @@ func renew_heartbeat(
 	var clean_city := city_id.strip_edges()
 	var ts := now_ts if now_ts >= 0 else int(Time.get_unix_time_from_system())
 	var new_expiry := ts + maxi(10, lease_ttl_seconds)
+	var expired_box := {"lease_id": ""}
 
-	return _persistence.execute_write("renew_heartbeat", func(store: SQLiteGatewayStore) -> Dictionary:
+	var res := _persistence.execute_write("renew_heartbeat", func(store: SQLiteGatewayStore) -> Dictionary:
 		var rows := store.query_rows(
 			"SELECT shard_id, city_id, state, expires_at FROM session_leases WHERE lease_id = ?;",
 			[clean_lease]
@@ -225,7 +237,7 @@ func renew_heartbeat(
 		if String(lease["shard_id"]) != clean_shard or String(lease["city_id"]) != clean_city:
 			return {"ok": false, "code": "ERR_DESTINATION_MISMATCH", "error": "Lease shard/city mismatch."}
 		if int(lease["expires_at"]) <= ts:
-			store.execute("DELETE FROM session_leases WHERE lease_id = ?;", [clean_lease])
+			expired_box["lease_id"] = clean_lease
 			return {"ok": false, "code": "ERR_LEASE_EXPIRED", "error": "Session lease expired."}
 
 		if not store.execute(
@@ -236,6 +248,9 @@ func renew_heartbeat(
 
 		return {"ok": true, "lease_id": clean_lease, "expires_at": new_expiry}
 	)
+	if not String(expired_box["lease_id"]).is_empty():
+		_purge_lease_by_id(String(expired_box["lease_id"]))
+	return res
 
 
 func begin_intra_shard_city_transfer(

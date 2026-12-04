@@ -129,6 +129,12 @@ func reconnect(now_ts: int = -1) -> Dictionary:
 	return connect_and_register(now_ts)
 
 
+func claim_player_ticket(join_ticket: String) -> Dictionary:
+	if not is_registered():
+		return {"ok": false, "code": "ERR_CITY_NOT_REGISTERED", "error": "City node must be registered before claiming player tickets."}
+	return _client.claim_join_ticket(join_ticket, shard_id, city_id)
+
+
 func simulate_unexpected_disconnect() -> void:
 	_registered = false
 	_client.disconnect_from_gateway()

@@ -23,6 +23,7 @@ var _tcp_server: TCPServer = null
 var _peers: Array[Dictionary] = []
 var _next_peer_seq: int = 0
 var _started_at: int = 0
+var _last_lease_sweep_at: int = 0
 var _last_error: String = ""
 
 
@@ -234,16 +235,27 @@ func get_health_report() -> Dictionary:
 
 func tick_maintenance(now_ts: int = -1) -> Dictionary:
 	if not is_ready():
-		return {"ok": false, "timed_out_cities": []}
-	var timed_out := _city_registry.sweep_missed_heartbeats(now_ts)
-	return {"ok": true, "timed_out_cities": timed_out}
+		return {"ok": false, "timed_out_cities": [], "cleared_leases": 0}
+	var effective_now := now_ts if now_ts >= 0 else int(Time.get_unix_time_from_system())
+	var timed_out := _city_registry.sweep_missed_heartbeats(effective_now)
+	var sweep_res := _session_service.sweep_expired_leases(effective_now)
+	_last_lease_sweep_at = effective_now
+	return {
+		"ok": true,
+		"timed_out_cities": timed_out,
+		"cleared_leases": int(sweep_res.get("cleared_leases", 0))
+	}
 
 
 func poll_network(now_ts: int = -1) -> int:
 	if not is_ready() or _tcp_server == null:
 		return 0
 
-	_city_registry.sweep_missed_heartbeats(now_ts)
+	var effective_now := now_ts if now_ts >= 0 else int(Time.get_unix_time_from_system())
+	_city_registry.sweep_missed_heartbeats(effective_now)
+	if _last_lease_sweep_at == 0 or effective_now - _last_lease_sweep_at >= 5:
+		_session_service.sweep_expired_leases(effective_now)
+		_last_lease_sweep_at = effective_now
 
 	while _tcp_server.is_connection_available():
 		var client := _tcp_server.take_connection()
@@ -299,6 +311,11 @@ func _is_city_authorized(request: Dictionary) -> bool:
 	return GatewayAuthService.constant_time_equals(provided, expected)
 
 
+func _require_authenticated_account(payload: Dictionary, now_ts: int) -> Dictionary:
+	var token := String(payload.get("session_token", "")).strip_edges()
+	return _auth_service.validate_session_token(token, now_ts)
+
+
 func _reply_from_service(req_id: String, msg_type: String, res: Dictionary) -> Dictionary:
 	if not res.get("ok", false):
 		return GatewayProtocol.make_error_response(
@@ -346,6 +363,10 @@ func handle_request(request: Dictionary, peer_id: String = "local", now_ts: int 
 		GatewayProtocol.MSG_HEALTH_PING:
 			return GatewayProtocol.make_response(req_id, msg_type, true, get_health_report())
 		GatewayProtocol.MSG_LIST_SHARDS:
+			if payload.has("session_token"):
+				var auth_check := _require_authenticated_account(payload, now_ts)
+				if not auth_check.get("ok", false):
+					return _reply_from_service(req_id, msg_type, auth_check)
 			var shards := _city_registry.get_all_shards_summary(_session_service, now_ts)
 			return GatewayProtocol.make_response(req_id, msg_type, true, {"shards": shards})
 		GatewayProtocol.MSG_REGISTER_CITY:
@@ -354,6 +375,85 @@ func handle_request(request: Dictionary, peer_id: String = "local", now_ts: int 
 			return _reply_from_service(req_id, msg_type, _city_registry.record_heartbeat(payload, peer_id, now_ts))
 		GatewayProtocol.MSG_UNREGISTER_CITY:
 			return _reply_from_service(req_id, msg_type, _city_registry.unregister_node(payload, peer_id, now_ts))
+		GatewayProtocol.MSG_AUTH_REGISTER:
+			var reg_res := _auth_service.register_account(
+				String(payload["username"]),
+				String(payload["password"]),
+				now_ts,
+				req_id
+			)
+			return _reply_from_service(req_id, msg_type, reg_res)
+		GatewayProtocol.MSG_AUTH_LOGIN:
+			var login_res := _auth_service.authenticate(
+				String(payload["username"]),
+				String(payload["password"]),
+				_config.account_session_ttl_sec,
+				now_ts
+			)
+			return _reply_from_service(req_id, msg_type, login_res)
+		GatewayProtocol.MSG_AUTH_LOGOUT:
+			return _reply_from_service(req_id, msg_type, _auth_service.revoke_session_token(String(payload["session_token"])))
+		GatewayProtocol.MSG_LIST_CHARACTERS:
+			var auth_list := _require_authenticated_account(payload, now_ts)
+			if not auth_list.get("ok", false):
+				return _reply_from_service(req_id, msg_type, auth_list)
+			return _reply_from_service(req_id, msg_type, _character_service.list_characters(int(auth_list["account_id"])))
+		GatewayProtocol.MSG_CREATE_CHARACTER:
+			var auth_create := _require_authenticated_account(payload, now_ts)
+			if not auth_create.get("ok", false):
+				return _reply_from_service(req_id, msg_type, auth_create)
+			var appearance: Dictionary = (payload.get("appearance", {}) as Dictionary) if typeof(payload.get("appearance", {})) == TYPE_DICTIONARY else {}
+			var create_res := _character_service.create_character(
+				int(auth_create["account_id"]),
+				String(payload["name"]),
+				String(payload["shard_id"]),
+				String(payload["starting_city_id"]),
+				appearance,
+				now_ts,
+				req_id
+			)
+			return _reply_from_service(req_id, msg_type, create_res)
+		GatewayProtocol.MSG_REQUEST_JOIN_TICKET:
+			var auth_jt := _require_authenticated_account(payload, now_ts)
+			if not auth_jt.get("ok", false):
+				return _reply_from_service(req_id, msg_type, auth_jt)
+			var target_shard := String(payload["shard_id"]).strip_edges()
+			var target_city := String(payload["city_id"]).strip_edges()
+			var jt_res := _session_service.request_join_ticket(
+				int(auth_jt["account_id"]),
+				int(payload["character_id"]),
+				target_shard,
+				target_city,
+				_config.join_ticket_ttl_sec,
+				now_ts
+			)
+			if not jt_res.get("ok", false):
+				return _reply_from_service(req_id, msg_type, jt_res)
+			var endpoint := _city_registry.get_public_city_endpoint(target_shard, target_city)
+			var client_ticket_data := {
+				"join_ticket": String(jt_res["join_ticket"]),
+				"character_id": int(jt_res["character_id"]),
+				"shard_id": target_shard,
+				"city_id": target_city,
+				"city_host": String(endpoint.get("city_host", "")),
+				"city_port": int(endpoint.get("city_port", 0)),
+				"expires_at": int(jt_res["expires_at"])
+			}
+			return GatewayProtocol.make_response(req_id, msg_type, true, client_ticket_data)
+		GatewayProtocol.MSG_CLAIM_JOIN_TICKET:
+			var claim_shard := String(payload["shard_id"]).strip_edges()
+			var claim_city := String(payload["city_id"]).strip_edges()
+			var peer_check := _city_registry.verify_city_peer(claim_shard, claim_city, peer_id, now_ts)
+			if not peer_check.get("ok", false):
+				return _reply_from_service(req_id, msg_type, peer_check)
+			var claim_res := _session_service.claim_join_ticket(
+				String(payload["join_ticket"]),
+				claim_shard,
+				claim_city,
+				_config.session_lease_ttl_sec,
+				now_ts
+			)
+			return _reply_from_service(req_id, msg_type, claim_res)
 		_:
 			return GatewayProtocol.make_error_response(
 				req_id,

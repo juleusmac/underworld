@@ -107,8 +107,18 @@ func auth_login(username: String, password: String) -> Dictionary:
 	))
 
 
-func list_shards() -> Dictionary:
-	return send_validated(GatewayProtocol.make_request(GatewayProtocol.MSG_LIST_SHARDS))
+func auth_logout(session_token: String) -> Dictionary:
+	return send_validated(GatewayProtocol.make_request(
+		GatewayProtocol.MSG_AUTH_LOGOUT,
+		{"session_token": session_token}
+	))
+
+
+func list_shards(session_token: String = "") -> Dictionary:
+	var payload := {}
+	if not session_token.strip_edges().is_empty():
+		payload["session_token"] = session_token.strip_edges()
+	return send_validated(GatewayProtocol.make_request(GatewayProtocol.MSG_LIST_SHARDS, payload))
 
 
 func list_characters(session_token: String) -> Dictionary:
