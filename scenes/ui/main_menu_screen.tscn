@@ -1,0 +1,106 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/client/ui/main_menu_screen.gd" id="1_menu"]
+
+[node name="MainMenuScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_menu")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.043, 0.043, 0.051, 1)
+
+[node name="CenterContainer" type="CenterContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="MenuCard" type="PanelContainer" parent="CenterContainer"]
+custom_minimum_size = Vector2(520, 0)
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="CenterContainer/MenuCard"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="OverlineLabel" type="Label" parent="CenterContainer/MenuCard/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.878, 0.659, 0.18, 1)
+theme_override_font_sizes/font_size = 14
+text = "1929 GAME ST."
+horizontal_alignment = 1
+
+[node name="TitleLabel" type="Label" parent="CenterContainer/MenuCard/VBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 34
+text = "THE UNDERWORLD"
+horizontal_alignment = 1
+
+[node name="SubtitleLabel" type="Label" parent="CenterContainer/MenuCard/VBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.678, 0.698, 0.729, 1)
+theme_override_font_sizes/font_size = 13
+text = "Authoritative Open-World Foundation • Oakland & Chicago"
+horizontal_alignment = 1
+
+[node name="HSeparator" type="HSeparator" parent="CenterContainer/MenuCard/VBox"]
+layout_mode = 2
+
+[node name="EndpointRow" type="HBoxContainer" parent="CenterContainer/MenuCard/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="HostLabel" type="Label" parent="CenterContainer/MenuCard/VBox/EndpointRow"]
+layout_mode = 2
+text = "Gateway:"
+
+[node name="GatewayHostInput" type="LineEdit" parent="CenterContainer/MenuCard/VBox/EndpointRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "127.0.0.1"
+text = "127.0.0.1"
+
+[node name="GatewayPortInput" type="LineEdit" parent="CenterContainer/MenuCard/VBox/EndpointRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(88, 0)
+layout_mode = 2
+placeholder_text = "7100"
+text = "7100"
+
+[node name="PingButton" type="Button" parent="CenterContainer/MenuCard/VBox/EndpointRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Check"
+
+[node name="StatusLabel" type="Label" parent="CenterContainer/MenuCard/VBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 24)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.678, 0.698, 0.729, 1)
+text = "Connect to the centralized Gateway to authenticate."
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="EnterButton" type="Button" parent="CenterContainer/MenuCard/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Sign In / Register"
+
+[node name="QuitButton" type="Button" parent="CenterContainer/MenuCard/VBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Exit Desktop Client"

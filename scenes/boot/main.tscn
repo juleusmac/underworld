@@ -1,3 +1,20 @@
-[gd_scene format=3]
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Script" path="res://scripts/client/client_app.gd" id="1_app"]
+[ext_resource type="Script" path="res://scripts/client/client_session_coordinator.gd" id="2_coord"]
 
 [node name="Main" type="Node"]
+script = ExtResource("1_app")
+
+[node name="SessionCoordinator" type="Node" parent="."]
+script = ExtResource("2_coord")
+
+[node name="UILayer" type="CanvasLayer" parent="."]
+
+[node name="ScreenHost" type="Control" parent="UILayer"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2

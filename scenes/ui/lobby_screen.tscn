@@ -1,0 +1,179 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/client/ui/lobby_screen.gd" id="1_lobby"]
+
+[node name="LobbyScreen" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_lobby")
+
+[node name="Backdrop" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.043, 0.043, 0.051, 1)
+
+[node name="MarginContainer" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 36
+theme_override_constants/margin_top = 28
+theme_override_constants/margin_right = 36
+theme_override_constants/margin_bottom = 28
+
+[node name="RootVBox" type="VBoxContainer" parent="MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="TopBar" type="PanelContainer" parent="MarginContainer/RootVBox"]
+layout_mode = 2
+
+[node name="TopHBox" type="HBoxContainer" parent="MarginContainer/RootVBox/TopBar"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="BrandTitle" type="Label" parent="MarginContainer/RootVBox/TopBar/TopHBox"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.878, 0.659, 0.18, 1)
+theme_override_font_sizes/font_size = 18
+text = "1929 GAME ST. — THE UNDERWORLD"
+
+[node name="AccountLabel" type="Label" parent="MarginContainer/RootVBox/TopBar/TopHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_colors/font_color = Color(0.678, 0.698, 0.729, 1)
+text = "Signed in: -"
+horizontal_alignment = 2
+
+[node name="RefreshButton" type="Button" parent="MarginContainer/RootVBox/TopBar/TopHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Refresh"
+
+[node name="LogoutButton" type="Button" parent="MarginContainer/RootVBox/TopBar/TopHBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Sign Out"
+
+[node name="ContentColumns" type="HBoxContainer" parent="MarginContainer/RootVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_constants/separation = 18
+
+[node name="LeftPanel" type="PanelContainer" parent="MarginContainer/RootVBox/ContentColumns"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="LeftVBox" type="VBoxContainer" parent="MarginContainer/RootVBox/ContentColumns/LeftPanel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="SelectTitle" type="Label" parent="MarginContainer/RootVBox/ContentColumns/LeftPanel/LeftVBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "Shard & Character Roster"
+
+[node name="TargetRow" type="HBoxContainer" parent="MarginContainer/RootVBox/ContentColumns/LeftPanel/LeftVBox"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="ShardOption" type="OptionButton" parent="MarginContainer/RootVBox/ContentColumns/LeftPanel/LeftVBox/TargetRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="CityOption" type="OptionButton" parent="MarginContainer/RootVBox/ContentColumns/LeftPanel/LeftVBox/TargetRow"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(140, 0)
+layout_mode = 2
+
+[node name="ShardStatusLabel" type="Label" parent="MarginContainer/RootVBox/ContentColumns/LeftPanel/LeftVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_colors/font_color = Color(0.678, 0.698, 0.729, 1)
+text = "shard_01 / Oakland status: -"
+
+[node name="CharacterList" type="ItemList" parent="MarginContainer/RootVBox/ContentColumns/LeftPanel/LeftVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="EnterCityButton" type="Button" parent="MarginContainer/RootVBox/ContentColumns/LeftPanel/LeftVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Enter Selected City"
+
+[node name="RightPanel" type="PanelContainer" parent="MarginContainer/RootVBox/ContentColumns"]
+custom_minimum_size = Vector2(390, 0)
+layout_mode = 2
+
+[node name="RightVBox" type="VBoxContainer" parent="MarginContainer/RootVBox/ContentColumns/RightPanel"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="CreateTitle" type="Label" parent="MarginContainer/RootVBox/ContentColumns/RightPanel/RightVBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 20
+text = "New Character"
+
+[node name="NameLabel" type="Label" parent="MarginContainer/RootVBox/ContentColumns/RightPanel/RightVBox"]
+layout_mode = 2
+text = "Character Name"
+
+[node name="CharNameInput" type="LineEdit" parent="MarginContainer/RootVBox/ContentColumns/RightPanel/RightVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+placeholder_text = "e.g. Frankie_1929"
+
+[node name="NewShardLabel" type="Label" parent="MarginContainer/RootVBox/ContentColumns/RightPanel/RightVBox"]
+layout_mode = 2
+text = "Official Shard"
+
+[node name="NewShardOption" type="OptionButton" parent="MarginContainer/RootVBox/ContentColumns/RightPanel/RightVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="NewCityLabel" type="Label" parent="MarginContainer/RootVBox/ContentColumns/RightPanel/RightVBox"]
+layout_mode = 2
+text = "Starting City"
+
+[node name="NewCityOption" type="OptionButton" parent="MarginContainer/RootVBox/ContentColumns/RightPanel/RightVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="StyleLabel" type="Label" parent="MarginContainer/RootVBox/ContentColumns/RightPanel/RightVBox"]
+layout_mode = 2
+text = "Attire Preset"
+
+[node name="StyleOption" type="OptionButton" parent="MarginContainer/RootVBox/ContentColumns/RightPanel/RightVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+
+[node name="Spacer" type="Control" parent="MarginContainer/RootVBox/ContentColumns/RightPanel/RightVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="CreateCharButton" type="Button" parent="MarginContainer/RootVBox/ContentColumns/RightPanel/RightVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Create Character"
+
+[node name="LobbyFeedbackLabel" type="Label" parent="MarginContainer/RootVBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+theme_override_colors/font_color = Color(0.678, 0.698, 0.729, 1)
+text = "Select an official shard, city, and character to enter."
+autowrap_mode = 3
