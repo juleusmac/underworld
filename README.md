@@ -1,6 +1,6 @@
 # 1929 GAME ST. — THE UNDERWORLD
 
-Clean Godot 4.7.2 foundation for **1929 GAME ST.** (world identity: **THE UNDERWORLD**), an authoritative-server online open-world RPGMMO targeting 100 players per shard, shared multi-city persistence (Oakland & Chicago at launch), SQLite persistence, and low-spec laptop support.
+Clean Godot 4.7.2 foundation for **1929 GAME ST.** (world identity: **THE UNDERWORLD**), an authoritative-server online open-world RPGMMO launching with **2 official shards** (100 players/shard target, each hosting both **Oakland** and **Chicago**) backed by a centralized **Authentication and Persistence Gateway** (single-writer SQLite) and low-spec Compatibility renderer support.
 
 ## Environment
 
