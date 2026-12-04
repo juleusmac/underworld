@@ -1,5 +1,6 @@
 param(
-    [string]$GodotPath = $(if ($env:GODOT_BIN) { $env:GODOT_BIN } else { "C:\Users\shatt\OneDrive\Desktop\Godot_v4.7.2-stable_win64.exe" })
+    [string]$GodotPath = $(if ($env:GODOT_BIN) { $env:GODOT_BIN } else { "C:\Users\shatt\OneDrive\Desktop\Godot_v4.7.2-stable_win64.exe" }),
+    [switch]$SkipTests
 )
 
 $ErrorActionPreference = "Stop"
@@ -30,7 +31,8 @@ if ($ProjectGodotFiles.Count -ne 1) {
 function Invoke-GodotHeadless {
     param(
         [string[]]$Arguments,
-        [string]$StepLabel
+        [string]$StepLabel,
+        [switch]$AllowExpectedDriverErrors
     )
 
     Write-Host "`n--- $StepLabel ---"
@@ -50,7 +52,11 @@ function Invoke-GodotHeadless {
         Write-Error "$StepLabel failed with exit code $code"
         exit $code
     }
-    if ($raw -match "(?m)^(ERROR|SCRIPT ERROR):") {
+    if ($raw -match "(?m)^SCRIPT ERROR:") {
+        Write-Error "$StepLabel reported GDScript errors in output."
+        exit 1
+    }
+    if (-not $AllowExpectedDriverErrors -and $raw -match "(?m)^ERROR:") {
         Write-Error "$StepLabel reported Godot errors in output."
         exit 1
     }
@@ -76,6 +82,20 @@ foreach ($script in $gdFiles) {
     $rel = $script.FullName.Substring($ProjectRoot.Length + 1).Replace("\", "/")
     $resPath = "res://$rel"
     Invoke-GodotHeadless -Arguments @("--headless", "--path", $ProjectRoot, "--script", $resPath, "--check-only") -StepLabel "Check $resPath" | Out-Null
+}
+
+if (-not $SkipTests) {
+    $testDir = Join-Path $ProjectRoot "tests"
+    $testFiles = @()
+    if (Test-Path $testDir) {
+        $testFiles = Get-ChildItem -Path $testDir -Filter "test_*.gd" -File | Sort-Object Name
+    }
+    Write-Host "`n--- 5. Automated Headless Test Suite ($($testFiles.Count) suites) ---"
+    foreach ($testScript in $testFiles) {
+        $rel = $testScript.FullName.Substring($ProjectRoot.Length + 1).Replace("\", "/")
+        $resPath = "res://$rel"
+        Invoke-GodotHeadless -Arguments @("--headless", "--path", $ProjectRoot, "--script", $resPath) -StepLabel "Run $resPath" -AllowExpectedDriverErrors | Out-Null
+    }
 }
 
 Write-Host "`nALL HEADLESS VALIDATION CHECKS PASSED."
