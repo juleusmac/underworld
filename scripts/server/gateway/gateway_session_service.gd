@@ -7,10 +7,16 @@ const DEFAULT_LEASE_TTL_SECONDS := 45
 const TOKEN_BYTES := 24
 
 var _persistence: GatewayPersistence = null
+var _city_registry: GatewayCityRegistry = null
 
 
-func _init(persistence: GatewayPersistence) -> void:
+func _init(persistence: GatewayPersistence, city_registry: GatewayCityRegistry = null) -> void:
 	_persistence = persistence
+	_city_registry = city_registry
+
+
+func set_city_registry(city_registry: GatewayCityRegistry) -> void:
+	_city_registry = city_registry
 
 
 static func _generate_token() -> String:
@@ -37,6 +43,12 @@ func request_join_ticket(
 		return {"ok": false, "code": "ERR_INVALID_CITY", "error": "Invalid city_id: %s" % city_id}
 
 	var ts := now_ts if now_ts >= 0 else int(Time.get_unix_time_from_system())
+	if _city_registry != null and not _city_registry.is_city_available(clean_shard, clean_city, ts):
+		return {
+			"ok": false,
+			"code": "ERR_CITY_UNAVAILABLE",
+			"error": "Target city node %s/%s is currently unavailable." % [clean_shard, clean_city]
+		}
 	var expires_at := ts + maxi(5, ttl_seconds)
 	var raw_ticket := _generate_token()
 	var ticket_hash := raw_ticket.sha256_text()
@@ -269,6 +281,12 @@ func begin_intra_shard_city_transfer(
 			return {"ok": false, "code": "ERR_LEASE_EXPIRED", "error": "Session lease expired."}
 
 		var shard_id := String(lease["shard_id"])
+		if _city_registry != null and not _city_registry.is_city_available(shard_id, clean_to, ts):
+			return {
+				"ok": false,
+				"code": "ERR_CITY_UNAVAILABLE",
+				"error": "Destination city node %s/%s is currently unavailable." % [shard_id, clean_to]
+			}
 		if not checkpoint_patch.is_empty():
 			var cp_res := GatewayCharacterService.apply_checkpoint_in_tx(
 				store, character_id, shard_id, clean_from, checkpoint_patch, ts, request_id

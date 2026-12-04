@@ -17,9 +17,11 @@ var _persistence: GatewayPersistence = GatewayPersistence.new()
 var _auth_service: GatewayAuthService = null
 var _character_service: GatewayCharacterService = null
 var _session_service: GatewaySessionService = null
+var _city_registry: GatewayCityRegistry = GatewayCityRegistry.new()
 
 var _tcp_server: TCPServer = null
 var _peers: Array[Dictionary] = []
+var _next_peer_seq: int = 0
 var _started_at: int = 0
 var _last_error: String = ""
 
@@ -71,6 +73,10 @@ func get_session_service() -> GatewaySessionService:
 	return _session_service
 
 
+func get_city_registry() -> GatewayCityRegistry:
+	return _city_registry
+
+
 func startup(config: GatewayConfig) -> Dictionary:
 	_last_error = ""
 	if _state == State.READY:
@@ -119,9 +125,10 @@ func startup(config: GatewayConfig) -> Dictionary:
 		}
 
 	# 3. Construct authoritative domain services ONLY after DB is verified ready.
+	_city_registry = GatewayCityRegistry.new(config.city_heartbeat_timeout_sec)
 	_auth_service = GatewayAuthService.new(_persistence, config.pbkdf2_iterations)
 	_character_service = GatewayCharacterService.new(_persistence)
-	_session_service = GatewaySessionService.new(_persistence)
+	_session_service = GatewaySessionService.new(_persistence, _city_registry)
 
 	# 4. Bind TCP listener if networking is enabled.
 	if config.enable_network:
@@ -191,6 +198,7 @@ func _clear_services() -> void:
 	_auth_service = null
 	_character_service = null
 	_session_service = null
+	_city_registry.clear()
 
 
 func _close_network() -> void:
@@ -218,27 +226,45 @@ func get_health_report() -> Dictionary:
 		"listen_host": _config.listen_host if _config != null else "",
 		"listen_port": _config.listen_port if (_config != null and _config.enable_network) else 0,
 		"active_connections": _peers.size(),
+		"online_cities": _city_registry.get_online_city_count() if ready else 0,
+		"shards": _city_registry.get_all_shards_summary(_session_service) if ready else [],
 		"last_error": _last_error
 	}
 
 
-func poll_network() -> int:
+func tick_maintenance(now_ts: int = -1) -> Dictionary:
+	if not is_ready():
+		return {"ok": false, "timed_out_cities": []}
+	var timed_out := _city_registry.sweep_missed_heartbeats(now_ts)
+	return {"ok": true, "timed_out_cities": timed_out}
+
+
+func poll_network(now_ts: int = -1) -> int:
 	if not is_ready() or _tcp_server == null:
 		return 0
+
+	_city_registry.sweep_missed_heartbeats(now_ts)
 
 	while _tcp_server.is_connection_available():
 		var client := _tcp_server.take_connection()
 		if client != null:
 			client.set_no_delay(true)
-			_peers.append({"peer": client, "buffer": PackedByteArray()})
+			_next_peer_seq += 1
+			_peers.append({
+				"peer_id": "tcp_%d" % _next_peer_seq,
+				"peer": client,
+				"buffer": PackedByteArray()
+			})
 
 	var handled := 0
 	var keep_peers: Array[Dictionary] = []
 	for entry: Dictionary in _peers:
+		var peer_id := String(entry["peer_id"])
 		var peer := entry["peer"] as StreamPeerTCP
 		var buf: PackedByteArray = entry["buffer"]
 		var drain := GatewayTcpCodec.drain_incoming_envelopes(peer, buf)
 		if drain.get("disconnected", false):
+			_city_registry.handle_peer_disconnected(peer_id, now_ts)
 			if peer != null:
 				peer.disconnect_from_host()
 			continue
@@ -248,7 +274,7 @@ func poll_network() -> int:
 		var close_peer := false
 		for req_var: Variant in envelopes:
 			var req: Dictionary = req_var as Dictionary
-			var resp := handle_request(req)
+			var resp := handle_request(req, peer_id, now_ts)
 			var send_err := GatewayTcpCodec.send_envelope(peer, resp)
 			if send_err != OK:
 				close_peer = true
@@ -256,6 +282,7 @@ func poll_network() -> int:
 			handled += 1
 
 		if close_peer:
+			_city_registry.handle_peer_disconnected(peer_id, now_ts)
 			peer.disconnect_from_host()
 		else:
 			keep_peers.append(entry)
@@ -264,7 +291,28 @@ func poll_network() -> int:
 	return handled
 
 
-func handle_request(request: Dictionary) -> Dictionary:
+func _is_city_authorized(request: Dictionary) -> bool:
+	if _config == null or _config.internal_secret.is_empty():
+		return true
+	var provided := String(request.get("auth_secret", "")).strip_edges().to_utf8_buffer()
+	var expected := _config.internal_secret.to_utf8_buffer()
+	return GatewayAuthService.constant_time_equals(provided, expected)
+
+
+func _reply_from_service(req_id: String, msg_type: String, res: Dictionary) -> Dictionary:
+	if not res.get("ok", false):
+		return GatewayProtocol.make_error_response(
+			req_id,
+			msg_type,
+			String(res.get("code", "ERR_INTERNAL")),
+			String(res.get("error", "Operation failed."))
+		)
+	var data := res.duplicate(true)
+	data.erase("ok")
+	return GatewayProtocol.make_response(req_id, msg_type, true, data)
+
+
+func handle_request(request: Dictionary, peer_id: String = "local", now_ts: int = -1) -> Dictionary:
 	var req_id := String(request.get("request_id", "")).strip_edges()
 	var msg_type := String(request.get("message_type", "")).strip_edges()
 
@@ -285,9 +333,27 @@ func handle_request(request: Dictionary) -> Dictionary:
 			"Gateway is not ready (state=%s)." % get_state_name()
 		)
 
+	if msg_type in GatewayProtocol.CITY_SCOPED_MESSAGES and not _is_city_authorized(request):
+		return GatewayProtocol.make_error_response(
+			req_id,
+			msg_type,
+			"ERR_UNAUTHORIZED_CITY",
+			"Invalid or missing Gateway internal authorization secret."
+		)
+
+	var payload: Dictionary = request["payload"]
 	match msg_type:
 		GatewayProtocol.MSG_HEALTH_PING:
 			return GatewayProtocol.make_response(req_id, msg_type, true, get_health_report())
+		GatewayProtocol.MSG_LIST_SHARDS:
+			var shards := _city_registry.get_all_shards_summary(_session_service, now_ts)
+			return GatewayProtocol.make_response(req_id, msg_type, true, {"shards": shards})
+		GatewayProtocol.MSG_REGISTER_CITY:
+			return _reply_from_service(req_id, msg_type, _city_registry.register_node(payload, peer_id, now_ts))
+		GatewayProtocol.MSG_HEARTBEAT_CITY:
+			return _reply_from_service(req_id, msg_type, _city_registry.record_heartbeat(payload, peer_id, now_ts))
+		GatewayProtocol.MSG_UNREGISTER_CITY:
+			return _reply_from_service(req_id, msg_type, _city_registry.unregister_node(payload, peer_id, now_ts))
 		_:
 			return GatewayProtocol.make_error_response(
 				req_id,

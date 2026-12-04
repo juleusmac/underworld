@@ -70,13 +70,14 @@ static func make_request(
 	shard_id: String = "",
 	city_id: String = "",
 	request_id: String = "",
-	timestamp: int = -1
+	timestamp: int = -1,
+	auth_secret: String = ""
 ) -> Dictionary:
 	var req_id := request_id.strip_edges()
 	if req_id.is_empty():
 		req_id = generate_request_id(message_type)
 	var ts := timestamp if timestamp >= 0 else int(Time.get_unix_time_from_system())
-	return {
+	var env := {
 		"protocol_version": PROTOCOL_VERSION,
 		"message_type": message_type.strip_edges(),
 		"request_id": req_id,
@@ -85,6 +86,10 @@ static func make_request(
 		"city_id": city_id.strip_edges(),
 		"payload": payload.duplicate(true)
 	}
+	var clean_secret := auth_secret.strip_edges()
+	if not clean_secret.is_empty():
+		env["auth_secret"] = clean_secret
+	return env
 
 
 static func make_response(

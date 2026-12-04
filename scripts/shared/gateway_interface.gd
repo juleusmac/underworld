@@ -3,6 +3,28 @@ extends RefCounted
 ## Typed interface defining all Client and City-to-Gateway operations.
 ## Concrete transports (loopback/IPC/TCP in Stage 3+) implement `_dispatch(request)`.
 
+var _internal_secret: String = ""
+
+
+func set_internal_secret(secret: String) -> void:
+	_internal_secret = secret.strip_edges()
+
+
+func get_internal_secret() -> String:
+	return _internal_secret
+
+
+func _make_city_request(
+	message_type: String,
+	payload: Dictionary,
+	shard_id: String,
+	city_id: String,
+	request_id: String = ""
+) -> Dictionary:
+	return GatewayProtocol.make_request(
+		message_type, payload, shard_id, city_id, request_id, -1, _internal_secret
+	)
+
 
 func _dispatch(_request: Dictionary) -> Dictionary:
 	return GatewayProtocol.make_error_response(
@@ -49,21 +71,21 @@ func register_city_node(
 	var payload := GatewayProtocol.build_register_city_payload(
 		shard_id, city_id, listen_host, listen_port, player_cap, node_instance_id
 	)
-	return send_validated(GatewayProtocol.make_request(
+	return send_validated(_make_city_request(
 		GatewayProtocol.MSG_REGISTER_CITY, payload, shard_id, city_id
 	))
 
 
 func heartbeat_city_node(shard_id: String, city_id: String, active_players: int, uptime_sec: int = 0) -> Dictionary:
 	var payload := GatewayProtocol.build_heartbeat_payload(shard_id, city_id, active_players, uptime_sec)
-	return send_validated(GatewayProtocol.make_request(
+	return send_validated(_make_city_request(
 		GatewayProtocol.MSG_HEARTBEAT_CITY, payload, shard_id, city_id
 	))
 
 
 func unregister_city_node(shard_id: String, city_id: String, reason: String = "shutdown") -> Dictionary:
 	var payload := GatewayProtocol.build_unregister_city_payload(shard_id, city_id, reason)
-	return send_validated(GatewayProtocol.make_request(
+	return send_validated(_make_city_request(
 		GatewayProtocol.MSG_UNREGISTER_CITY, payload, shard_id, city_id
 	))
 
@@ -135,13 +157,13 @@ func request_join_ticket(session_token: String, character_id: int, shard_id: Str
 
 func claim_join_ticket(join_ticket: String, shard_id: String, city_id: String) -> Dictionary:
 	var payload := GatewayProtocol.build_claim_ticket_payload(join_ticket, shard_id, city_id)
-	return send_validated(GatewayProtocol.make_request(
+	return send_validated(_make_city_request(
 		GatewayProtocol.MSG_CLAIM_JOIN_TICKET, payload, shard_id, city_id
 	))
 
 
 func renew_session_lease(shard_id: String, city_id: String, lease_id: String) -> Dictionary:
-	return send_validated(GatewayProtocol.make_request(
+	return send_validated(_make_city_request(
 		GatewayProtocol.MSG_RENEW_LEASE,
 		{"lease_id": lease_id.strip_edges()},
 		shard_id,
@@ -158,7 +180,7 @@ func commit_character_state(
 	request_id: String = ""
 ) -> Dictionary:
 	var payload := GatewayProtocol.build_commit_state_payload(character_id, lease_id, city_id, patch)
-	return send_validated(GatewayProtocol.make_request(
+	return send_validated(_make_city_request(
 		GatewayProtocol.MSG_COMMIT_STATE, payload, shard_id, city_id, request_id
 	))
 
@@ -175,7 +197,7 @@ func begin_city_transfer(
 	var payload := GatewayProtocol.build_city_transfer_payload(
 		character_id, lease_id, from_city_id, to_city_id, checkpoint_patch
 	)
-	return send_validated(GatewayProtocol.make_request(
+	return send_validated(_make_city_request(
 		GatewayProtocol.MSG_BEGIN_CITY_TRANSFER, payload, shard_id, from_city_id, request_id
 	))
 
@@ -189,6 +211,6 @@ func release_session_lease(
 	request_id: String = ""
 ) -> Dictionary:
 	var payload := GatewayProtocol.build_release_lease_payload(character_id, lease_id, checkpoint_patch)
-	return send_validated(GatewayProtocol.make_request(
+	return send_validated(_make_city_request(
 		GatewayProtocol.MSG_RELEASE_LEASE, payload, shard_id, city_id, request_id
 	))

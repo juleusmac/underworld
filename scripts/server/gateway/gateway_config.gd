@@ -6,6 +6,7 @@ const DEFAULT_LISTEN_HOST := "127.0.0.1"
 const DEFAULT_LISTEN_PORT := 7100
 const DEFAULT_PBKDF2_ITERATIONS := GatewayAuthService.DEFAULT_PBKDF2_ITERATIONS
 const DEFAULT_BUSY_TIMEOUT_MS := 5000
+const DEFAULT_CITY_HEARTBEAT_TIMEOUT_SEC := 15
 
 var db_dir: String = ""
 var listen_host: String = DEFAULT_LISTEN_HOST
@@ -17,6 +18,7 @@ var enable_network: bool = true
 var busy_timeout_ms: int = DEFAULT_BUSY_TIMEOUT_MS
 var pbkdf2_iterations: int = DEFAULT_PBKDF2_ITERATIONS
 var internal_secret: String = ""
+var city_heartbeat_timeout_sec: int = DEFAULT_CITY_HEARTBEAT_TIMEOUT_SEC
 
 
 func _init() -> void:
@@ -44,6 +46,8 @@ static func from_cmdline_args(args: PackedStringArray) -> GatewayConfig:
 			cfg.internal_secret = arg.substr("--gateway-secret=".length()).strip_edges()
 		elif arg.begins_with("--gateway-pbkdf2-iters="):
 			cfg.pbkdf2_iterations = int(arg.substr("--gateway-pbkdf2-iters=".length()))
+		elif arg.begins_with("--gateway-city-timeout="):
+			cfg.city_heartbeat_timeout_sec = int(arg.substr("--gateway-city-timeout=".length()))
 	return cfg
 
 
@@ -66,5 +70,8 @@ func validate() -> Dictionary:
 
 	if busy_timeout_ms < 0:
 		return {"ok": false, "code": "ERR_INVALID_CONFIG", "error": "busy_timeout_ms must be >= 0."}
+
+	if city_heartbeat_timeout_sec < 1:
+		return {"ok": false, "code": "ERR_INVALID_CONFIG", "error": "city_heartbeat_timeout_sec must be >= 1."}
 
 	return {"ok": true, "resolved_db_dir": String(path_check["resolved_path"]).get_base_dir()}
