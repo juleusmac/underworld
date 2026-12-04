@@ -40,6 +40,11 @@ func _boot() -> void:
 		quit(1)
 		return
 
+	# Match Godot physics timing to authoritative 30 Hz city simulation (Requirement #2).
+	Engine.physics_ticks_per_second = SimProtocol.SIM_TICK_HZ
+	Engine.max_physics_steps_per_frame = 4
+	_node.attach_sim_world(root)
+
 	var start_res := _node.startup()
 	if not start_res.get("ok", false):
 		printerr("CITY_STARTUP_FAILED shard_id=%s city_id=%s code=%s error=%s" % [
@@ -75,6 +80,13 @@ func _notification(what: int) -> void:
 		_stop_and_quit()
 
 
+func _physics_process(delta: float) -> bool:
+	if _shutting_down or not _started_cleanly or _node == null:
+		return false
+	_node.step_physics_tick(delta)
+	return false
+
+
 func _process(_delta: float) -> bool:
 	if _shutting_down:
 		return true
@@ -87,13 +99,18 @@ func _process(_delta: float) -> bool:
 	var handled := 0
 	if _node.is_running():
 		var poll_res := _node.poll()
-		handled = int(poll_res.get("client_messages_handled", 0))
+		handled = int(poll_res.get("client_messages_handled", 0)) + int(poll_res.get("enet_events_handled", 0))
 		if not poll_res.get("ok", false) or not _node.is_running():
 			_logged_gw_loss = true
 			_next_reconnect_msec = Time.get_ticks_msec() + _config.reconnect_interval_ms
 			printerr("CITY_GATEWAY_DISCONNECTED shard_id=%s city_id=%s" % [_node.get_shard_id(), _node.get_city_id()])
 	else:
-		handled = _node.get_spawn_manager().poll_clients()
+		var sp := _node.get_spawn_manager()
+		handled = sp.poll_clients()
+		var es := _node.get_enet_server()
+		if es.is_listening():
+			handled += es.poll_network(sp, _node.get_sim_world())
+		_node.handle_gateway_unavailable()
 		var now_msec := Time.get_ticks_msec()
 		if now_msec >= _next_reconnect_msec:
 			var rec := _node.reconnect()
@@ -105,7 +122,7 @@ func _process(_delta: float) -> bool:
 					_logged_gw_loss = true
 				_next_reconnect_msec = now_msec + _config.reconnect_interval_ms
 
-	if handled == 0:
+	if handled == 0 and _node.get_enet_server().get_connected_peer_count() == 0:
 		OS.delay_msec(2)
 	return false
 

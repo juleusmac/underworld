@@ -15,6 +15,7 @@ var _in_flight_transfers: Dictionary = {} # character_id (int) -> bool
 var _char_to_entity: Dictionary = {} # character_id (int) -> opaque runtime entity_id (int)
 var _entity_to_char: Dictionary = {} # opaque runtime entity_id (int) -> character_id (int)
 var _pending_sim_tokens: Dictionary = {} # sha256(sim_token) -> Dictionary
+var _evicted_tcp_peers: Dictionary = {} # tcp_peer_id (String) -> true
 var _sim_session_revoked_cb: Callable = Callable()
 var _sim_session_bound_cb: Callable = Callable()
 var _sim_session_udp_drop_cb: Callable = Callable()
@@ -655,10 +656,20 @@ func leave_by_peer(peer_id: String) -> void:
 	leave_character(char_id, true)
 
 
+func schedule_tcp_disconnect(peer_id: String) -> void:
+	if not peer_id.is_empty():
+		_evicted_tcp_peers[peer_id] = true
+
+
 func despawn_all_and_release(commit_pose: bool = true) -> void:
 	var ids: Array = _active_players.keys().duplicate()
 	for id_var: Variant in ids:
-		leave_character(int(id_var), commit_pose)
+		var cid := int(id_var)
+		if not commit_pose and _active_players.has(cid):
+			var pid := String((_active_players[cid] as Dictionary).get("peer_id", ""))
+			if not pid.is_empty():
+				_evicted_tcp_peers[pid] = true
+		leave_character(cid, commit_pose)
 	_peer_to_character.clear()
 	_pending_state_patches.clear()
 	_pending_outgoing_transfers.clear()
@@ -688,6 +699,12 @@ func poll_clients() -> int:
 	for entry: Dictionary in _peers:
 		var peer_id := String(entry["peer_id"])
 		var peer := entry["peer"] as StreamPeerTCP
+		if _evicted_tcp_peers.has(peer_id):
+			_evicted_tcp_peers.erase(peer_id)
+			leave_by_peer(peer_id)
+			if peer != null:
+				peer.disconnect_from_host()
+			continue
 		var buf: PackedByteArray = entry["buffer"]
 		var drain := GatewayTcpCodec.drain_incoming_envelopes(peer, buf)
 		if drain.get("disconnected", false):
