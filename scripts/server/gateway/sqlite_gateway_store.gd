@@ -158,6 +158,71 @@ func query_rows(sql: String, bindings: Array = []) -> Array:
 	return _db.query_result.duplicate(true)
 
 
+func get_last_rows() -> Array:
+	if not is_open():
+		return []
+	return _db.query_result.duplicate(true)
+
+
+func backup_to(destination_path: String) -> bool:
+	_last_error = ""
+	if not is_open():
+		_last_error = "Cannot back up while database is closed."
+		return false
+	var path_check := is_path_allowed_for_db(destination_path)
+	if not path_check.get("ok", false):
+		_last_error = String(path_check.get("error", "Invalid backup path."))
+		return false
+	var resolved := String(path_check["resolved_path"])
+	var parent_dir := resolved.get_base_dir()
+	if not parent_dir.is_empty():
+		var mk_err := DirAccess.make_dir_recursive_absolute(parent_dir)
+		if mk_err != OK:
+			_last_error = "Failed creating backup directory '%s' (err=%d)." % [parent_dir, mk_err]
+			return false
+	if not _db.backup_to(resolved):
+		_last_error = _db.error_message if not _db.error_message.is_empty() else "SQLite backup_to failed."
+		return false
+	return true
+
+
+func restore_from(source_path: String) -> bool:
+	_last_error = ""
+	if not is_open():
+		_last_error = "Cannot restore into a closed database handle."
+		return false
+	var path_check := is_path_allowed_for_db(source_path)
+	if not path_check.get("ok", false):
+		_last_error = String(path_check.get("error", "Invalid restore source path."))
+		return false
+	var resolved := String(path_check["resolved_path"])
+	if not FileAccess.file_exists(resolved):
+		_last_error = "Backup source file does not exist: %s" % resolved
+		return false
+	if not _db.restore_from(resolved):
+		_last_error = _db.error_message if not _db.error_message.is_empty() else "SQLite restore_from failed."
+		return false
+	return true
+
+
+func integrity_check() -> Dictionary:
+	if not is_open():
+		return {"ok": false, "error": "Database is not open."}
+	var rows := query_rows("PRAGMA integrity_check;")
+	if not _last_error.is_empty():
+		return {"ok": false, "error": _last_error}
+	if rows.size() != 1:
+		return {"ok": false, "error": "PRAGMA integrity_check returned %d rows." % rows.size(), "rows": rows}
+	var val := String(rows[0].values()[0]) if not rows[0].is_empty() else ""
+	if val.to_lower() != "ok":
+		return {"ok": false, "error": "Integrity check failed: %s" % val}
+	return {"ok": true}
+
+
+func wal_checkpoint_truncate() -> bool:
+	return execute("PRAGMA wal_checkpoint(TRUNCATE);")
+
+
 func begin_immediate() -> bool:
 	if is_in_transaction():
 		_last_error = "Transaction already active."
