@@ -161,8 +161,15 @@ func _run() -> void:
 	var menu := app.get_active_view() as MainMenuScreen
 	_assert(menu != null, "Expected MainMenuScreen active view.")
 	var coord := app.get_coordinator()
+	coord.connect_timeout_ms = 600
 	_assert(coord.set_gateway_endpoint("", 7100).get("ok", true) == false, "Empty host must fail validation.")
-	_assert(coord.set_gateway_endpoint("127.0.0.1", gw_port).get("ok", false), "Failed setting test Gateway endpoint.")
+	# Unreachable endpoint shows crisp connection failure without crashing or local fallback.
+	_assert(coord.set_gateway_endpoint("127.0.0.1", _pick_free_port(19690)).get("ok", false), "Failed setting dead test port.")
+	menu.set_coordinator(coord)
+	menu._on_ping_pressed()
+	_assert(menu._status_label.text.find("Unable to reach Gateway") != -1, "Dead Gateway ping must surface reachable connection error.")
+
+	_assert(coord.set_gateway_endpoint("127.0.0.1", gw_port).get("ok", false), "Failed setting live test Gateway endpoint.")
 	menu.set_coordinator(coord)
 	menu._on_ping_pressed()
 	_assert(menu._status_label.text.find("Gateway ONLINE") != -1, "MainMenu health check must report Gateway ONLINE.")
@@ -218,19 +225,51 @@ func _run() -> void:
 	var staging := app.get_active_view() as SessionStagingScreen
 	_assert(staging != null, "Expected SessionStagingScreen active view.")
 	_assert(staging._header_label.text.find("Grove_Gus") != -1 and staging._header_label.text.find("Oakland") != -1, "Staging header missing character/city.")
-	_assert(staging._details_label.text.find("lease_id") == -1 and staging._details_label.text.find("phase3_m1_test_secret_1929") == -1, "Staging UI must never expose internal secrets or lease IDs.")
+	_assert(staging._details_label.text.find("lease_id") == -1 and staging._details_label.text.find("account_id") == -1 and staging._details_label.text.find("phase3_m1_test_secret_1929") == -1, "Staging UI must never expose internal secrets, account IDs, or lease IDs.")
+	_assert(JSON.stringify(oak_enter).find("lease_id") == -1 and JSON.stringify(oak_enter).find("account_id") == -1 and JSON.stringify(oak_enter).find("phase3_m1_test_secret_1929") == -1, "Client spawn result must never contain internal secrets, account IDs, or lease IDs.")
 
 	var leave_res := staging.leave_city_safely()
 	_assert(leave_res.get("ok", false), "Safe city leave from staging failed.")
 	await _pump_frames(2)
 	_assert(app.get_current_screen_name() == "LOBBY", "Leave city must return smoothly to LOBBY.")
 
-	# Re-enter once more cleanly to prove lease was truly released on leave!
+	# 5. Live Gateway disconnect + restart recovery while user remains on LobbyScreen!
+	_stop_all_procs()
 	lobby = app.get_active_view() as LobbyScreen
+	var lost_gw_refresh := lobby.refresh_all()
+	_assert(not lost_gw_refresh.get("ok", true), "Lobby refresh while Gateway stopped must fail cleanly.")
+	_assert(lobby._feedback_label.text.find("Unable to reach Gateway") != -1, "Lobby must display Gateway disconnect feedback clearly.")
+
+	# Restart Gateway + Oakland on same DB/ports -> client recovers automatically using persisted session_token!
+	var gw_stop2 := test_dir.path_join("gw2.stop")
+	var oak_stop2 := test_dir.path_join("oak2.stop")
+	var gw_pid2 := OS.create_process(godot_exe, PackedStringArray([
+		"--headless", "--log-file", logs_dir.path_join("gw2.log"), "--path", project_root,
+		"--script", "res://scripts/server/gateway/gateway_main.gd", "--",
+		"--gateway-db-dir=%s" % db_dir, "--gateway-port=%d" % gw_port,
+		"--gateway-secret-file=%s" % secret_file, "--gateway-pbkdf2-iters=1000",
+		"--gateway-no-shutdown-backup", "--shutdown-file=%s" % gw_stop2
+	]))
+	if gw_pid2 > 0:
+		_procs.append({"pid": gw_pid2, "stop": gw_stop2})
+	_assert(_wait_gateway_ready(gw_port, gw_pid2), "Restarted OS Gateway failed ready.")
+
+	var oak_pid2 := OS.create_process(godot_exe, PackedStringArray([
+		"--headless", "--log-file", logs_dir.path_join("oak2.log"), "--path", project_root,
+		"--script", "res://scripts/server/city/city_main.gd", "--",
+		"--shard-id=shard_01", "--city-id=oakland", "--city-port=%d" % oak_port,
+		"--gateway-port=%d" % gw_port, "--city-secret-file=%s" % secret_file,
+		"--shutdown-file=%s" % oak_stop2
+	]))
+	if oak_pid2 > 0:
+		_procs.append({"pid": oak_pid2, "stop": oak_stop2})
+	_assert(_wait_city_online(gw_port, "shard_01", "oakland", oak_pid2), "Restarted OS Oakland failed ONLINE.")
+
+	_assert(lobby.refresh_all().get("ok", false), "Lobby refresh after Gateway restart must recover cleanly.")
 	lobby._character_list.select(0)
 	lobby._on_character_selected(0)
 	var oak_reenter := lobby.enter_selected_character()
-	_assert(oak_reenter.get("ok", false), "Re-enter Oakland after leave must succeed: %s" % oak_reenter.get("error", ""))
+	_assert(oak_reenter.get("ok", false), "Enter Oakland after leave & Gateway restart must succeed: %s" % oak_reenter.get("error", ""))
 	await _pump_frames(2)
 	(app.get_active_view() as SessionStagingScreen).leave_city_safely()
 	await _pump_frames(2)

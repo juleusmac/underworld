@@ -42,10 +42,6 @@ func get_username() -> String:
 	return _lobby.get_username()
 
 
-func get_account_id() -> int:
-	return _lobby.get_account_id()
-
-
 func is_authenticated() -> bool:
 	return _lobby.is_authenticated()
 
@@ -128,10 +124,25 @@ func shutdown_connections() -> void:
 	_last_ticket_info.clear()
 
 
-func refresh_shards() -> Dictionary:
+func _call_authenticated_gateway(rpc_fn: Callable) -> Dictionary:
 	if not _lobby.is_authenticated():
 		return {"ok": false, "code": "ERR_NOT_AUTHENTICATED", "error": "Please sign in first."}
-	var res := _lobby.list_shards()
+	var conn := ensure_gateway_connected()
+	if not conn.get("ok", false):
+		return conn
+	var res: Dictionary = rpc_fn.call() as Dictionary
+	if not res.get("ok", false) and String(res.get("code", "")) == "ERR_GATEWAY_DISCONNECTED":
+		var reconn := _lobby.connect_to_gateway(gateway_host, gateway_port, connect_timeout_ms)
+		if not reconn.get("ok", false):
+			return reconn
+		res = rpc_fn.call() as Dictionary
+	return res
+
+
+func refresh_shards() -> Dictionary:
+	var res := _call_authenticated_gateway(func() -> Dictionary:
+		return _lobby.list_shards()
+	)
 	if res.get("ok", false):
 		_cached_shards = (res.get("data", {}).get("shards", []) as Array).duplicate(true)
 		shards_updated.emit(_cached_shards)
@@ -139,9 +150,9 @@ func refresh_shards() -> Dictionary:
 
 
 func refresh_characters() -> Dictionary:
-	if not _lobby.is_authenticated():
-		return {"ok": false, "code": "ERR_NOT_AUTHENTICATED", "error": "Please sign in first."}
-	var res := _lobby.list_characters()
+	var res := _call_authenticated_gateway(func() -> Dictionary:
+		return _lobby.list_characters()
+	)
 	if res.get("ok", false):
 		_cached_characters = (res.get("data", {}).get("characters", []) as Array).duplicate(true)
 		characters_updated.emit(_cached_characters)
@@ -154,18 +165,18 @@ func create_character(
 	starting_city_id: String = WorldTopology.DEFAULT_STARTING_CITY,
 	appearance: Dictionary = {}
 ) -> Dictionary:
-	if not _lobby.is_authenticated():
-		return {"ok": false, "code": "ERR_NOT_AUTHENTICATED", "error": "Please sign in first."}
-	var res := _lobby.create_character(char_name, shard_id, starting_city_id, appearance)
+	var res := _call_authenticated_gateway(func() -> Dictionary:
+		return _lobby.create_character(char_name, shard_id, starting_city_id, appearance)
+	)
 	if res.get("ok", false):
 		refresh_characters()
 	return res
 
 
 func request_and_enter_city(character_id: int, shard_id: String, city_id: String) -> Dictionary:
-	if not _lobby.is_authenticated():
-		return {"ok": false, "code": "ERR_NOT_AUTHENTICATED", "error": "Please sign in first."}
-	var jt := _lobby.request_join_ticket(character_id, shard_id, city_id)
+	var jt := _call_authenticated_gateway(func() -> Dictionary:
+		return _lobby.request_join_ticket(character_id, shard_id, city_id)
+	)
 	if not jt.get("ok", false):
 		return jt
 
@@ -210,9 +221,9 @@ func leave_active_city() -> Dictionary:
 
 
 func recover_stranded_transfer(character_id: int) -> Dictionary:
-	if not _lobby.is_authenticated():
-		return {"ok": false, "code": "ERR_NOT_AUTHENTICATED", "error": "Please sign in first."}
-	return _lobby.recover_transfer(character_id)
+	return _call_authenticated_gateway(func() -> Dictionary:
+		return _lobby.recover_transfer(character_id)
+	)
 
 
 func get_lobby_client() -> GatewayLobbyClient:
