@@ -74,10 +74,6 @@ func request_join_ticket(
 		var ch: Dictionary = char_rows[0]
 		if int(ch["account_id"]) != account_id:
 			return {"ok": false, "code": "ERR_CHARACTER_OWNERSHIP", "error": "Character does not belong to account."}
-		if String(ch["shard_id"]) != clean_shard:
-			return {"ok": false, "code": "ERR_SHARD_MISMATCH", "error": "Character belongs to shard '%s', not '%s'." % [String(ch["shard_id"]), clean_shard]}
-		if String(ch["current_city_id"]) != clean_city:
-			return {"ok": false, "code": "ERR_CITY_MISMATCH", "error": "Character is currently located in '%s', not '%s'." % [String(ch["current_city_id"]), clean_city]}
 
 		var dup_rows := store.query_rows(
 			"SELECT character_id, shard_id, city_id, state FROM session_leases WHERE (character_id = ? OR account_id = ?) AND expires_at > ?;",
@@ -92,6 +88,11 @@ func request_join_ticket(
 					String(d["shard_id"]), String(d["city_id"]), String(d["state"])
 				]
 			}
+
+		if String(ch["shard_id"]) != clean_shard:
+			return {"ok": false, "code": "ERR_SHARD_MISMATCH", "error": "Character belongs to shard '%s', not '%s'." % [String(ch["shard_id"]), clean_shard]}
+		if String(ch["current_city_id"]) != clean_city:
+			return {"ok": false, "code": "ERR_CITY_MISMATCH", "error": "Character is currently located in '%s', not '%s'." % [String(ch["current_city_id"]), clean_city]}
 
 		var pop_rows := store.query_rows(
 			"SELECT COUNT(*) AS cnt FROM session_leases WHERE shard_id = ? AND expires_at > ?;",
@@ -572,6 +573,27 @@ func sweep_expired_leases(now_ts: int = -1) -> Dictionary:
 	if _persistence == null or not _persistence.is_ready():
 		return {"ok": false, "error": "Gateway persistence is not ready."}
 	return _persistence.recover_stale_sessions(now_ts, false)
+
+
+func clear_orphaned_city_leases(shard_id: String, city_id: String) -> Dictionary:
+	## Clears active leases owned by a crashed OS city process once a new instance replaces it.
+	if _persistence == null or not _persistence.is_ready():
+		return {"ok": false, "error": "Gateway persistence is not ready."}
+	var clean_shard := shard_id.strip_edges()
+	var clean_city := city_id.strip_edges()
+	return _persistence.execute_write("clear_orphaned_city_leases", func(store: SQLiteGatewayStore) -> Dictionary:
+		var cnt_rows := store.query_rows(
+			"SELECT COUNT(*) AS cnt FROM session_leases WHERE shard_id = ? AND city_id = ? AND state = 'active';",
+			[clean_shard, clean_city]
+		)
+		var cleared := int(cnt_rows[0]["cnt"]) if not cnt_rows.is_empty() else 0
+		if not store.execute(
+			"DELETE FROM session_leases WHERE shard_id = ? AND city_id = ? AND state = 'active';",
+			[clean_shard, clean_city]
+		):
+			return {"ok": false, "error": store.get_last_error()}
+		return {"ok": true, "cleared_leases": cleared}
+	)
 
 
 func get_shard_population(shard_id: String, now_ts: int = -1) -> Dictionary:

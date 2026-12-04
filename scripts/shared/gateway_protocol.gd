@@ -316,7 +316,8 @@ static func build_register_city_payload(
 	listen_host: String,
 	listen_port: int,
 	player_cap: int = WorldTopology.DEFAULT_SHARD_PLAYER_CAP,
-	node_instance_id: String = ""
+	node_instance_id: String = "",
+	boot_id: String = ""
 ) -> Dictionary:
 	return {
 		"shard_id": shard_id.strip_edges(),
@@ -324,7 +325,8 @@ static func build_register_city_payload(
 		"listen_host": listen_host.strip_edges(),
 		"listen_port": listen_port,
 		"player_cap": player_cap,
-		"node_instance_id": node_instance_id.strip_edges()
+		"node_instance_id": node_instance_id.strip_edges(),
+		"boot_id": boot_id.strip_edges()
 	}
 
 

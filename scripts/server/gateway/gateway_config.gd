@@ -2,6 +2,8 @@ class_name GatewayConfig
 extends RefCounted
 ## Validated startup configuration for the centralized Auth & Persistence Gateway.
 
+const DEFAULT_SECRET_ENV_VAR := "UNDERWORLD_GATEWAY_SECRET"
+
 const DEFAULT_LISTEN_HOST := "127.0.0.1"
 const DEFAULT_LISTEN_PORT := 7100
 const DEFAULT_PBKDF2_ITERATIONS := GatewayAuthService.DEFAULT_PBKDF2_ITERATIONS
@@ -31,8 +33,30 @@ func _init() -> void:
 	db_dir = SQLiteGatewayStore.default_gateway_data_dir()
 
 
+static func resolve_secret(explicit_secret: String, env_var_name: String = DEFAULT_SECRET_ENV_VAR, secret_file: String = "") -> String:
+	## Resolves shared internal Gateway/City secret cleanly from explicit CLI flag, secret file, or environment variable.
+	var direct := explicit_secret.strip_edges()
+	if not direct.is_empty():
+		return direct
+	var fpath := secret_file.strip_edges()
+	if not fpath.is_empty() and FileAccess.file_exists(fpath):
+		var f := FileAccess.open(fpath, FileAccess.READ)
+		if f != null:
+			var from_file := f.get_as_text().strip_edges()
+			f.close()
+			if not from_file.is_empty():
+				return from_file
+	var env_key := env_var_name.strip_edges()
+	if env_key.is_empty():
+		env_key = DEFAULT_SECRET_ENV_VAR
+	return OS.get_environment(env_key).strip_edges()
+
+
 static func from_cmdline_args(args: PackedStringArray) -> GatewayConfig:
 	var cfg := GatewayConfig.new()
+	var explicit_secret := ""
+	var secret_env := DEFAULT_SECRET_ENV_VAR
+	var secret_file := ""
 	for arg: String in args:
 		if arg.begins_with("--gateway-db-dir="):
 			cfg.db_dir = arg.substr("--gateway-db-dir=".length()).strip_edges()
@@ -49,7 +73,11 @@ static func from_cmdline_args(args: PackedStringArray) -> GatewayConfig:
 		elif arg == "--gateway-no-network":
 			cfg.enable_network = false
 		elif arg.begins_with("--gateway-secret="):
-			cfg.internal_secret = arg.substr("--gateway-secret=".length()).strip_edges()
+			explicit_secret = arg.substr("--gateway-secret=".length()).strip_edges()
+		elif arg.begins_with("--gateway-secret-env="):
+			secret_env = arg.substr("--gateway-secret-env=".length()).strip_edges()
+		elif arg.begins_with("--gateway-secret-file="):
+			secret_file = arg.substr("--gateway-secret-file=".length()).strip_edges()
 		elif arg.begins_with("--gateway-pbkdf2-iters="):
 			cfg.pbkdf2_iterations = int(arg.substr("--gateway-pbkdf2-iters=".length()))
 		elif arg.begins_with("--gateway-city-timeout="):
@@ -60,6 +88,7 @@ static func from_cmdline_args(args: PackedStringArray) -> GatewayConfig:
 			cfg.join_ticket_ttl_sec = int(arg.substr("--gateway-ticket-ttl=".length()))
 		elif arg.begins_with("--gateway-lease-ttl="):
 			cfg.session_lease_ttl_sec = int(arg.substr("--gateway-lease-ttl=".length()))
+	cfg.internal_secret = resolve_secret(explicit_secret, secret_env, secret_file)
 	return cfg
 
 

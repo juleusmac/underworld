@@ -62,8 +62,10 @@ func register_node(payload: Dictionary, peer_id: String = "local", now_ts: int =
 
 	var key := _node_key(shard_id, city_id)
 	var reconnected := false
+	var replaced_crashed_instance := false
 	var reconnect_count := 0
 	var active_players := 0
+	var boot_id := String(payload.get("boot_id", "")).strip_edges()
 
 	if _nodes.has(key):
 		var existing: Dictionary = _nodes[key]
@@ -74,6 +76,9 @@ func register_node(payload: Dictionary, peer_id: String = "local", now_ts: int =
 				"code": "ERR_DUPLICATE_CITY_REGISTRATION",
 				"error": "City node '%s' is already registered and ONLINE." % key
 			}
+		var prev_boot_id := String(existing.get("boot_id", ""))
+		if not prev_boot_id.is_empty() and not boot_id.is_empty() and prev_boot_id != boot_id:
+			replaced_crashed_instance = true
 		reconnected = true
 		reconnect_count = int(existing.get("reconnect_count", 0)) + 1
 
@@ -82,6 +87,7 @@ func register_node(payload: Dictionary, peer_id: String = "local", now_ts: int =
 		"shard_id": shard_id,
 		"city_id": city_id,
 		"node_instance_id": node_instance_id,
+		"boot_id": boot_id,
 		"listen_host": listen_host,
 		"listen_port": listen_port,
 		"shard_player_cap": WorldTopology.DEFAULT_SHARD_PLAYER_CAP,
@@ -100,6 +106,7 @@ func register_node(payload: Dictionary, peer_id: String = "local", now_ts: int =
 	var out := entry.duplicate(true)
 	out["state_name"] = state_to_string(NodeState.ONLINE)
 	out["reconnected"] = reconnected
+	out["replaced_crashed_instance"] = replaced_crashed_instance
 	return {"ok": true, "node": out}
 
 

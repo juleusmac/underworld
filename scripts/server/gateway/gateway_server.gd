@@ -253,7 +253,7 @@ func poll_network(now_ts: int = -1) -> int:
 
 	var effective_now := now_ts if now_ts >= 0 else int(Time.get_unix_time_from_system())
 	_city_registry.sweep_missed_heartbeats(effective_now)
-	if _last_lease_sweep_at == 0 or effective_now - _last_lease_sweep_at >= 5:
+	if _last_lease_sweep_at == 0 or effective_now - _last_lease_sweep_at >= 2:
 		_session_service.sweep_expired_leases(effective_now)
 		_last_lease_sweep_at = effective_now
 
@@ -370,7 +370,11 @@ func handle_request(request: Dictionary, peer_id: String = "local", now_ts: int 
 			var shards := _city_registry.get_all_shards_summary(_session_service, now_ts)
 			return GatewayProtocol.make_response(req_id, msg_type, true, {"shards": shards})
 		GatewayProtocol.MSG_REGISTER_CITY:
-			return _reply_from_service(req_id, msg_type, _city_registry.register_node(payload, peer_id, now_ts))
+			var reg_city_res := _city_registry.register_node(payload, peer_id, now_ts)
+			if reg_city_res.get("ok", false) and bool(reg_city_res.get("node", {}).get("replaced_crashed_instance", false)):
+				var reg_node: Dictionary = reg_city_res["node"]
+				_session_service.clear_orphaned_city_leases(String(reg_node["shard_id"]), String(reg_node["city_id"]))
+			return _reply_from_service(req_id, msg_type, reg_city_res)
 		GatewayProtocol.MSG_HEARTBEAT_CITY:
 			return _reply_from_service(req_id, msg_type, _city_registry.record_heartbeat(payload, peer_id, now_ts))
 		GatewayProtocol.MSG_UNREGISTER_CITY:

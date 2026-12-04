@@ -66,10 +66,11 @@ func register_city_node(
 	listen_host: String,
 	listen_port: int,
 	player_cap: int = WorldTopology.DEFAULT_SHARD_PLAYER_CAP,
-	node_instance_id: String = ""
+	node_instance_id: String = "",
+	boot_id: String = ""
 ) -> Dictionary:
 	var payload := GatewayProtocol.build_register_city_payload(
-		shard_id, city_id, listen_host, listen_port, player_cap, node_instance_id
+		shard_id, city_id, listen_host, listen_port, player_cap, node_instance_id, boot_id
 	)
 	return send_validated(_make_city_request(
 		GatewayProtocol.MSG_REGISTER_CITY, payload, shard_id, city_id

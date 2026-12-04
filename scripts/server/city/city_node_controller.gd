@@ -13,6 +13,7 @@ var gateway_port: int = GatewayConfig.DEFAULT_LISTEN_PORT
 var heartbeat_interval_sec: int = 5
 
 var _client: CityGatewayClient = CityGatewayClient.new()
+var _boot_id: String = ""
 var _registered: bool = false
 var _last_heartbeat_at: int = 0
 var _started_at: int = 0
@@ -40,6 +41,7 @@ func _init(
 	node_instance_id = p_node_instance_id.strip_edges()
 	if node_instance_id.is_empty():
 		node_instance_id = "%s_%s_%d" % [shard_id, city_id, OS.get_process_id()]
+	_boot_id = Crypto.new().generate_random_bytes(8).hex_encode()
 	_client.set_internal_secret(p_internal_secret)
 
 
@@ -80,7 +82,8 @@ func connect_and_register(now_ts: int = -1) -> Dictionary:
 		listen_host,
 		listen_port,
 		WorldTopology.DEFAULT_SHARD_PLAYER_CAP,
-		node_instance_id
+		node_instance_id,
+		_boot_id
 	)
 	if not reg.get("ok", false):
 		_last_error = String(reg.get("error", "City registration rejected by Gateway."))
