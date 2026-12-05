@@ -1,0 +1,48 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/client/dev/west_oakland_geo_preview.gd" id="1"]
+[ext_resource type="Script" path="res://scripts/client/world/west_oakland_geo_site_builder.gd" id="2"]
+
+[sub_resource type="ProceduralSkyMaterial" id="SkyMat_1"]
+sky_top_color = Color(0.22, 0.43, 0.73, 1)
+sky_horizon_color = Color(0.74, 0.80, 0.88, 1)
+ground_bottom_color = Color(0.18, 0.19, 0.21, 1)
+ground_horizon_color = Color(0.50, 0.52, 0.55, 1)
+
+[sub_resource type="Sky" id="Sky_1"]
+sky_material = SubResource("SkyMat_1")
+
+[sub_resource type="Environment" id="Env_1"]
+background_mode = 2
+sky = SubResource("Sky_1")
+ambient_light_source = 3
+ambient_light_sky_contribution = 0.55
+tonemap_mode = 3
+tonemap_exposure = 0.92
+fog_enabled = true
+fog_light_color = Color(0.70, 0.76, 0.84, 1)
+fog_density = 0.0005
+
+[node name="WestOaklandAcornGeo" type="Node3D"]
+script = ExtResource("1")
+default_preset = "acorn"
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Env_1")
+
+[node name="SunLight" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.819152, -0.368688, 0.439385, 0, 0.766044, 0.642788, -0.573576, -0.526541, 0.627507, -1276, 120, -97)
+light_color = Color(1, 0.95, 0.87, 1)
+light_energy = 1.25
+shadow_enabled = true
+directional_shadow_max_distance = 650.0
+
+[node name="SiteBuilder" type="Node3D" parent="."]
+script = ExtResource("2")
+site_mode = "acorn"
+
+[node name="Camera3D" type="Camera3D" parent="."]
+fov = 45.0
+near = 0.5
+far = 2500.0
+current = true
