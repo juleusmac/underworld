@@ -4,19 +4,19 @@
 
 [node name="Base" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
-mesh = BoxMesh.new()
+mesh = null
 [node name="Facade" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, 0.05)
-mesh = BoxMesh.new()
+mesh = null
 [node name="Windows" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, 0.12)
-mesh = BoxMesh.new()
+mesh = null
 [node name="Entrance" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0.15)
-mesh = BoxMesh.new()
+mesh = null
 [node name="Roofline" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.5, 0)
-mesh = BoxMesh.new()
+mesh = null
 [node name="Collision" type="StaticBody3D" parent="."]
 [node name="Shape" type="CollisionShape3D" parent="Collision"]
-shape = BoxShape3D.new()
+shape = null
