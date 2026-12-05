@@ -98,6 +98,8 @@ def validate(data, registry=None):
     if isinstance(data.get("crs"),dict):
         top_crs = data["crs"].get("properties",{}).get("name")
     meta_crs = meta.get("crs") or meta.get("coordinate_reference_system") if isinstance(meta,dict) else None
+    if isinstance(meta_crs, dict):
+        meta_crs = meta_crs.get("crs_code") or meta_crs.get("crs_name") or meta_crs.get("name")
     crs = meta_crs or top_crs
     if meta_crs and top_crs and meta_crs!=top_crs:
         errors.append(f"CRS conflict: metadata '{meta_crs}' vs top-level '{top_crs}'")
