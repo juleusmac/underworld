@@ -1,0 +1,1 @@
+{"type":"FeatureCollection","metadata":{"crs":"EPSG:4326","source":"synthetic","license":"CC0"},"features":[{"type":"Feature","id":"downtown","properties":{"name":"Downtown"},"geometry":{"type":"Point","coordinates":[-122.27,37.80]}},{"type":"Feature","id":"lake_merritt","properties":{"name":"Lake Merritt"},"geometry":{"type":"Point","coordinates":[-122.25,37.80]}}]}
