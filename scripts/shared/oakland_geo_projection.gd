@@ -6,6 +6,8 @@ extends RefCounted
 ## Separated Coordinate & Geometry Layers:
 ## 1. Source Coordinates:
 ##    - Primary Geographic CRS: WGS84 / EPSG:4326 (decimal degrees; NAVD88 meters elevation)
+##      and NAD83 / EPSG:4269 (see DATUM_POLICY_SUMMARY for realization/epoch policy)
+##    - Metric State Plane CRS: NAD83 / California zone 3 (EPSG:26943, meters)
 ##    - Municipal Engineering CRS: NAD83 / California zone 3 (EPSG:2227 / ESRI:102643, ftUS)
 ##    - Source Tangent Plane: Uncompressed real meters (+East, +North) around Local Origin
 ## 2. Game-Transformed Coordinates:
@@ -13,23 +15,34 @@ extends RefCounted
 ##    - Macro Horizontal Compression: Isotropic 1:4 (0.25) so coastline, avenues, and shapes
 ##      preserve authentic angular proportions with zero axis shear.
 ##    - Macro Vertical Relief Scale: 0.20 (1:5) relative to Local Civic Datum (13.0m NAVD88).
-##    - Canonical Block Lattice: 120m x 120m playable blocks (matching OaklandBlockSpec).
+##    - Canonical Block Lattice: 120m x 120m playable blocks (1:1 human scale; OaklandBlockSpec).
 
 const GEODETIC_CRS := "EPSG:4326"
+const NAD83_GEODETIC_CRS := "EPSG:4269"
+const METRIC_SPCS_CRS_EPSG := "EPSG:26943"
+const METRIC_SPCS_UNITS := "meter"
 const MUNICIPAL_CRS_EPSG := "EPSG:2227"
 const MUNICIPAL_CRS_ESRI_WKID := 102643
 const MUNICIPAL_UNITS := "us_survey_foot"
 const VERTICAL_DATUM := "NAVD88"
+const WORLD_ERA := "modern_day_contemporary"
+const BRAND_TITLE_NOTE := "THE UNDERWORLD is a modern-day urban crime RPGMMO; '1929' is strictly part of the title/brand ('1929 GAME ST.'), never the historical era."
+
+# Datum relationship note: M1 polygons are generalized multi-hundred-meter approximations.
+# At East Bay locations, modern NAD83 (EPSG:4269, e.g. NAD83(2011)) and WGS84/ITRF differ by
+# ~1.1-1.4 m depending on epoch/realization; M1 does NOT assume a fixed universal constant shift.
+const DATUM_POLICY_SUMMARY := "GRS80 parameters define EPSG:2227/26943 over NAD83 (EPSG:4269). Treating EPSG:4269 and EPSG:4326 as coincident is strictly limited to generalized M1 geometry (within ~1.1-1.4 m uncertainty vs hundreds-of-meters generalization); survey-grade M2+ municipal/LiDAR ingest must apply epoch/realization transformations via NGS HTDP, NADCON 5.0, or explicit Helmert parameters."
 
 # Exact U.S. Survey Foot factor (1200 / 3937 m) used by California SPCS83 Zone 3 (EPSG:2227)
 const US_SURVEY_FOOT_TO_METERS: float = 1200.0 / 3937.0
 const METERS_TO_US_SURVEY_FOOT: float = 3937.0 / 1200.0
 
-# Provisional Local Origin Anchor:
-# Downtown Oakland Civic Core (1 Frank H. Ogawa Plaza / Oakland City Hall, 14th & Broadway).
-# Existing Phase 3 OaklandBlockSpec specifies ONLY local euclidean meters ([-60..+60]) and
-# internal signage ("1929 GAME ST.", "GRAND AVE") with no prior lat/lon or State Plane anchor.
-const ORIGIN_ANCHOR_ID := "provisional_downtown_civic_core"
+# Owner-Locked Local Origin Anchor (Candidate A — Downtown Civic Core):
+# Approved 37.8045 N, -122.2714 W at Godot world origin (0, 0, 0).
+# Existing Phase 3 Block_0_0 ([-60..+60]) stays centered at (0, 0, 0) with its fictional streets
+# and business signage preserved as original game-world flavor (not an exact 1:1 intersection replica).
+const ORIGIN_ANCHOR_ID := "approved_downtown_civic_core"
+const ORIGIN_ANCHOR_DECISION := "Candidate A — Downtown Civic Core (LOCKED_APPROVED)"
 const ORIGIN_LAT_DEG: float = 37.8045
 const ORIGIN_LON_DEG: float = -122.2714
 const ORIGIN_ELEV_NAVD88_M: float = 13.0
@@ -139,9 +152,11 @@ static func get_meters_per_deg_lon() -> float:
 	return _meters_per_deg_lon
 
 
-static func wgs84_to_epsg2227_ftus(lat_deg: float, lon_deg: float) -> Vector2:
-	## Forward conversion from geographic degrees (NAD83/WGS84 equiv at macro scale)
-	## to NAD83 / California zone 3 (EPSG:2227 / ESRI:102643) in U.S. Survey Feet (Easting, Northing).
+static func wgs84_to_epsg26943_m_exact(lat_deg: float, lon_deg: float) -> Dictionary:
+	## 64-bit IEEE-754 double-precision forward Lambert Conic Conformal (2SP) conversion to
+	## NAD83 / California zone 3 (EPSG:26943) in meters.
+	## Input degrees are treated on GRS80 (NAD83 / EPSG:4269); see get_datum_transformation_policy()
+	## for WGS84 (EPSG:4326) epoch/realization alignment rules (~1.1-1.4 m difference in CA).
 	_ensure_lcc_2227()
 	var phi := deg_to_rad(lat_deg)
 	var lam := deg_to_rad(lon_deg)
@@ -151,29 +166,77 @@ static func wgs84_to_epsg2227_ftus(lat_deg: float, lon_deg: float) -> Vector2:
 	var theta := _lcc_n * (lam - lam0)
 	var easting_m := EPSG2227_FALSE_EASTING_M + rho * sin(theta)
 	var northing_m := EPSG2227_FALSE_NORTHING_M + (_lcc_rho0 - rho * cos(theta))
-	return Vector2(meters_to_us_survey_feet(easting_m), meters_to_us_survey_feet(northing_m))
+	return {
+		"crs": METRIC_SPCS_CRS_EPSG,
+		"units": METRIC_SPCS_UNITS,
+		"easting": easting_m,
+		"northing": northing_m
+	}
 
 
-static func epsg2227_ftus_to_wgs84(easting_ftus: float, northing_ftus: float) -> Dictionary:
-	## Inverse conversion from EPSG:2227 / ESRI:102643 U.S. Survey Feet to geographic degrees (lat, lon).
+static func epsg26943_m_to_wgs84_exact(easting_m: float, northing_m: float) -> Dictionary:
+	## 64-bit IEEE-754 double-precision inverse Lambert Conic Conformal (2SP) conversion from
+	## NAD83 / California zone 3 (EPSG:26943) meters to geodetic degrees (GRS80 / NAD83 frame).
 	_ensure_lcc_2227()
-	var x := us_survey_feet_to_meters(easting_ftus) - EPSG2227_FALSE_EASTING_M
-	var y := us_survey_feet_to_meters(northing_ftus) - EPSG2227_FALSE_NORTHING_M
+	var x := easting_m - EPSG2227_FALSE_EASTING_M
+	var y := northing_m - EPSG2227_FALSE_NORTHING_M
 	var rho_prime := _lcc_rho0 - y
-	var rho := signf(_lcc_n) * sqrt(x * x + rho_prime * rho_prime)
+	var n_sign := 1.0 if _lcc_n >= 0.0 else -1.0
+	var rho := n_sign * sqrt(x * x + rho_prime * rho_prime)
 	var theta := atan2(x, rho_prime) if _lcc_n > 0.0 else atan2(-x, -rho_prime)
 	var t := pow(rho / (GRS80_SEMI_MAJOR_A * _lcc_F), 1.0 / _lcc_n)
 	var lam0 := deg_to_rad(EPSG2227_LON_ORIGIN_DEG)
 	var lon_rad := lam0 + (theta / _lcc_n)
 	var phi := PI * 0.5 - 2.0 * atan(t)
-	for _iter: int in range(8):
+	for _iter: int in range(10):
 		var s := _lcc_e * sin(phi)
 		var next_phi := PI * 0.5 - 2.0 * atan(t * pow((1.0 - s) / (1.0 + s), _lcc_e * 0.5))
-		if absf(next_phi - phi) < 1e-12:
+		if abs(next_phi - phi) < 1e-14:
 			phi = next_phi
 			break
 		phi = next_phi
 	return {"lat": rad_to_deg(phi), "lon": rad_to_deg(lon_rad)}
+
+
+static func epsg26943_m_to_epsg2227_ftus_exact(easting_m: float, northing_m: float) -> Dictionary:
+	## Exact 64-bit metric to U.S. Survey Foot conversion (1 m = 3937/1200 ftUS).
+	return {
+		"crs": MUNICIPAL_CRS_EPSG,
+		"units": MUNICIPAL_UNITS,
+		"easting": meters_to_us_survey_feet(easting_m),
+		"northing": meters_to_us_survey_feet(northing_m)
+	}
+
+
+static func epsg2227_ftus_to_epsg26943_m_exact(easting_ftus: float, northing_ftus: float) -> Dictionary:
+	## Exact 64-bit U.S. Survey Foot to metric conversion (1 ftUS = 1200/3937 m).
+	return {
+		"crs": METRIC_SPCS_CRS_EPSG,
+		"units": METRIC_SPCS_UNITS,
+		"easting": us_survey_feet_to_meters(easting_ftus),
+		"northing": us_survey_feet_to_meters(northing_ftus)
+	}
+
+
+static func wgs84_to_epsg2227_ftus_exact(lat_deg: float, lon_deg: float) -> Dictionary:
+	## 64-bit double-precision forward conversion to NAD83 / California zone 3 (EPSG:2227, ftUS).
+	## Prefer this over Vector2 returns for engineering/survey coordinates (~1.8e6-6.1e6 ftUS range)
+	## to avoid 32-bit Vector2 mantissa quantization (~0.07 m at Bay Area magnitudes).
+	var m := wgs84_to_epsg26943_m_exact(lat_deg, lon_deg)
+	return epsg26943_m_to_epsg2227_ftus_exact(float(m["easting"]), float(m["northing"]))
+
+
+static func wgs84_to_epsg2227_ftus(lat_deg: float, lon_deg: float) -> Vector2:
+	## Legacy Vector2 convenience wrapper (~0.5 ftUS / ~0.07 m 32-bit float ULP quantization at 6.05M ftUS).
+	## Use wgs84_to_epsg2227_ftus_exact() whenever full 64-bit precision is required.
+	var exact := wgs84_to_epsg2227_ftus_exact(lat_deg, lon_deg)
+	return Vector2(float(exact["easting"]), float(exact["northing"]))
+
+
+static func epsg2227_ftus_to_wgs84(easting_ftus: float, northing_ftus: float) -> Dictionary:
+	## 64-bit inverse conversion from EPSG:2227 / ESRI:102643 U.S. Survey Feet to geographic degrees (lat, lon).
+	var m := epsg2227_ftus_to_epsg26943_m_exact(easting_ftus, northing_ftus)
+	return epsg26943_m_to_wgs84_exact(float(m["easting"]), float(m["northing"]))
 
 
 static func elevation_navd88_to_world_y(elev_navd88_m: float) -> float:
@@ -225,6 +288,16 @@ static func world_to_wgs84(world_pos: Vector3) -> Dictionary:
 	return ll
 
 
+static func world_to_epsg2227_ftus_exact(world_pos: Vector3) -> Dictionary:
+	var ll := world_xz_to_wgs84(world_pos.x, world_pos.z)
+	return wgs84_to_epsg2227_ftus_exact(float(ll["lat"]), float(ll["lon"]))
+
+
+static func world_to_epsg26943_m_exact(world_pos: Vector3) -> Dictionary:
+	var ll := world_xz_to_wgs84(world_pos.x, world_pos.z)
+	return wgs84_to_epsg26943_m_exact(float(ll["lat"]), float(ll["lon"]))
+
+
 static func world_to_epsg2227_ftus(world_pos: Vector3) -> Vector2:
 	var ll := world_xz_to_wgs84(world_pos.x, world_pos.z)
 	return wgs84_to_epsg2227_ftus(float(ll["lat"]), float(ll["lon"]))
@@ -274,6 +347,32 @@ static func get_city_footprint_world_rect() -> Rect2:
 	return Rect2(nw, se - nw)
 
 
+static func get_world_setting_policy() -> Dictionary:
+	return {
+		"era": WORLD_ERA,
+		"era_status": "LOCKED_OWNER_APPROVED",
+		"brand_clarification": BRAND_TITLE_NOTE,
+		"architecture_default": "Contemporary modern Oakland urban mix (modern mid/high-rise buildings, glass-and-concrete corridors, preserved adaptive-reuse structures only as modern-day landmarks — zero 1920s period default).",
+		"vehicles_and_transit_default": "Modern contemporary civilian cars, commercial trucks, city buses, BART, and logistics rail — never vintage 1920s automobiles.",
+		"clothing_and_npcs_default": "Modern contemporary streetwear, workwear, uniforms, and business attire — never 1920s period wardrobe.",
+		"technology_and_lighting_default": "Modern smartphones, digital signage, modern security/commerce infrastructure, LED civic streetlamps, and modern traffic signals — never 1920s historical tech defaults."
+	}
+
+
+static func get_datum_transformation_policy() -> Dictionary:
+	return {
+		"geodetic_wgs84": GEODETIC_CRS,
+		"geodetic_nad83": NAD83_GEODETIC_CRS,
+		"projected_metric_crs": METRIC_SPCS_CRS_EPSG,
+		"projected_municipal_crs": MUNICIPAL_CRS_EPSG,
+		"assumed_fixed_shift": false,
+		"east_bay_realization_offset_note_m": "1.1-1.4 m depending on NAD83 vs WGS84 realization and tectonic epoch (~0.025 m/yr Pacific-plate motion)",
+		"m1_generalized_limitation": "Milestone 1 polygons are multi-hundred-meter game-district abstractions; coincidence within ~1.4 m does not require per-vertex datum re-projection in M1.",
+		"m2_precision_ingest_requirement": "Apply NGS HTDP, NADCON 5.0, or documented 7/14-parameter Helmert transformation when ingesting survey/parcel/LiDAR datasets in M2+.",
+		"policy_summary": DATUM_POLICY_SUMMARY
+	}
+
+
 static func get_prototype_inspection_summary() -> Dictionary:
 	return {
 		"prototype_scene_paths": [
@@ -288,8 +387,16 @@ static func get_prototype_inspection_summary() -> Dictionary:
 		"observed_street_labels": ["1929 GAME ST.", "GRAND AVE", "Grand/Adams Aves", "Canal Alley"],
 		"observed_business_labels": ["OAKLAND TRUST & EXCHANGE", "TELEGRAPH SUITS & SUNDRIES", "ADAMS CORNER APOTHECARY", "COPPER KETTLE DINER", "THE UNDERWORLD CLUB", "BAYSIDE AUTO WORKS"],
 		"explicit_source_crs_in_phase3": false,
-		"provisional_origin_anchor_name": "Downtown Oakland Civic Core (1 Frank H. Ogawa Plaza / 14th & Broadway)",
-		"provisional_origin_wgs84": [ORIGIN_LAT_DEG, ORIGIN_LON_DEG],
-		"alternative_candidate_anchor": "Uptown / Grand Ave & Telegraph-Broadway corridor (~37.8115 N, -122.2680 W)",
-		"containment_conflict_noted_for_m2": "PlayerKinematics._enforce_block_containment() clamps movement to OaklandBlockSpec.PLAYER_WORLD_BOUNDS ([-59.5..59.5]) and oakland_block_collision.tscn builds WorldBoundaryWalls at +-60m; both stay untouched in M1 and require M2 expansion update."
+		"era_setting": WORLD_ERA,
+		"era_clarification": BRAND_TITLE_NOTE,
+		"anchor_decision_status": "LOCKED_OWNER_APPROVED",
+		"approved_origin_anchor_id": ORIGIN_ANCHOR_ID,
+		"approved_origin_anchor_name": "Candidate A — Downtown Oakland Civic Core (37.8045 N, -122.2714 W)",
+		"approved_origin_wgs84": [ORIGIN_LAT_DEG, ORIGIN_LON_DEG],
+		"rejected_candidate_note": "Candidate B (Uptown / Grand & Telegraph) was evaluated and rejected by Owner decision; existing Block_0_0 fictional signage ('1929 GAME ST.', 'GRAND AVE', 'TELEGRAPH SUITS', 'ADAMS CORNER') stays preserved as original game-world flavor rather than claiming 1:1 recreation of a real intersection.",
+		"macro_compression_decision_status": "LOCKED_OWNER_APPROVED",
+		"approved_horizontal_scale": HORIZONTAL_SCALE,
+		"approved_local_block_scale": LOCAL_PLAYABLE_BLOCK_SCALE,
+		"municipal_gis_licensing_status": "LOCKED_REFERENCE_ONLY_UNLESS_PER_DATASET_CLEARED",
+		"containment_conflict_noted_for_m2": "LOCKED_DEFERRED_TO_M2: PlayerKinematics._enforce_block_containment() clamps movement to OaklandBlockSpec.PLAYER_WORLD_BOUNDS ([-59.5..59.5]) and oakland_block_collision.tscn builds WorldBoundaryWalls at +-60m; both remain untouched in M1 and are authorized for M2+ expansion only."
 	}

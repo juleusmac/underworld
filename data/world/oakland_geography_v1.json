@@ -99,6 +99,15 @@
 			"world_y": 104.6
 		}
 	],
+	"era_and_setting_policy": {
+		"architecture_default": "Contemporary modern Oakland urban mix (modern mid/high-rise buildings, glass-and-concrete corridors, preserved adaptive-reuse structures only as modern-day landmarks — zero 1920s period default).",
+		"brand_clarification": "THE UNDERWORLD is a modern-day urban crime RPGMMO; '1929' is strictly part of the title/brand ('1929 GAME ST.'), never the historical era.",
+		"clothing_and_npcs_default": "Modern contemporary streetwear, workwear, uniforms, and business attire — never 1920s period wardrobe.",
+		"era": "modern_day_contemporary",
+		"era_status": "LOCKED_OWNER_APPROVED",
+		"technology_and_lighting_default": "Modern smartphones, digital signage, modern security/commerce infrastructure, LED civic streetlamps, and modern traffic signals — never 1920s historical tech defaults.",
+		"vehicles_and_transit_default": "Modern contemporary civilian cars, commercial trucks, city buses, BART, and logistics rail — never vintage 1920s automobiles."
+	},
 	"landmarks_reference": [
 		{
 			"address": "1 Frank H. Ogawa Plaza",
@@ -118,8 +127,12 @@
 				"crs": "EPSG:4326",
 				"elev_navd88_m": 13.0,
 				"epsg2227_ftus": [
-					6049928.0,
-					2120241.75
+					6049928.002,
+					2120241.839
+				],
+				"epsg26943_m": [
+					1844021.743,
+					646251.005
 				],
 				"lat": 37.8045,
 				"lon": -122.2714
@@ -143,8 +156,12 @@
 				"crs": "EPSG:4326",
 				"elev_navd88_m": 13.0,
 				"epsg2227_ftus": [
-					6049864.5,
-					2119951.75
+					6049864.717,
+					2119951.687
+				],
+				"epsg26943_m": [
+					1844002.454,
+					646162.566
 				],
 				"lat": 37.8037,
 				"lon": -122.2716
@@ -168,8 +185,12 @@
 				"crs": "EPSG:4326",
 				"elev_navd88_m": 13.0,
 				"epsg2227_ftus": [
-					6050644.5,
-					2121466.5
+					6050644.654,
+					2121466.523
+				],
+				"epsg26943_m": [
+					1844240.179,
+					646624.289
 				],
 				"lat": 37.8079,
 				"lon": -122.269
@@ -193,8 +214,12 @@
 				"crs": "EPSG:4326",
 				"elev_navd88_m": 13.0,
 				"epsg2227_ftus": [
-					6050327.0,
-					2121472.5
+					6050326.928,
+					2121472.531
+				],
+				"epsg26943_m": [
+					1844143.336,
+					646626.121
 				],
 				"lat": 37.8079,
 				"lon": -122.2701
@@ -218,8 +243,12 @@
 				"crs": "EPSG:4326",
 				"elev_navd88_m": 13.0,
 				"epsg2227_ftus": [
-					6050915.5,
-					2122044.0
+					6050915.618,
+					2122044.103
+				],
+				"epsg26943_m": [
+					1844322.769,
+					646800.336
 				],
 				"lat": 37.8095,
 				"lon": -122.2681
@@ -243,8 +272,12 @@
 				"crs": "EPSG:4326",
 				"elev_navd88_m": 9.0,
 				"epsg2227_ftus": [
-					6052140.5,
-					2118051.25
+					6052140.589,
+					2118051.337
+				],
+				"epsg26943_m": [
+					1844696.141,
+					645583.339
 				],
 				"lat": 37.7986,
 				"lon": -122.2636
@@ -268,8 +301,12 @@
 				"crs": "EPSG:4326",
 				"elev_navd88_m": 9.0,
 				"epsg2227_ftus": [
-					6051268.5,
-					2117776.5
+					6051268.456,
+					2117776.438
+				],
+				"epsg26943_m": [
+					1844430.314,
+					645499.549
 				],
 				"lat": 37.7978,
 				"lon": -122.2666
@@ -293,8 +330,12 @@
 				"crs": "EPSG:4326",
 				"elev_navd88_m": 3.0,
 				"epsg2227_ftus": [
-					6048903.5,
-					2116510.0
+					6048903.663,
+					2116510.11
+				],
+				"epsg26943_m": [
+					1843709.524,
+					645113.572
 				],
 				"lat": 37.7942,
 				"lon": -122.2747
@@ -318,8 +359,12 @@
 				"crs": "EPSG:4326",
 				"elev_navd88_m": 5.0,
 				"epsg2227_ftus": [
-					6043085.0,
-					2120518.0
+					6043084.951,
+					2120517.924
+				],
+				"epsg26943_m": [
+					1841935.977,
+					646335.156
 				],
 				"lat": 37.8049,
 				"lon": -122.2951
@@ -343,8 +388,12 @@
 				"crs": "EPSG:4326",
 				"elev_navd88_m": 1.0,
 				"epsg2227_ftus": [
-					6053477.0,
-					2120015.25
+					6053476.909,
+					2120015.157
+				],
+				"epsg26943_m": [
+					1845103.452,
+					646181.912
 				],
 				"lat": 37.8040614,
 				"lon": -122.2591035
@@ -368,8 +417,12 @@
 				"crs": "EPSG:4326",
 				"elev_navd88_m": 16.0,
 				"epsg2227_ftus": [
-					6063391.5,
-					2109174.0
+					6063391.682,
+					2109174.054
+				],
+				"epsg26943_m": [
+					1848125.481,
+					642877.537
 				],
 				"lat": 37.7748,
 				"lon": -122.2241
@@ -393,8 +446,12 @@
 				"crs": "EPSG:4326",
 				"elev_navd88_m": 2.0,
 				"epsg2227_ftus": [
-					6064016.0,
-					2089678.88
+					6064016.035,
+					2089678.866
+				],
+				"epsg26943_m": [
+					1848315.784,
+					636935.392
 				],
 				"lat": 37.7213,
 				"lon": -122.2207
@@ -418,8 +475,12 @@
 				"crs": "EPSG:4326",
 				"elev_navd88_m": 536.0,
 				"epsg2227_ftus": [
-					6061376.5,
-					2148306.0
+					6061376.421,
+					2148305.928
+				],
+				"epsg26943_m": [
+					1847511.228,
+					654804.956
 				],
 				"lat": 37.8821477,
 				"lon": -122.2335794
@@ -449,13 +510,25 @@
 				"id": "city_of_alameda"
 			}
 		],
+		"area_accounting": {
+			"census_aland_km2": 144.9436,
+			"census_awater_km2": 57.1608,
+			"census_total_km2": 202.1044,
+			"explanation": "Census ALAND (144.94 km2) excludes municipal water/bay/tidal flats (AWATER 57.16 km2, total 202.10 km2). Generalized M1 port_of_oakland and oakland_international_airport shoreline chords span ~35 km2 of harbor basins/Oakland Bayshore tidelands within Oakland municipal limits (< 202.10 km2 total); M1 validates exact planar conservation across its own footprint without distorting polygons to match ALAND.",
+			"m1_20_districts_sum_real_km2": 180.7263,
+			"m1_generalized_outer_real_km2": 185.4844,
+			"m1_lake_merritt_real_km2": 0.9627,
+			"m1_piedmont_enclave_real_km2": 3.7955,
+			"world_area_conservation_residual_m2": 0.0
+		},
 		"census_tiger_metadata": {
 			"aland_m2": 144943635,
 			"awater_m2": 57160794,
 			"geoid": "1600000US0653000",
 			"intpt_lat": 37.7698464,
 			"intpt_lon": -122.22569,
-			"placefp": "0653000"
+			"placefp": "0653000",
+			"total_area_m2": 202104429
 		},
 		"enclave_exclusions": [
 			{
@@ -515,27 +588,51 @@
 					"crs": "EPSG:4326",
 					"elev_navd88_max_m": 140.0,
 					"elev_navd88_min_m": 45.0,
+					"metric_units": "meter",
 					"municipal_units": "us_survey_foot",
+					"nad83_geodetic_crs": "EPSG:4269",
 					"polygon_epsg2227_ftus": [
 						[
-							6058301.0,
-							2129189.25
+							6058301.038,
+							2129189.31
 						],
 						[
-							6065382.5,
-							2129422.5
+							6065382.343,
+							2129422.522
 						],
 						[
-							6064568.5,
-							2124448.25
+							6064568.719,
+							2124448.127
 						],
 						[
-							6061514.0,
-							2123302.75
+							6061513.987,
+							2123302.667
 						],
 						[
-							6056624.5,
-							2124486.25
+							6056624.427,
+							2124486.148
+						]
+					],
+					"polygon_epsg26943_m": [
+						[
+							1846573.849,
+							648978.2
+						],
+						[
+							1848732.236,
+							649049.283
+						],
+						[
+							1848484.243,
+							647533.084
+						],
+						[
+							1847553.158,
+							647183.947
+						],
+						[
+							1846062.817,
+							647544.673
 						]
 					],
 					"polygon_wgs84": [
@@ -560,6 +657,7 @@
 							-122.2485
 						]
 					],
+					"reference_metric_crs": "EPSG:26943",
 					"reference_municipal_crs": "EPSG:2227",
 					"vertical_datum": "NAVD88"
 				}
@@ -634,8 +732,12 @@
 				"id": "lake_merritt_lagoon",
 				"source_geometry": {
 					"anchor_epsg2227_ftus": [
-						6053477.0,
-						2120015.25
+						6053476.909,
+						2120015.157
+					],
+					"anchor_epsg26943_m": [
+						1845103.452,
+						646181.912
 					],
 					"anchor_wgs84": [
 						37.8040614,
@@ -651,43 +753,83 @@
 					"crs": "EPSG:4326",
 					"elev_navd88_max_m": 1.5,
 					"elev_navd88_min_m": 0.0,
+					"metric_units": "meter",
 					"municipal_units": "us_survey_foot",
+					"nad83_geodetic_crs": "EPSG:4269",
 					"polygon_epsg2227_ftus": [
 						[
-							6052158.5,
-							2118998.0
+							6052158.429,
+							2118997.889
 						],
 						[
-							6052499.0,
-							2120193.25
+							6052498.813,
+							2120193.295
 						],
 						[
-							6052952.5,
-							2121277.25
+							6052952.65,
+							2121277.314
 						],
 						[
-							6053953.0,
-							2122241.75
+							6053953.182,
+							2122241.81
 						],
 						[
-							6054846.0,
-							2122079.5
+							6054845.836,
+							2122079.383
 						],
 						[
-							6056432.5,
-							2121940.5
+							6056432.389,
+							2121940.426
 						],
 						[
-							6055298.5,
-							2120031.5
+							6055298.667,
+							2120031.447
 						],
 						[
-							6054284.5,
-							2118338.75
+							6054284.44,
+							2118338.785
 						],
 						[
-							6053122.0,
-							2117996.5
+							6053122.091,
+							2117996.438
+						]
+					],
+					"polygon_epsg26943_m": [
+						[
+							1844701.579,
+							645871.848
+						],
+						[
+							1844805.328,
+							646236.209
+						],
+						[
+							1844943.658,
+							646566.618
+						],
+						[
+							1845248.62,
+							646860.597
+						],
+						[
+							1845520.702,
+							646811.089
+						],
+						[
+							1846004.284,
+							646768.735
+						],
+						[
+							1845658.725,
+							646186.878
+						],
+						[
+							1845349.588,
+							645670.953
+						],
+						[
+							1844995.303,
+							645566.605
 						]
 					],
 					"polygon_wgs84": [
@@ -728,6 +870,7 @@
 							-122.2602
 						]
 					],
+					"reference_metric_crs": "EPSG:26943",
 					"reference_municipal_crs": "EPSG:2227",
 					"vertical_datum": "NAVD88"
 				},
@@ -897,135 +1040,267 @@
 				"crs": "EPSG:4326",
 				"elev_navd88_max_m": 536.0,
 				"elev_navd88_min_m": 0.0,
+				"metric_units": "meter",
 				"municipal_units": "us_survey_foot",
+				"nad83_geodetic_crs": "EPSG:4269",
 				"polygon_epsg2227_ftus": [
 					[
-						6031999.0,
-						2128417.25
+						6031999.211,
+						2128417.355
 					],
 					[
-						6041113.0,
-						2129150.75
+						6041112.95,
+						2129150.747
 					],
 					[
-						6045423.5,
-						2127975.5
+						6045423.489,
+						2127975.484
 					],
 					[
-						6048809.0,
-						2128275.25
+						6048809.037,
+						2128275.214
 					],
 					[
-						6047891.0,
-						2136195.5
+						6047890.829,
+						2136195.605
 					],
 					[
-						6051795.0,
-						2136485.75
+						6051794.945,
+						2136485.834
 					],
 					[
-						6056000.0,
-						2137426.5
+						6055999.91,
+						2137426.535
 					],
 					[
-						6060535.0,
-						2140619.75
+						6060535.109,
+						2140619.732
 					],
 					[
-						6060841.5,
-						2149354.75
+						6060841.481,
+						2149354.627
 					],
 					[
-						6066998.5,
-						2146691.75
+						6066998.506,
+						2146691.807
 					],
 					[
-						6087501.0,
-						2130664.25
+						6087501.149,
+						2130664.18
 					],
 					[
-						6094851.5,
-						2121431.75
+						6094851.316,
+						2121431.735
 					],
 					[
-						6091697.0,
-						2106191.0
+						6091697.199,
+						2106190.949
 					],
 					[
-						6085757.0,
-						2097190.5
+						6085757.012,
+						2097190.412
 					],
 					[
-						6080517.5,
-						2095280.13
+						6080517.592,
+						2095280.11
 					],
 					[
-						6079315.5,
-						2092752.25
+						6079315.68,
+						2092752.274
 					],
 					[
-						6072764.0,
-						2090320.63
+						6072763.811,
+						2090320.612
 					],
 					[
-						6069345.5,
-						2085284.13
+						6069345.602,
+						2085284.09
 					],
 					[
-						6061238.5,
-						2084959.38
+						6061238.479,
+						2084959.329
 					],
 					[
-						6056442.5,
-						2091530.88
+						6056442.527,
+						2091530.845
 					],
 					[
-						6059439.0,
-						2097119.88
+						6059438.894,
+						2097119.881
 					],
 					[
-						6062693.0,
-						2101065.75
+						6062692.886,
+						2101065.669
 					],
 					[
-						6063523.0,
-						2106877.25
+						6063522.822,
+						2106877.286
 					],
 					[
-						6060404.5,
-						2110212.5
+						6060404.585,
+						2110212.552
 					],
 					[
-						6058560.0,
-						2112067.75
+						6058560.2,
+						2112067.726
 					],
 					[
-						6056567.0,
-						2113671.0
+						6056566.849,
+						2113670.884
 					],
 					[
-						6053285.5,
-						2115917.5
+						6053285.287,
+						2115917.503
 					],
 					[
-						6048861.0,
-						2115782.5
+						6048860.964,
+						2115782.544
 					],
 					[
-						6046496.0,
-						2116046.0
+						6046496.127,
+						2116046.014
 					],
 					[
-						6039555.5,
-						2115815.0
+						6039555.521,
+						2115814.965
 					],
 					[
-						6030654.5,
-						2118792.5
+						6030654.643,
+						2118792.6
 					],
 					[
-						6029596.0,
-						2123730.0
+						6029595.909,
+						2123730.034
+					]
+				],
+				"polygon_epsg26943_m": [
+					[
+						1838557.037,
+						648742.907
+					],
+					[
+						1841334.91,
+						648966.446
+					],
+					[
+						1842648.765,
+						648608.225
+					],
+					[
+						1843680.682,
+						648699.582
+					],
+					[
+						1843400.811,
+						651113.723
+					],
+					[
+						1844590.788,
+						651202.185
+					],
+					[
+						1845872.464,
+						651488.911
+					],
+					[
+						1847254.796,
+						652462.199
+					],
+					[
+						1847348.178,
+						655124.6
+					],
+					[
+						1849224.843,
+						654312.971
+					],
+					[
+						1855474.061,
+						649427.741
+					],
+					[
+						1857714.397,
+						646613.686
+					],
+					[
+						1856753.02,
+						641968.285
+					],
+					[
+						1854942.447,
+						639224.916
+					],
+					[
+						1853345.469,
+						638642.655
+					],
+					[
+						1852979.125,
+						637872.169
+					],
+					[
+						1850982.112,
+						637130.997
+					],
+					[
+						1849940.24,
+						635595.862
+					],
+					[
+						1847469.183,
+						635496.875
+					],
+					[
+						1846007.374,
+						637499.877
+					],
+					[
+						1846920.669,
+						639203.418
+					],
+					[
+						1847912.487,
+						640406.097
+					],
+					[
+						1848165.452,
+						642177.481
+					],
+					[
+						1847215.012,
+						643194.072
+					],
+					[
+						1846652.842,
+						643759.53
+					],
+					[
+						1846045.268,
+						644248.174
+					],
+					[
+						1845045.046,
+						644932.945
+					],
+					[
+						1843696.509,
+						644891.809
+					],
+					[
+						1842975.706,
+						644972.115
+					],
+					[
+						1840860.204,
+						644901.691
+					],
+					[
+						1838147.212,
+						645809.276
+					],
+					[
+						1837824.509,
+						647314.209
 					]
 				],
 				"polygon_wgs84": [
@@ -1158,6 +1433,7 @@
 						-122.342
 					]
 				],
+				"reference_metric_crs": "EPSG:26943",
 				"reference_municipal_crs": "EPSG:2227",
 				"vertical_datum": "NAVD88"
 			}
@@ -1254,14 +1530,13 @@
 			"adjacent_neighborhood_ids": [
 				"uptown_arts",
 				"old_oakland_chinatown",
-				"west_oakland_acorn_mcclymonds",
-				"adams_point"
+				"west_oakland_acorn_mcclymonds"
 			],
 			"architecture_profile": {
 				"dominant_styles": [
-					"1920s Beaux-Arts civic tower",
-					"Classical limestone mercantile bank",
-					"Early steel-frame brick commercial row"
+					"Contemporary glass-and-steel office towers",
+					"Adaptive-reuse masonry civic buildings",
+					"Modern mixed-use ground-floor retail podiums"
 				],
 				"interior_policy": {
 					"exterior_only_majority": true,
@@ -1273,10 +1548,10 @@
 			"business_profile": {
 				"archetypes": [
 					"municipal_civic_hall",
-					"mercantile_bank",
-					"press_and_law_chambers",
-					"haberdashery",
-					"ground_floor_diner"
+					"commercial_bank_branch",
+					"legal_corporate_offices",
+					"modern_retail_storefront",
+					"contemporary_diner_cafe"
 				]
 			},
 			"display_name": "Downtown Oakland — Civic Core",
@@ -1330,9 +1605,9 @@
 				"world_y_min": -1.0
 			},
 			"geographic_source": {
-				"derived_from_crs": "EPSG:4326 / EPSG:2227",
+				"derived_from_crs": "EPSG:4326 / EPSG:4269 / EPSG:2227 / EPSG:26943",
 				"primary_authority": "City of Oakland General Plan LUTE & Downtown Oakland Specific Plan (DOSP)",
-				"redistribution_status": "game_original_abstracted_geometry_safe_pending_raw_portal_audit",
+				"redistribution_status": "game_original_abstracted_geometry_safe_reference_only_municipal_policy",
 				"secondary_policy": "no_wikipedia_boundary_authority"
 			},
 			"id": "downtown_civic_core",
@@ -1352,8 +1627,12 @@
 			},
 			"source_geometry": {
 				"anchor_epsg2227_ftus": [
-					6049928.0,
-					2120241.75
+					6049928.002,
+					2120241.839
+				],
+				"anchor_epsg26943_m": [
+					1844021.743,
+					646251.005
 				],
 				"anchor_wgs84": [
 					37.8045,
@@ -1369,27 +1648,51 @@
 				"crs": "EPSG:4326",
 				"elev_navd88_max_m": 16.0,
 				"elev_navd88_min_m": 8.0,
+				"metric_units": "meter",
 				"municipal_units": "us_survey_foot",
+				"nad83_geodetic_crs": "EPSG:4269",
 				"polygon_epsg2227_ftus": [
 					[
-						6048275.5,
-						2121475.0
+						6048275.462,
+						2121474.997
 					],
 					[
-						6052952.5,
-						2121277.25
+						6052952.65,
+						2121277.314
 					],
 					[
-						6052499.0,
-						2120193.25
+						6052498.813,
+						2120193.295
 					],
 					[
-						6052158.5,
-						2118998.0
+						6052158.429,
+						2118997.889
 					],
 					[
-						6047998.5,
-						2119076.5
+						6047998.733,
+						2119076.607
+					]
+				],
+				"polygon_epsg26943_m": [
+					[
+						1843518.048,
+						646626.872
+					],
+					[
+						1844943.658,
+						646566.618
+					],
+					[
+						1844805.328,
+						646236.209
+					],
+					[
+						1844701.579,
+						645871.848
+					],
+					[
+						1843433.701,
+						645895.842
 					]
 				],
 				"polygon_wgs84": [
@@ -1414,17 +1717,18 @@
 						-122.278
 					]
 				],
+				"reference_metric_crs": "EPSG:26943",
 				"reference_municipal_crs": "EPSG:2227",
 				"vertical_datum": "NAVD88"
 			},
 			"street_profile": {
 				"hierarchy": "downtown_civic_grid",
-				"lighting_style": "cast_iron_civic_globe",
+				"lighting_style": "modern_civic_led_streetlamp",
 				"primary_corridors": [
 					"Broadway",
 					"14th St",
 					"San Pablo Ave",
-					"1929 GAME ST. (Prototype)"
+					"1929 GAME ST. (Brand Anchor / Prototype Block)"
 				],
 				"roadway_width_m": 12.0,
 				"sidewalk_width_m": 4.0
@@ -1439,9 +1743,9 @@
 			],
 			"architecture_profile": {
 				"dominant_styles": [
-					"Art Deco cinema palace masonry",
-					"Terra-cotta showroom lofts",
-					"Brick corner supper clubs"
+					"Modern residential & office high-rises",
+					"Preserved marquee theatres integrated as contemporary venues",
+					"Contemporary loft & restaurant podiums"
 				],
 				"interior_policy": {
 					"exterior_only_majority": true,
@@ -1452,11 +1756,11 @@
 			},
 			"business_profile": {
 				"archetypes": [
-					"grand_cinema_theatre",
-					"jazz_supper_club",
-					"auto_showroom",
-					"tailor_row",
-					"music_hall"
+					"contemporary_concert_theatre",
+					"nightclub_lounge",
+					"auto_dealership_showroom",
+					"apparel_boutique",
+					"live_music_venue"
 				]
 			},
 			"display_name": "Uptown Oakland — Arts & Theatre District",
@@ -1514,9 +1818,9 @@
 				"world_y_min": -0.6
 			},
 			"geographic_source": {
-				"derived_from_crs": "EPSG:4326 / EPSG:2227",
+				"derived_from_crs": "EPSG:4326 / EPSG:4269 / EPSG:2227 / EPSG:26943",
 				"primary_authority": "City of Oakland Downtown Oakland Specific Plan (DOSP) — Uptown Corridor",
-				"redistribution_status": "game_original_abstracted_geometry_safe_pending_raw_portal_audit",
+				"redistribution_status": "game_original_abstracted_geometry_safe_reference_only_municipal_policy",
 				"secondary_policy": "no_wikipedia_boundary_authority"
 			},
 			"id": "uptown_arts",
@@ -1535,8 +1839,12 @@
 			},
 			"source_geometry": {
 				"anchor_epsg2227_ftus": [
-					6050655.5,
-					2122049.0
+					6050655.666,
+					2122049.016
+				],
+				"anchor_epsg26943_m": [
+					1844243.536,
+					646801.834
 				],
 				"anchor_wgs84": [
 					37.8095,
@@ -1552,31 +1860,59 @@
 				"crs": "EPSG:4326",
 				"elev_navd88_max_m": 18.0,
 				"elev_navd88_min_m": 10.0,
+				"metric_units": "meter",
 				"municipal_units": "us_survey_foot",
+				"nad83_geodetic_crs": "EPSG:4269",
 				"polygon_epsg2227_ftus": [
 					[
-						6048423.5,
-						2123183.75
+						6048423.489,
+						2123183.875
 					],
 					[
-						6048511.0,
-						2124748.25
+						6048510.975,
+						2124748.229
 					],
 					[
-						6051862.5,
-						2124757.75
+						6051862.511,
+						2124757.642
 					],
 					[
-						6052540.0,
-						2122377.75
+						6052539.956,
+						2122377.648
 					],
 					[
-						6052952.5,
-						2121277.25
+						6052952.65,
+						2121277.314
 					],
 					[
-						6048275.5,
-						2121475.0
+						6048275.462,
+						2121474.997
+					]
+				],
+				"polygon_epsg26943_m": [
+					[
+						1843563.167,
+						647147.739
+					],
+					[
+						1843589.832,
+						647624.555
+					],
+					[
+						1844611.383,
+						647627.424
+					],
+					[
+						1844817.868,
+						646902.001
+					],
+					[
+						1844943.658,
+						646566.618
+					],
+					[
+						1843518.048,
+						646626.872
 					]
 				],
 				"polygon_wgs84": [
@@ -1605,12 +1941,13 @@
 						-122.2772
 					]
 				],
+				"reference_metric_crs": "EPSG:26943",
 				"reference_municipal_crs": "EPSG:2227",
 				"vertical_datum": "NAVD88"
 			},
 			"street_profile": {
 				"hierarchy": "broadway_telegraph_split",
-				"lighting_style": "marquee_boulevard_lamp",
+				"lighting_style": "modern_boulevard_led_and_marquee",
 				"primary_corridors": [
 					"Broadway",
 					"Telegraph Ave",
@@ -1630,9 +1967,9 @@
 			],
 			"architecture_profile": {
 				"dominant_styles": [
-					"Victorian brick-and-bay storefront",
-					"2-4 storey Chinatown guildhall masonry",
-					"Museum terrace civic courtyard"
+					"Modern mid-rise apartments & mixed-use blocks",
+					"Adaptive-reuse brick commercial rows",
+					"Contemporary museum terrace & transit plaza"
 				],
 				"interior_policy": {
 					"exterior_only_majority": true,
@@ -1643,11 +1980,11 @@
 			},
 			"business_profile": {
 				"archetypes": [
-					"herbalist_apothecary",
-					"market_produce_hall",
-					"noodle_house",
-					"printing_press",
-					"hardware_mercantile"
+					"pharmacy_wellness_shop",
+					"asian_grocer_market",
+					"restaurant_noodle_bar",
+					"commercial_print_shipping",
+					"hardware_supply"
 				]
 			},
 			"display_name": "Old Oakland & Chinatown",
@@ -1659,10 +1996,10 @@
 					-1.1,
 					152.615
 				],
-				"area_world_km2": 0.0576,
+				"area_world_km2": 0.0605,
 				"centroid_world_xz": [
-					63.847,
-					167.044
+					96.872,
+					193.313
 				],
 				"crs": "GODOT_LOCAL_METERS",
 				"horizontal_scale": 0.25,
@@ -1680,6 +2017,10 @@
 						166.489
 					],
 					[
+						261.994,
+						324.654
+					],
+					[
 						217.961,
 						249.734
 					],
@@ -1690,8 +2031,8 @@
 				],
 				"vertical_scale": 0.2,
 				"world_aabb_max_xz": [
-					246.582,
-					249.734
+					261.994,
+					324.654
 				],
 				"world_aabb_min_xz": [
 					-171.727,
@@ -1701,9 +2042,9 @@
 				"world_y_min": -1.8
 			},
 			"geographic_source": {
-				"derived_from_crs": "EPSG:4326 / EPSG:2227",
+				"derived_from_crs": "EPSG:4326 / EPSG:4269 / EPSG:2227 / EPSG:26943",
 				"primary_authority": "City of Oakland General Plan LUTE, DOSP & Lake Merritt Station Area Plan",
-				"redistribution_status": "game_original_abstracted_geometry_safe_pending_raw_portal_audit",
+				"redistribution_status": "game_original_abstracted_geometry_safe_reference_only_municipal_policy",
 				"secondary_policy": "no_wikipedia_boundary_authority"
 			},
 			"id": "old_oakland_chinatown",
@@ -1722,44 +2063,80 @@
 			},
 			"source_geometry": {
 				"anchor_epsg2227_ftus": [
-					6050294.5,
-					2118231.75
+					6050294.524,
+					2118231.869
+				],
+				"anchor_epsg26943_m": [
+					1844133.459,
+					645638.365
 				],
 				"anchor_wgs84": [
 					37.799,
 					-122.27
 				],
-				"area_real_km2": 0.9209,
+				"area_real_km2": 0.9674,
 				"bbox_wgs84": {
 					"max_lat": 37.8012,
-					"max_lon": -122.2602,
-					"min_lat": 37.7955,
+					"max_lon": -122.2595,
+					"min_lat": 37.7928,
 					"min_lon": -122.2792
 				},
 				"crs": "EPSG:4326",
 				"elev_navd88_max_m": 11.0,
 				"elev_navd88_min_m": 4.0,
+				"metric_units": "meter",
 				"municipal_units": "us_survey_foot",
+				"nad83_geodetic_crs": "EPSG:4269",
 				"polygon_epsg2227_ftus": [
 					[
-						6047998.5,
-						2119076.5
+						6047998.733,
+						2119076.607
 					],
 					[
-						6052158.5,
-						2118998.0
+						6052158.429,
+						2118997.889
 					],
 					[
-						6053122.0,
-						2117996.5
+						6053122.091,
+						2117996.438
 					],
 					[
-						6052726.0,
-						2116911.25
+						6053285.287,
+						2115917.503
 					],
 					[
-						6047616.0,
-						2117190.0
+						6052725.989,
+						2116911.33
+					],
+					[
+						6047616.097,
+						2117190.1
+					]
+				],
+				"polygon_epsg26943_m": [
+					[
+						1843433.701,
+						645895.842
+					],
+					[
+						1844701.579,
+						645871.848
+					],
+					[
+						1844995.303,
+						645566.605
+					],
+					[
+						1845045.046,
+						644932.945
+					],
+					[
+						1844874.571,
+						645235.864
+					],
+					[
+						1843317.073,
+						645320.833
 					]
 				],
 				"polygon_wgs84": [
@@ -1776,6 +2153,10 @@
 						-122.2602
 					],
 					[
+						37.7928,
+						-122.2595
+					],
+					[
 						37.7955,
 						-122.2615
 					],
@@ -1784,12 +2165,13 @@
 						-122.2792
 					]
 				],
+				"reference_metric_crs": "EPSG:26943",
 				"reference_municipal_crs": "EPSG:2227",
 				"vertical_datum": "NAVD88"
 			},
 			"street_profile": {
 				"hierarchy": "compact_historic_blocks",
-				"lighting_style": "ornate_double_lantern",
+				"lighting_style": "modern_urban_pedestrian_streetlamp",
 				"primary_corridors": [
 					"9th St",
 					"8th St",
@@ -1805,14 +2187,13 @@
 			"adjacent_neighborhood_ids": [
 				"old_oakland_chinatown",
 				"west_oakland_prescott",
-				"port_of_oakland",
-				"cleveland_heights_eastlake"
+				"west_oakland_acorn_mcclymonds"
 			],
 			"architecture_profile": {
 				"dominant_styles": [
-					"Heavy-timber brick warehouse",
-					"Estuary pier & ferry pavilion",
-					"Rail-siding produce depot"
+					"Modern loft conversions & industrial warehouses",
+					"Contemporary ferry terminal & waterfront dining pavilion",
+					"Active freight rail corridor & commercial piers"
 				],
 				"interior_policy": {
 					"exterior_only_majority": true,
@@ -1824,10 +2205,10 @@
 			"business_profile": {
 				"archetypes": [
 					"ferry_terminal",
-					"produce_wholesale_depot",
-					"maritime_chandlery",
-					"waterfront_tavern",
-					"roastery_warehouse"
+					"cold_storage_wholesale",
+					"marine_chandlery",
+					"waterfront_brewery_kitchen",
+					"coffee_roastery_hub"
 				]
 			},
 			"display_name": "Jack London District & Waterfront",
@@ -1885,9 +2266,9 @@
 				"world_y_min": -2.2
 			},
 			"geographic_source": {
-				"derived_from_crs": "EPSG:4326 / EPSG:2227",
+				"derived_from_crs": "EPSG:4326 / EPSG:4269 / EPSG:2227 / EPSG:26943",
 				"primary_authority": "City of Oakland Estuary Policy Plan (EPP) & DOSP",
-				"redistribution_status": "game_original_abstracted_geometry_safe_pending_raw_portal_audit",
+				"redistribution_status": "game_original_abstracted_geometry_safe_reference_only_municipal_policy",
 				"secondary_policy": "no_wikipedia_boundary_authority"
 			},
 			"id": "jack_london_waterfront",
@@ -1906,8 +2287,12 @@
 			},
 			"source_geometry": {
 				"anchor_epsg2227_ftus": [
-					6048903.5,
-					2116510.0
+					6048903.663,
+					2116510.11
+				],
+				"anchor_epsg26943_m": [
+					1843709.524,
+					645113.572
 				],
 				"anchor_wgs84": [
 					37.7942,
@@ -1923,31 +2308,59 @@
 				"crs": "EPSG:4326",
 				"elev_navd88_max_m": 6.0,
 				"elev_navd88_min_m": 2.0,
+				"metric_units": "meter",
 				"municipal_units": "us_survey_foot",
+				"nad83_geodetic_crs": "EPSG:4269",
 				"polygon_epsg2227_ftus": [
 					[
-						6045510.5,
-						2117412.25
+						6045510.696,
+						2117412.308
 					],
 					[
-						6047616.0,
-						2117190.0
+						6047616.097,
+						2117190.1
 					],
 					[
-						6052726.0,
-						2116911.25
+						6052725.989,
+						2116911.33
 					],
 					[
-						6053285.5,
-						2115917.5
+						6053285.287,
+						2115917.503
 					],
 					[
-						6048861.0,
-						2115782.5
+						6048860.964,
+						2115782.544
 					],
 					[
-						6046496.0,
-						2116046.0
+						6046496.127,
+						2116046.014
+					]
+				],
+				"polygon_epsg26943_m": [
+					[
+						1842675.345,
+						645388.562
+					],
+					[
+						1843317.073,
+						645320.833
+					],
+					[
+						1844874.571,
+						645235.864
+					],
+					[
+						1845045.046,
+						644932.945
+					],
+					[
+						1843696.509,
+						644891.809
+					],
+					[
+						1842975.706,
+						644972.115
 					]
 				],
 				"polygon_wgs84": [
@@ -1976,12 +2389,13 @@
 						-122.283
 					]
 				],
+				"reference_metric_crs": "EPSG:26943",
 				"reference_municipal_crs": "EPSG:2227",
 				"vertical_datum": "NAVD88"
 			},
 			"street_profile": {
 				"hierarchy": "waterfront_freight_rail_street",
-				"lighting_style": "dockside_industrial_pendant",
+				"lighting_style": "modern_waterfront_bollard_and_pole",
 				"primary_corridors": [
 					"Embarcadero West",
 					"Broadway South",
@@ -2000,9 +2414,9 @@
 			],
 			"architecture_profile": {
 				"dominant_styles": [
-					"1890s-1920s Victorian cottage & two-flat",
-					"Timber corner storefront",
-					"Historic railworker social hall"
+					"Contemporary infill townhomes & modern apartments",
+					"Renovated bay-front houses & two-flats",
+					"Modern neighborhood corner storefronts"
 				],
 				"interior_policy": {
 					"exterior_only_majority": true,
@@ -2013,11 +2427,11 @@
 			},
 			"business_profile": {
 				"archetypes": [
-					"corner_grocer",
-					"music_lounge",
-					"auto_service_bay",
-					"neighborhood_bakery",
-					"barber_parlor"
+					"corner_market_deli",
+					"music_venue_lounge",
+					"modern_auto_repair_shop",
+					"neighborhood_bakery_cafe",
+					"barbershop_salon"
 				]
 			},
 			"display_name": "West Oakland — Prescott & Lower Bottoms",
@@ -2075,9 +2489,9 @@
 				"world_y_min": -2.0
 			},
 			"geographic_source": {
-				"derived_from_crs": "EPSG:4326 / EPSG:2227",
+				"derived_from_crs": "EPSG:4326 / EPSG:4269 / EPSG:2227 / EPSG:26943",
 				"primary_authority": "City of Oakland West Oakland Specific Plan (Prescott / 7th St Corridor)",
-				"redistribution_status": "game_original_abstracted_geometry_safe_pending_raw_portal_audit",
+				"redistribution_status": "game_original_abstracted_geometry_safe_reference_only_municipal_policy",
 				"secondary_policy": "no_wikipedia_boundary_authority"
 			},
 			"id": "west_oakland_prescott",
@@ -2096,8 +2510,12 @@
 			},
 			"source_geometry": {
 				"anchor_epsg2227_ftus": [
-					6043085.0,
-					2120518.0
+					6043084.951,
+					2120517.924
+				],
+				"anchor_epsg26943_m": [
+					1841935.977,
+					646335.156
 				],
 				"anchor_wgs84": [
 					37.8049,
@@ -2113,31 +2531,59 @@
 				"crs": "EPSG:4326",
 				"elev_navd88_max_m": 8.0,
 				"elev_navd88_min_m": 3.0,
+				"metric_units": "meter",
 				"municipal_units": "us_survey_foot",
+				"nad83_geodetic_crs": "EPSG:4269",
 				"polygon_epsg2227_ftus": [
 					[
-						6041119.0,
-						2118953.25
+						6041118.8,
+						2118953.275
 					],
 					[
-						6041099.5,
-						2123943.0
+						6041099.312,
+						2123943.066
 					],
 					[
-						6045137.0,
-						2123574.25
+						6045137.167,
+						2123574.247
 					],
 					[
-						6044837.0,
+						6044837.205,
 						2119974.5
 					],
 					[
-						6045510.5,
-						2117412.25
+						6045510.696,
+						2117412.308
 					],
 					[
-						6046496.0,
-						2116046.0
+						6046496.127,
+						2116046.014
+					]
+				],
+				"polygon_epsg26943_m": [
+					[
+						1841336.693,
+						645858.25
+					],
+					[
+						1841330.753,
+						647379.141
+					],
+					[
+						1842561.494,
+						647266.725
+					],
+					[
+						1842470.065,
+						646169.52
+					],
+					[
+						1842675.345,
+						645388.562
+					],
+					[
+						1842975.706,
+						644972.115
 					]
 				],
 				"polygon_wgs84": [
@@ -2166,12 +2612,13 @@
 						-122.283
 					]
 				],
+				"reference_metric_crs": "EPSG:26943",
 				"reference_municipal_crs": "EPSG:2227",
 				"vertical_datum": "NAVD88"
 			},
 			"street_profile": {
 				"hierarchy": "tree_lined_parkway_and_neighborhood_grid",
-				"lighting_style": "residential_cast_pole",
+				"lighting_style": "modern_residential_cobra_head_led",
 				"primary_corridors": [
 					"7th St",
 					"Mandela Pkwy",
@@ -2188,14 +2635,15 @@
 				"downtown_civic_core",
 				"uptown_arts",
 				"old_oakland_chinatown",
+				"jack_london_waterfront",
 				"hoover_foster_pill_hill",
 				"port_of_oakland"
 			],
 			"architecture_profile": {
 				"dominant_styles": [
-					"Two-storey wood-frame townhouses",
-					"Brick corner creameries & workshops",
-					"Civic school & park frontage"
+					"Modern multifamily apartments & townhomes",
+					"Active light-industrial warehouses & flex workshops",
+					"Civic school & community recreation centers"
 				],
 				"interior_policy": {
 					"exterior_only_majority": true,
@@ -2206,11 +2654,11 @@
 			},
 			"business_profile": {
 				"archetypes": [
-					"machine_workshop",
-					"corner_laundry",
-					"produce_market",
-					"print_shop",
-					"freight_dispatch_office"
+					"auto_and_metal_workshop",
+					"laundromat",
+					"neighborhood_grocer",
+					"commercial_print_shop",
+					"logistics_dispatch_hub"
 				]
 			},
 			"display_name": "West Oakland — Acorn, Clawson & McClymonds",
@@ -2222,10 +2670,10 @@
 					-0.9,
 					-249.734
 				],
-				"area_world_km2": 0.1901,
+				"area_world_km2": 0.199,
 				"centroid_world_xz": [
-					-222.364,
-					-144.846
+					-210.956,
+					-187.174
 				],
 				"crs": "GODOT_LOCAL_METERS",
 				"horizontal_scale": 0.25,
@@ -2241,6 +2689,10 @@
 					[
 						-354.462,
 						-582.712
+					],
+					[
+						-96.872,
+						-610.46
 					],
 					[
 						-101.275,
@@ -2273,20 +2725,20 @@
 				],
 				"vertical_scale": 0.2,
 				"world_aabb_max_xz": [
-					-101.275,
+					-96.872,
 					235.86
 				],
 				"world_aabb_min_xz": [
 					-387.487,
-					-582.712
+					-610.46
 				],
 				"world_y_max": -0.2,
 				"world_y_min": -1.6
 			},
 			"geographic_source": {
-				"derived_from_crs": "EPSG:4326 / EPSG:2227",
+				"derived_from_crs": "EPSG:4326 / EPSG:4269 / EPSG:2227 / EPSG:26943",
 				"primary_authority": "City of Oakland West Oakland Specific Plan & OakDOT Geographic Equity Toolbox",
-				"redistribution_status": "game_original_abstracted_geometry_safe_pending_raw_portal_audit",
+				"redistribution_status": "game_original_abstracted_geometry_safe_reference_only_municipal_policy",
 				"secondary_policy": "no_wikipedia_boundary_authority"
 			},
 			"id": "west_oakland_acorn_mcclymonds",
@@ -2305,64 +2757,120 @@
 			},
 			"source_geometry": {
 				"anchor_epsg2227_ftus": [
-					6046697.5,
-					2123581.0
+					6046697.485,
+					2123580.894
+				],
+				"anchor_epsg26943_m": [
+					1843037.08,
+					647268.751
 				],
 				"anchor_wgs84": [
 					37.8135,
 					-122.2828
 				],
-				"area_real_km2": 3.0421,
+				"area_real_km2": 3.1841,
 				"bbox_wgs84": {
-					"max_lat": 37.8255,
-					"max_lon": -122.276,
+					"max_lat": 37.8265,
+					"max_lon": -122.2758,
 					"min_lat": 37.796,
 					"min_lon": -122.289
 				},
 				"crs": "EPSG:4326",
 				"elev_navd88_max_m": 12.0,
 				"elev_navd88_min_m": 5.0,
+				"metric_units": "meter",
 				"municipal_units": "us_survey_foot",
+				"nad83_geodetic_crs": "EPSG:4269",
 				"polygon_epsg2227_ftus": [
 					[
-						6044837.0,
+						6044837.205,
 						2119974.5
 					],
 					[
-						6045137.0,
-						2123574.25
+						6045137.167,
+						2123574.247
 					],
 					[
-						6045423.5,
-						2127975.5
+						6045423.489,
+						2127975.484
 					],
 					[
-						6048734.0,
-						2127366.25
+						6048809.037,
+						2128275.214
 					],
 					[
-						6048511.0,
-						2124748.25
+						6048734.009,
+						2127366.162
 					],
 					[
-						6048423.5,
-						2123183.75
+						6048510.975,
+						2124748.229
 					],
 					[
-						6048275.5,
-						2121475.0
+						6048423.489,
+						2123183.875
 					],
 					[
-						6047998.5,
-						2119076.5
+						6048275.462,
+						2121474.997
 					],
 					[
-						6047616.0,
-						2117190.0
+						6047998.733,
+						2119076.607
 					],
 					[
-						6045510.5,
-						2117412.25
+						6047616.097,
+						2117190.1
+					],
+					[
+						6045510.696,
+						2117412.308
+					]
+				],
+				"polygon_epsg26943_m": [
+					[
+						1842470.065,
+						646169.52
+					],
+					[
+						1842561.494,
+						647266.725
+					],
+					[
+						1842648.765,
+						648608.225
+					],
+					[
+						1843680.682,
+						648699.582
+					],
+					[
+						1843657.813,
+						648422.503
+					],
+					[
+						1843589.832,
+						647624.555
+					],
+					[
+						1843563.167,
+						647147.739
+					],
+					[
+						1843518.048,
+						646626.872
+					],
+					[
+						1843433.701,
+						645895.842
+					],
+					[
+						1843317.073,
+						645320.833
+					],
+					[
+						1842675.345,
+						645388.562
 					]
 				],
 				"polygon_wgs84": [
@@ -2377,6 +2885,10 @@
 					[
 						37.8255,
 						-122.2875
+					],
+					[
+						37.8265,
+						-122.2758
 					],
 					[
 						37.824,
@@ -2407,12 +2919,13 @@
 						-122.2865
 					]
 				],
+				"reference_metric_crs": "EPSG:26943",
 				"reference_municipal_crs": "EPSG:2227",
 				"vertical_datum": "NAVD88"
 			},
 			"street_profile": {
 				"hierarchy": "parkway_and_freeway_connector_grid",
-				"lighting_style": "boulevard_standard_lamp",
+				"lighting_style": "modern_arterial_led_pole",
 				"primary_corridors": [
 					"San Pablo Ave",
 					"Mandela Pkwy",
@@ -2425,7 +2938,6 @@
 		},
 		{
 			"adjacent_neighborhood_ids": [
-				"downtown_civic_core",
 				"uptown_arts",
 				"lakeshore_grand_lake",
 				"rockridge_piedmont_ave",
@@ -2433,9 +2945,9 @@
 			],
 			"architecture_profile": {
 				"dominant_styles": [
-					"1920s Mediterranean stucco courtyard flats",
-					"Art Deco brick apartment towers",
-					"Park pergola masonry"
+					"Mid-rise modern lakefront apartment buildings",
+					"Stucco courtyard apartment complexes",
+					"Contemporary lakeside park facilities"
 				],
 				"interior_policy": {
 					"exterior_only_majority": true,
@@ -2446,11 +2958,11 @@
 			},
 			"business_profile": {
 				"archetypes": [
-					"lakeside_cafe",
-					"pharmacy_apothecary",
-					"bookshop",
+					"lakeside_coffee_cafe",
+					"pharmacy_retail",
+					"bookstore",
 					"florist",
-					"apartment_concierge"
+					"apartment_leasing_lobby"
 				]
 			},
 			"display_name": "Adams Point",
@@ -2512,9 +3024,9 @@
 				"world_y_min": -2.0
 			},
 			"geographic_source": {
-				"derived_from_crs": "EPSG:4326 / EPSG:2227",
+				"derived_from_crs": "EPSG:4326 / EPSG:4269 / EPSG:2227 / EPSG:26943",
 				"primary_authority": "City of Oakland General Plan LUTE & Lakeside Park Planning Area",
-				"redistribution_status": "game_original_abstracted_geometry_safe_pending_raw_portal_audit",
+				"redistribution_status": "game_original_abstracted_geometry_safe_reference_only_municipal_policy",
 				"secondary_policy": "no_wikipedia_boundary_authority"
 			},
 			"id": "adams_point",
@@ -2533,8 +3045,12 @@
 			},
 			"source_geometry": {
 				"anchor_epsg2227_ftus": [
-					6054001.0,
-					2123260.75
+					6054001.211,
+					2123260.634
+				],
+				"anchor_epsg26943_m": [
+					1845263.26,
+					647171.135
 				],
 				"anchor_wgs84": [
 					37.813,
@@ -2550,35 +3066,67 @@
 				"crs": "EPSG:4326",
 				"elev_navd88_max_m": 24.0,
 				"elev_navd88_min_m": 3.0,
+				"metric_units": "meter",
 				"municipal_units": "us_survey_foot",
+				"nad83_geodetic_crs": "EPSG:4269",
 				"polygon_epsg2227_ftus": [
 					[
-						6052540.0,
-						2122377.75
+						6052539.956,
+						2122377.648
 					],
 					[
-						6051862.5,
-						2124757.75
+						6051862.511,
+						2124757.642
 					],
 					[
-						6053461.0,
-						2125273.75
+						6053461.216,
+						2125273.817
 					],
 					[
-						6056624.5,
-						2124486.25
+						6056624.427,
+						2124486.148
 					],
 					[
-						6054846.0,
-						2122079.5
+						6054845.836,
+						2122079.383
 					],
 					[
-						6053953.0,
-						2122241.75
+						6053953.182,
+						2122241.81
 					],
 					[
-						6052952.5,
-						2121277.25
+						6052952.65,
+						2121277.314
+					]
+				],
+				"polygon_epsg26943_m": [
+					[
+						1844817.868,
+						646902.001
+					],
+					[
+						1844611.383,
+						647627.424
+					],
+					[
+						1845098.669,
+						647784.755
+					],
+					[
+						1846062.817,
+						647544.673
+					],
+					[
+						1845520.702,
+						646811.089
+					],
+					[
+						1845248.62,
+						646860.597
+					],
+					[
+						1844943.658,
+						646566.618
 					]
 				],
 				"polygon_wgs84": [
@@ -2611,12 +3159,13 @@
 						-122.261
 					]
 				],
+				"reference_metric_crs": "EPSG:26943",
 				"reference_municipal_crs": "EPSG:2227",
 				"vertical_datum": "NAVD88"
 			},
 			"street_profile": {
 				"hierarchy": "curvilinear_park_front_streets",
-				"lighting_style": "lakeside_necklace_globe",
+				"lighting_style": "modern_lakeside_led_path_and_streetlamp",
 				"primary_corridors": [
 					"Grand Ave",
 					"Harrison St",
@@ -2635,9 +3184,9 @@
 			],
 			"architecture_profile": {
 				"dominant_styles": [
-					"1926 Art Deco cinema facade",
-					"1-2 storey Mediterranean tile retail",
-					"Craftsman residences"
+					"Preserved marquee neighborhood cinema (modern venue)",
+					"Contemporary single- & two-storey retail strips",
+					"Modern residential apartments & infill flats"
 				],
 				"interior_policy": {
 					"exterior_only_majority": true,
@@ -2648,11 +3197,11 @@
 			},
 			"business_profile": {
 				"archetypes": [
-					"neighborhood_cinema",
-					"boulangerie_bakery",
-					"independent_bookseller",
-					"cafe_bistro",
-					"boutique_clothier"
+					"independent_cinema",
+					"artisan_bakery",
+					"bookseller",
+					"bistro_restaurant",
+					"fashion_boutique"
 				]
 			},
 			"display_name": "Grand Lake & Lakeshore",
@@ -2710,9 +3259,9 @@
 				"world_y_min": -1.8
 			},
 			"geographic_source": {
-				"derived_from_crs": "EPSG:4326 / EPSG:2227",
+				"derived_from_crs": "EPSG:4326 / EPSG:4269 / EPSG:2227 / EPSG:26943",
 				"primary_authority": "City of Oakland General Plan LUTE & Grand Lake Commercial Corridor",
-				"redistribution_status": "game_original_abstracted_geometry_safe_pending_raw_portal_audit",
+				"redistribution_status": "game_original_abstracted_geometry_safe_reference_only_municipal_policy",
 				"secondary_policy": "no_wikipedia_boundary_authority"
 			},
 			"id": "lakeshore_grand_lake",
@@ -2731,8 +3280,12 @@
 			},
 			"source_geometry": {
 				"anchor_epsg2227_ftus": [
-					6057161.5,
-					2122291.0
+					6057161.276,
+					2122290.999
+				],
+				"anchor_epsg26943_m": [
+					1846226.449,
+					646875.59
 				],
 				"anchor_wgs84": [
 					37.8105,
@@ -2748,31 +3301,59 @@
 				"crs": "EPSG:4326",
 				"elev_navd88_max_m": 38.0,
 				"elev_navd88_min_m": 4.0,
+				"metric_units": "meter",
 				"municipal_units": "us_survey_foot",
+				"nad83_geodetic_crs": "EPSG:4269",
 				"polygon_epsg2227_ftus": [
 					[
-						6056624.5,
-						2124486.25
+						6056624.427,
+						2124486.148
 					],
 					[
-						6061514.0,
-						2123302.75
+						6061513.987,
+						2123302.667
 					],
 					[
-						6058660.5,
-						2120551.5
+						6058660.253,
+						2120551.386
 					],
 					[
-						6055298.5,
-						2120031.5
+						6055298.667,
+						2120031.447
 					],
 					[
-						6056432.5,
-						2121940.5
+						6056432.389,
+						2121940.426
 					],
 					[
-						6054846.0,
-						2122079.5
+						6054845.836,
+						2122079.383
+					]
+				],
+				"polygon_epsg26943_m": [
+					[
+						1846062.817,
+						647544.673
+					],
+					[
+						1847553.158,
+						647183.947
+					],
+					[
+						1846683.338,
+						646345.355
+					],
+					[
+						1845658.725,
+						646186.878
+					],
+					[
+						1846004.284,
+						646768.735
+					],
+					[
+						1845520.702,
+						646811.089
 					]
 				],
 				"polygon_wgs84": [
@@ -2801,12 +3382,13 @@
 						-122.2545
 					]
 				],
+				"reference_metric_crs": "EPSG:26943",
 				"reference_municipal_crs": "EPSG:2227",
 				"vertical_datum": "NAVD88"
 			},
 			"street_profile": {
 				"hierarchy": "pedestrian_main_street_and_parkway",
-				"lighting_style": "lakeside_necklace_globe",
+				"lighting_style": "modern_commercial_corridor_led",
 				"primary_corridors": [
 					"Grand Ave",
 					"Lakeshore Ave",
@@ -2821,15 +3403,14 @@
 			"adjacent_neighborhood_ids": [
 				"lakeshore_grand_lake",
 				"old_oakland_chinatown",
-				"jack_london_waterfront",
 				"san_antonio_brooklyn_basin",
 				"glenview_dimond_laurel"
 			],
 			"architecture_profile": {
 				"dominant_styles": [
-					"3-5 storey masonry lakefront apartments",
-					"Classical Craftsman flats",
-					"Corner neighborhood grocers"
+					"Multi-storey lakeside apartment blocks",
+					"Mixed single-family residences & duplexes",
+					"Contemporary neighborhood avenue retail corners"
 				],
 				"interior_policy": {
 					"exterior_only_majority": true,
@@ -2841,10 +3422,10 @@
 			"business_profile": {
 				"archetypes": [
 					"neighborhood_grocer",
-					"tea_bakery",
-					"apothecary",
-					"parkside_diner",
-					"stationery_press"
+					"tea_and_bakery_shop",
+					"pharmacy",
+					"parkside_cafe",
+					"convenience_mart"
 				]
 			},
 			"display_name": "Cleveland Heights, Merritt & Eastlake",
@@ -2906,9 +3487,9 @@
 				"world_y_min": -2.2
 			},
 			"geographic_source": {
-				"derived_from_crs": "EPSG:4326 / EPSG:2227",
+				"derived_from_crs": "EPSG:4326 / EPSG:4269 / EPSG:2227 / EPSG:26943",
 				"primary_authority": "City of Oakland Lake Merritt Station Area Plan & Estuary Policy Plan",
-				"redistribution_status": "game_original_abstracted_geometry_safe_pending_raw_portal_audit",
+				"redistribution_status": "game_original_abstracted_geometry_safe_reference_only_municipal_policy",
 				"secondary_policy": "no_wikipedia_boundary_authority"
 			},
 			"id": "cleveland_heights_eastlake",
@@ -2927,8 +3508,12 @@
 			},
 			"source_geometry": {
 				"anchor_epsg2227_ftus": [
-					6056357.5,
-					2117935.75
+					6056357.538,
+					2117935.77
+				],
+				"anchor_epsg26943_m": [
+					1845981.47,
+					645548.114
 				],
 				"anchor_wgs84": [
 					37.7985,
@@ -2944,35 +3529,67 @@
 				"crs": "EPSG:4326",
 				"elev_navd88_max_m": 46.0,
 				"elev_navd88_min_m": 2.0,
+				"metric_units": "meter",
 				"municipal_units": "us_survey_foot",
+				"nad83_geodetic_crs": "EPSG:4269",
 				"polygon_epsg2227_ftus": [
 					[
-						6053122.0,
-						2117996.5
+						6053122.091,
+						2117996.438
 					],
 					[
-						6054284.5,
-						2118338.75
+						6054284.44,
+						2118338.785
 					],
 					[
-						6055298.5,
-						2120031.5
+						6055298.667,
+						2120031.447
 					],
 					[
-						6058660.5,
-						2120551.5
+						6058660.253,
+						2120551.386
 					],
 					[
-						6059384.0,
-						2117515.25
+						6059384.013,
+						2117515.186
 					],
 					[
-						6056567.0,
-						2113671.0
+						6056566.849,
+						2113670.884
 					],
 					[
-						6053285.5,
-						2115917.5
+						6053285.287,
+						2115917.503
+					]
+				],
+				"polygon_epsg26943_m": [
+					[
+						1844995.303,
+						645566.605
+					],
+					[
+						1845349.588,
+						645670.953
+					],
+					[
+						1845658.725,
+						646186.878
+					],
+					[
+						1846683.338,
+						646345.355
+					],
+					[
+						1846903.941,
+						645419.92
+					],
+					[
+						1846045.268,
+						644248.174
+					],
+					[
+						1845045.046,
+						644932.945
 					]
 				],
 				"polygon_wgs84": [
@@ -3005,12 +3622,13 @@
 						-122.2595
 					]
 				],
+				"reference_metric_crs": "EPSG:26943",
 				"reference_municipal_crs": "EPSG:2227",
 				"vertical_datum": "NAVD88"
 			},
 			"street_profile": {
 				"hierarchy": "channel_boulevard_and_terraced_residential",
-				"lighting_style": "lakeside_necklace_globe",
+				"lighting_style": "modern_lakeside_led_streetlamp",
 				"primary_corridors": [
 					"International Blvd / E 14th",
 					"E 18th St",
@@ -3024,14 +3642,13 @@
 		{
 			"adjacent_neighborhood_ids": [
 				"west_oakland_prescott",
-				"west_oakland_acorn_mcclymonds",
-				"jack_london_waterfront"
+				"west_oakland_acorn_mcclymonds"
 			],
 			"architecture_profile": {
 				"dominant_styles": [
-					"Steel cargo gantry berths",
-					"Breakbulk transit sheds",
-					"Rail intermodal yards"
+					"Modern intermodal container gantry cranes",
+					"Automated container terminal yards & distribution warehouses",
+					"Intermodal railhead facilities"
 				],
 				"interior_policy": {
 					"exterior_only_majority": true,
@@ -3042,11 +3659,11 @@
 			},
 			"business_profile": {
 				"archetypes": [
-					"customs_brokerage",
-					"stevedore_union_hall",
+					"customs_freight_forwarding",
+					"maritime_terminal_office",
 					"tugboat_berth",
-					"marine_engine_works",
-					"bonded_warehouse"
+					"marine_maintenance_yard",
+					"logistics_warehouse"
 				]
 			},
 			"display_name": "Port of Oakland & Maritime Harbor",
@@ -3058,10 +3675,10 @@
 					-2.0,
 					110.993
 				],
-				"area_world_km2": 0.7669,
+				"area_world_km2": 0.8841,
 				"centroid_world_xz": [
-					-933.765,
-					-105.096
+					-819.446,
+					-167.044
 				],
 				"crs": "GODOT_LOCAL_METERS",
 				"horizontal_scale": 0.25,
@@ -3081,6 +3698,14 @@
 					[
 						-684.706,
 						-665.957
+					],
+					[
+						-354.462,
+						-582.712
+					],
+					[
+						-369.874,
+						-246.959
 					],
 					[
 						-678.101,
@@ -3112,9 +3737,9 @@
 				"world_y_min": -2.4
 			},
 			"geographic_source": {
-				"derived_from_crs": "EPSG:4326 / EPSG:2227",
+				"derived_from_crs": "EPSG:4326 / EPSG:4269 / EPSG:2227 / EPSG:26943",
 				"primary_authority": "City of Oakland General Plan LUTE / West Oakland Truck & Seaport Boundary",
-				"redistribution_status": "game_original_abstracted_geometry_safe_pending_raw_portal_audit",
+				"redistribution_status": "game_original_abstracted_geometry_safe_reference_only_municipal_policy",
 				"secondary_policy": "no_wikipedia_boundary_authority"
 			},
 			"id": "port_of_oakland",
@@ -3133,14 +3758,18 @@
 			},
 			"source_geometry": {
 				"anchor_epsg2227_ftus": [
-					6036439.0,
-					2119043.75
+					6036439.136,
+					2119043.79
+				],
+				"anchor_epsg26943_m": [
+					1839910.328,
+					645885.839
 				],
 				"anchor_wgs84": [
 					37.8005,
 					-122.318
 				],
-				"area_real_km2": 12.2709,
+				"area_real_km2": 14.1455,
 				"bbox_wgs84": {
 					"max_lat": 37.8285,
 					"max_lon": -122.283,
@@ -3150,39 +3779,91 @@
 				"crs": "EPSG:4326",
 				"elev_navd88_max_m": 5.0,
 				"elev_navd88_min_m": 1.0,
+				"metric_units": "meter",
 				"municipal_units": "us_survey_foot",
+				"nad83_geodetic_crs": "EPSG:4269",
 				"polygon_epsg2227_ftus": [
 					[
-						6030654.5,
-						2118792.5
+						6030654.643,
+						2118792.6
 					],
 					[
-						6029596.0,
-						2123730.0
+						6029595.909,
+						2123730.034
 					],
 					[
-						6031999.0,
-						2128417.25
+						6031999.211,
+						2128417.355
 					],
 					[
-						6041113.0,
-						2129150.75
+						6041112.95,
+						2129150.747
 					],
 					[
-						6041099.5,
-						2123943.0
+						6045423.489,
+						2127975.484
 					],
 					[
-						6041119.0,
-						2118953.25
+						6045137.167,
+						2123574.247
 					],
 					[
-						6046496.0,
-						2116046.0
+						6041099.312,
+						2123943.066
 					],
 					[
-						6039555.5,
-						2115815.0
+						6041118.8,
+						2118953.275
+					],
+					[
+						6046496.127,
+						2116046.014
+					],
+					[
+						6039555.521,
+						2115814.965
+					]
+				],
+				"polygon_epsg26943_m": [
+					[
+						1838147.212,
+						645809.276
+					],
+					[
+						1837824.509,
+						647314.209
+					],
+					[
+						1838557.037,
+						648742.907
+					],
+					[
+						1841334.91,
+						648966.446
+					],
+					[
+						1842648.765,
+						648608.225
+					],
+					[
+						1842561.494,
+						647266.725
+					],
+					[
+						1841330.753,
+						647379.141
+					],
+					[
+						1841336.693,
+						645858.25
+					],
+					[
+						1842975.706,
+						644972.115
+					],
+					[
+						1840860.204,
+						644901.691
 					]
 				],
 				"polygon_wgs84": [
@@ -3203,6 +3884,14 @@
 						-122.3025
 					],
 					[
+						37.8255,
+						-122.2875
+					],
+					[
+						37.8134,
+						-122.2882
+					],
+					[
 						37.8142,
 						-122.3022
 					],
@@ -3219,12 +3908,13 @@
 						-122.307
 					]
 				],
+				"reference_metric_crs": "EPSG:26943",
 				"reference_municipal_crs": "EPSG:2227",
 				"vertical_datum": "NAVD88"
 			},
 			"street_profile": {
 				"hierarchy": "heavy_freight_intermodal_arterial",
-				"lighting_style": "high_mast_dock_floodlight",
+				"lighting_style": "modern_high_mast_port_led_floodlight",
 				"primary_corridors": [
 					"Maritime St",
 					"7th St West Extension",
@@ -3244,9 +3934,9 @@
 			],
 			"architecture_profile": {
 				"dominant_styles": [
-					"Medical campus buildings",
-					"Auto Row brick showrooms",
-					"Classic Bay Area flats"
+					"Modern hospital & medical campus buildings",
+					"Contemporary multi-unit residential complexes",
+					"Renovated Auto Row commercial showrooms"
 				],
 				"interior_policy": {
 					"exterior_only_majority": true,
@@ -3257,10 +3947,10 @@
 			},
 			"business_profile": {
 				"archetypes": [
-					"medical_clinic",
-					"apothecary",
-					"motor_parts_dealer",
-					"cafeteria_diner"
+					"medical_clinic_complex",
+					"pharmacy",
+					"auto_parts_and_service",
+					"casual_diner_cafe"
 				]
 			},
 			"display_name": "Hoover-Foster & Pill Hill",
@@ -3318,9 +4008,9 @@
 				"world_y_min": -0.2
 			},
 			"geographic_source": {
-				"derived_from_crs": "EPSG:4326 / EPSG:2227",
+				"derived_from_crs": "EPSG:4326 / EPSG:4269 / EPSG:2227 / EPSG:26943",
 				"primary_authority": "City of Oakland General Plan LUTE & DOSP Northern Boundary",
-				"redistribution_status": "game_original_abstracted_geometry_safe_pending_raw_portal_audit",
+				"redistribution_status": "game_original_abstracted_geometry_safe_reference_only_municipal_policy",
 				"secondary_policy": "no_wikipedia_boundary_authority"
 			},
 			"id": "hoover_foster_pill_hill",
@@ -3339,8 +4029,12 @@
 			},
 			"source_geometry": {
 				"anchor_epsg2227_ftus": [
-					6051023.5,
-					2126230.25
+					6051023.605,
+					2126230.235
+				],
+				"anchor_epsg26943_m": [
+					1844355.684,
+					648076.272
 				],
 				"anchor_wgs84": [
 					37.821,
@@ -3356,31 +4050,59 @@
 				"crs": "EPSG:4326",
 				"elev_navd88_max_m": 28.0,
 				"elev_navd88_min_m": 12.0,
+				"metric_units": "meter",
 				"municipal_units": "us_survey_foot",
+				"nad83_geodetic_crs": "EPSG:4269",
 				"polygon_epsg2227_ftus": [
 					[
-						6048734.0,
-						2127366.25
+						6048734.009,
+						2127366.162
 					],
 					[
-						6048809.0,
-						2128275.25
+						6048809.037,
+						2128275.214
 					],
 					[
-						6053076.0,
-						2127830.5
+						6053075.974,
+						2127830.385
 					],
 					[
-						6053461.0,
-						2125273.75
+						6053461.216,
+						2125273.817
 					],
 					[
-						6051862.5,
-						2124757.75
+						6051862.511,
+						2124757.642
 					],
 					[
-						6048511.0,
-						2124748.25
+						6048510.975,
+						2124748.229
+					]
+				],
+				"polygon_epsg26943_m": [
+					[
+						1843657.813,
+						648422.503
+					],
+					[
+						1843680.682,
+						648699.582
+					],
+					[
+						1844981.247,
+						648563.999
+					],
+					[
+						1845098.669,
+						647784.755
+					],
+					[
+						1844611.383,
+						647627.424
+					],
+					[
+						1843589.832,
+						647624.555
 					]
 				],
 				"polygon_wgs84": [
@@ -3409,12 +4131,13 @@
 						-122.2766
 					]
 				],
+				"reference_metric_crs": "EPSG:26943",
 				"reference_municipal_crs": "EPSG:2227",
 				"vertical_datum": "NAVD88"
 			},
 			"street_profile": {
 				"hierarchy": "diagonal_san_pablo_telegraph_cross",
-				"lighting_style": "arterial_pendant",
+				"lighting_style": "modern_arterial_led_pendant",
 				"primary_corridors": [
 					"Telegraph Ave",
 					"San Pablo Ave",
@@ -3427,15 +4150,14 @@
 		},
 		{
 			"adjacent_neighborhood_ids": [
-				"west_oakland_acorn_mcclymonds",
 				"hoover_foster_pill_hill",
 				"rockridge_piedmont_ave"
 			],
 			"architecture_profile": {
 				"dominant_styles": [
-					"Streetcar masonry corner stores",
-					"Craftsman bungalows",
-					"Alley artisan workshops"
+					"Contemporary mixed-use infill buildings",
+					"Residential bungalows & modern townhomes",
+					"Alley artisan & food-hall storefronts"
 				],
 				"interior_policy": {
 					"exterior_only_majority": true,
@@ -3446,15 +4168,15 @@
 			},
 			"business_profile": {
 				"archetypes": [
-					"streetcar_cafe",
-					"boulangerie",
-					"bookshop",
-					"watchmaker",
-					"alley_roaster"
+					"specialty_coffee_shop",
+					"artisan_bakery",
+					"independent_bookstore",
+					"bike_and_tech_repair",
+					"craft_roastery"
 				]
 			},
 			"display_name": "Temescal, Bushrod & Golden Gate",
-			"district_type": "streetcar_neighborhood_corridor",
+			"district_type": "transit_corridor_residential_mixed",
 			"expansion_tier": "future_north",
 			"game_geometry": {
 				"anchor_world_pos": [
@@ -3462,10 +4184,10 @@
 					4.0,
 					-887.942
 				],
-				"area_world_km2": 0.3985,
+				"area_world_km2": 0.3109,
 				"centroid_world_xz": [
-					43.757,
-					-856.378
+					134.299,
+					-954.538
 				],
 				"crs": "GODOT_LOCAL_METERS",
 				"horizontal_scale": 0.25,
@@ -3493,32 +4215,24 @@
 					[
 						-96.872,
 						-610.46
-					],
-					[
-						-101.275,
-						-541.09
-					],
-					[
-						-354.462,
-						-582.712
 					]
 				],
 				"vertical_scale": 0.2,
 				"world_aabb_max_xz": [
 					438.124,
-					-541.09
+					-582.712
 				],
 				"world_aabb_min_xz": [
-					-354.462,
+					-178.332,
 					-1318.039
 				],
 				"world_y_max": 7.0,
 				"world_y_min": 1.0
 			},
 			"geographic_source": {
-				"derived_from_crs": "EPSG:4326 / EPSG:2227",
+				"derived_from_crs": "EPSG:4326 / EPSG:4269 / EPSG:2227 / EPSG:26943",
 				"primary_authority": "City of Oakland General Plan 2045 City of Neighborhoods & LUTE North Oakland",
-				"redistribution_status": "game_original_abstracted_geometry_safe_pending_raw_portal_audit",
+				"redistribution_status": "game_original_abstracted_geometry_safe_reference_only_municipal_policy",
 				"secondary_policy": "no_wikipedia_boundary_authority"
 			},
 			"id": "temescal_north_oakland",
@@ -3537,56 +4251,80 @@
 			},
 			"source_geometry": {
 				"anchor_epsg2227_ftus": [
-					6051563.5,
-					2131865.0
+					6051563.32,
+					2131864.984
+				],
+				"anchor_epsg26943_m": [
+					1844520.189,
+					649793.747
 				],
 				"anchor_wgs84": [
 					37.8365,
 					-122.2665
 				],
-				"area_real_km2": 6.3752,
+				"area_real_km2": 4.9743,
 				"bbox_wgs84": {
 					"max_lat": 37.852,
 					"max_lon": -122.2515,
-					"min_lat": 37.824,
-					"min_lon": -122.2875
+					"min_lat": 37.8255,
+					"min_lon": -122.2795
 				},
 				"crs": "EPSG:4326",
 				"elev_navd88_max_m": 48.0,
 				"elev_navd88_min_m": 18.0,
+				"metric_units": "meter",
 				"municipal_units": "us_survey_foot",
+				"nad83_geodetic_crs": "EPSG:4269",
 				"polygon_epsg2227_ftus": [
 					[
-						6047891.0,
-						2136195.5
+						6047890.829,
+						2136195.605
 					],
 					[
-						6051795.0,
-						2136485.75
+						6051794.945,
+						2136485.834
 					],
 					[
-						6056000.0,
-						2137426.5
+						6055999.91,
+						2137426.535
 					],
 					[
-						6053987.0,
-						2130180.5
+						6053986.754,
+						2130180.49
 					],
 					[
-						6053076.0,
-						2127830.5
+						6053075.974,
+						2127830.385
 					],
 					[
-						6048809.0,
-						2128275.25
+						6048809.037,
+						2128275.214
+					]
+				],
+				"polygon_epsg26943_m": [
+					[
+						1843400.811,
+						651113.723
 					],
 					[
-						6048734.0,
-						2127366.25
+						1844590.788,
+						651202.185
 					],
 					[
-						6045423.5,
-						2127975.5
+						1845872.464,
+						651488.911
+					],
+					[
+						1845258.853,
+						649280.312
+					],
+					[
+						1844981.247,
+						648563.999
+					],
+					[
+						1843680.682,
+						648699.582
 					]
 				],
 				"polygon_wgs84": [
@@ -3613,22 +4351,15 @@
 					[
 						37.8265,
 						-122.2758
-					],
-					[
-						37.824,
-						-122.276
-					],
-					[
-						37.8255,
-						-122.2875
 					]
 				],
+				"reference_metric_crs": "EPSG:26943",
 				"reference_municipal_crs": "EPSG:2227",
 				"vertical_datum": "NAVD88"
 			},
 			"street_profile": {
-				"hierarchy": "streetcar_retail_spine_and_bungalow_grid",
-				"lighting_style": "streetcar_corridor_lamp",
+				"hierarchy": "commercial_corridor_and_residential_grid",
+				"lighting_style": "modern_corridor_led_pole",
 				"primary_corridors": [
 					"Telegraph Ave",
 					"San Pablo Ave",
@@ -3648,9 +4379,9 @@
 			],
 			"architecture_profile": {
 				"dominant_styles": [
-					"Arts & Crafts shingled homes",
-					"Boutique market hall blocks",
-					"Hillside villas"
+					"Modern transit-oriented market halls & apartments",
+					"Contemporary craftsman residences & duplexes",
+					"Hillside suburban residences"
 				],
 				"interior_policy": {
 					"exterior_only_majority": true,
@@ -3661,10 +4392,10 @@
 			},
 			"business_profile": {
 				"archetypes": [
-					"market_hall",
+					"modern_market_hall",
 					"artisan_bakery",
-					"tea_salon",
-					"furniture_cabinetmaker",
+					"coffee_tea_house",
+					"home_goods_retail",
 					"florist"
 				]
 			},
@@ -3739,9 +4470,9 @@
 				"world_y_min": 4.2
 			},
 			"geographic_source": {
-				"derived_from_crs": "EPSG:4326 / EPSG:2227",
+				"derived_from_crs": "EPSG:4326 / EPSG:4269 / EPSG:2227 / EPSG:26943",
 				"primary_authority": "City of Oakland General Plan LUTE & Rockridge BART Transit Area",
-				"redistribution_status": "game_original_abstracted_geometry_safe_pending_raw_portal_audit",
+				"redistribution_status": "game_original_abstracted_geometry_safe_reference_only_municipal_policy",
 				"secondary_policy": "no_wikipedia_boundary_authority"
 			},
 			"id": "rockridge_piedmont_ave",
@@ -3760,8 +4491,12 @@
 			},
 			"source_geometry": {
 				"anchor_epsg2227_ftus": [
-					6056928.5,
-					2133039.0
+					6056928.65,
+					2133038.891
+				],
+				"anchor_epsg26943_m": [
+					1846155.545,
+					650151.554
 				],
 				"anchor_wgs84": [
 					37.84,
@@ -3777,47 +4512,91 @@
 				"crs": "EPSG:4326",
 				"elev_navd88_max_m": 145.0,
 				"elev_navd88_min_m": 34.0,
+				"metric_units": "meter",
 				"municipal_units": "us_survey_foot",
+				"nad83_geodetic_crs": "EPSG:4269",
 				"polygon_epsg2227_ftus": [
 					[
-						6053987.0,
-						2130180.5
+						6053986.754,
+						2130180.49
 					],
 					[
-						6056000.0,
-						2137426.5
+						6055999.91,
+						2137426.535
 					],
 					[
-						6060535.0,
-						2140619.75
+						6060535.109,
+						2140619.732
 					],
 					[
-						6066802.0,
-						2135951.75
+						6066801.783,
+						2135951.852
 					],
 					[
-						6067299.0,
-						2131572.5
+						6067299.228,
+						2131572.503
 					],
 					[
-						6065382.5,
-						2129422.5
+						6065382.343,
+						2129422.522
 					],
 					[
-						6058301.0,
-						2129189.25
+						6058301.038,
+						2129189.31
 					],
 					[
-						6056624.5,
-						2124486.25
+						6056624.427,
+						2124486.148
 					],
 					[
-						6053461.0,
-						2125273.75
+						6053461.216,
+						2125273.817
 					],
 					[
-						6053076.0,
-						2127830.5
+						6053075.974,
+						2127830.385
+					]
+				],
+				"polygon_epsg26943_m": [
+					[
+						1845258.853,
+						649280.312
+					],
+					[
+						1845872.464,
+						651488.911
+					],
+					[
+						1847254.796,
+						652462.199
+					],
+					[
+						1849164.882,
+						651039.426
+					],
+					[
+						1849316.503,
+						649704.598
+					],
+					[
+						1848732.236,
+						649049.283
+					],
+					[
+						1846573.849,
+						648978.2
+					],
+					[
+						1846062.817,
+						647544.673
+					],
+					[
+						1845098.669,
+						647784.755
+					],
+					[
+						1844981.247,
+						648563.999
 					]
 				],
 				"polygon_wgs84": [
@@ -3862,12 +4641,13 @@
 						-122.261
 					]
 				],
+				"reference_metric_crs": "EPSG:26943",
 				"reference_municipal_crs": "EPSG:2227",
 				"vertical_datum": "NAVD88"
 			},
 			"street_profile": {
 				"hierarchy": "village_avenue_to_winding_foothill",
-				"lighting_style": "village_heritage_lantern",
+				"lighting_style": "modern_village_led_streetlamp",
 				"primary_corridors": [
 					"College Ave",
 					"Piedmont Ave",
@@ -3886,9 +4666,9 @@
 			],
 			"architecture_profile": {
 				"dominant_styles": [
-					"Tudor & Chalet hillside timber estates",
-					"Mountain village stucco shops",
-					"Regional ridge fire lookouts"
+					"Contemporary hillside residences & chalets",
+					"Modern village commercial center",
+					"Regional park & fire-station outposts"
 				],
 				"interior_policy": {
 					"exterior_only_majority": true,
@@ -3899,10 +4679,10 @@
 			},
 			"business_profile": {
 				"archetypes": [
-					"village_hardware",
-					"bookshop",
-					"mountain_bistro",
-					"observatory_trailhead"
+					"hardware_home_center",
+					"neighborhood_bookstore",
+					"bistro_cafe",
+					"regional_park_visitor_center"
 				]
 			},
 			"display_name": "Montclair & North Oakland Hills",
@@ -3968,9 +4748,9 @@
 				"world_y_min": 19.4
 			},
 			"geographic_source": {
-				"derived_from_crs": "EPSG:4326 / EPSG:2227",
+				"derived_from_crs": "EPSG:4326 / EPSG:4269 / EPSG:2227 / EPSG:26943",
 				"primary_authority": "City of Oakland General Plan LUTE & North Oakland Hill Area Specific Plan / USGS GNIS",
-				"redistribution_status": "game_original_abstracted_geometry_safe_pending_raw_portal_audit",
+				"redistribution_status": "game_original_abstracted_geometry_safe_reference_only_municipal_policy",
 				"secondary_policy": "no_wikipedia_boundary_authority"
 			},
 			"id": "montclair_north_hills",
@@ -3989,8 +4769,12 @@
 			},
 			"source_geometry": {
 				"anchor_epsg2227_ftus": [
-					6067376.0,
-					2135759.25
+					6067375.827,
+					2135759.249
+				],
+				"anchor_epsg26943_m": [
+					1849339.851,
+					650980.721
 				],
 				"anchor_wgs84": [
 					37.848,
@@ -4006,39 +4790,75 @@
 				"crs": "EPSG:4326",
 				"elev_navd88_max_m": 536.0,
 				"elev_navd88_min_m": 110.0,
+				"metric_units": "meter",
 				"municipal_units": "us_survey_foot",
+				"nad83_geodetic_crs": "EPSG:4269",
 				"polygon_epsg2227_ftus": [
 					[
-						6066802.0,
-						2135951.75
+						6066801.783,
+						2135951.852
 					],
 					[
-						6060535.0,
-						2140619.75
+						6060535.109,
+						2140619.732
 					],
 					[
-						6060841.5,
-						2149354.75
+						6060841.481,
+						2149354.627
 					],
 					[
-						6066998.5,
-						2146691.75
+						6066998.506,
+						2146691.807
 					],
 					[
-						6087501.0,
-						2130664.25
+						6087501.149,
+						2130664.18
 					],
 					[
-						6076801.5,
-						2129943.5
+						6076801.345,
+						2129943.592
 					],
 					[
-						6068580.0,
-						2122626.5
+						6068580.186,
+						2122626.561
 					],
 					[
-						6067299.0,
-						2131572.5
+						6067299.228,
+						2131572.503
+					]
+				],
+				"polygon_epsg26943_m": [
+					[
+						1849164.882,
+						651039.426
+					],
+					[
+						1847254.796,
+						652462.199
+					],
+					[
+						1847348.178,
+						655124.6
+					],
+					[
+						1849224.843,
+						654312.971
+					],
+					[
+						1855474.061,
+						649427.741
+					],
+					[
+						1852212.754,
+						649208.105
+					],
+					[
+						1849706.94,
+						646977.87
+					],
+					[
+						1849316.503,
+						649704.598
 					]
 				],
 				"polygon_wgs84": [
@@ -4075,12 +4895,13 @@
 						-122.212
 					]
 				],
+				"reference_metric_crs": "EPSG:26943",
 				"reference_municipal_crs": "EPSG:2227",
 				"vertical_datum": "NAVD88"
 			},
 			"street_profile": {
 				"hierarchy": "contour_hillside_switchbacks",
-				"lighting_style": "low_glare_woodland_lamp",
+				"lighting_style": "modern_low_glare_hillside_led",
 				"primary_corridors": [
 					"Skyline Blvd",
 					"Grizzly Peak Blvd",
@@ -4102,9 +4923,9 @@
 			],
 			"architecture_profile": {
 				"dominant_styles": [
-					"1920s California bungalows",
-					"Stone creek bridges & canyon parks",
-					"2-storey MacArthur commercial corners"
+					"Residential single-family homes & modern ADUs",
+					"Concrete canyon bridges & creek parks",
+					"Contemporary MacArthur Blvd commercial corners"
 				],
 				"interior_policy": {
 					"exterior_only_majority": true,
@@ -4115,10 +4936,10 @@
 			},
 			"business_profile": {
 				"archetypes": [
-					"bakery_patisserie",
+					"bakery_cafe",
 					"neighborhood_deli",
-					"music_studio",
-					"hardware_shop"
+					"recording_and_media_studio",
+					"hardware_retail"
 				]
 			},
 			"display_name": "Glenview, Dimond & Laurel",
@@ -4188,9 +5009,9 @@
 				"world_y_min": 3.8
 			},
 			"geographic_source": {
-				"derived_from_crs": "EPSG:4326 / EPSG:2227",
+				"derived_from_crs": "EPSG:4326 / EPSG:4269 / EPSG:2227 / EPSG:26943",
 				"primary_authority": "City of Oakland General Plan LUTE & OakDOT Capital Planning Districts",
-				"redistribution_status": "game_original_abstracted_geometry_safe_pending_raw_portal_audit",
+				"redistribution_status": "game_original_abstracted_geometry_safe_reference_only_municipal_policy",
 				"secondary_policy": "no_wikipedia_boundary_authority"
 			},
 			"id": "glenview_dimond_laurel",
@@ -4209,8 +5030,12 @@
 			},
 			"source_geometry": {
 				"anchor_epsg2227_ftus": [
-					6065937.5,
-					2120307.75
+					6065937.328,
+					2120307.701
+				],
+				"anchor_epsg26943_m": [
+					1848901.395,
+					646271.08
 				],
 				"anchor_wgs84": [
 					37.8055,
@@ -4226,43 +5051,83 @@
 				"crs": "EPSG:4326",
 				"elev_navd88_max_m": 165.0,
 				"elev_navd88_min_m": 32.0,
+				"metric_units": "meter",
 				"municipal_units": "us_survey_foot",
+				"nad83_geodetic_crs": "EPSG:4269",
 				"polygon_epsg2227_ftus": [
 					[
-						6061514.0,
-						2123302.75
+						6061513.987,
+						2123302.667
 					],
 					[
-						6064568.5,
-						2124448.25
+						6064568.719,
+						2124448.127
 					],
 					[
-						6065382.5,
-						2129422.5
+						6065382.343,
+						2129422.522
 					],
 					[
-						6067299.0,
-						2131572.5
+						6067299.228,
+						2131572.503
 					],
 					[
-						6068580.0,
-						2122626.5
+						6068580.186,
+						2122626.561
 					],
 					[
-						6070893.0,
-						2114754.5
+						6070893.162,
+						2114754.533
 					],
 					[
-						6062978.5,
-						2116538.25
+						6062978.279,
+						2116538.187
 					],
 					[
-						6059384.0,
-						2117515.25
+						6059384.013,
+						2117515.186
 					],
 					[
-						6058660.5,
-						2120551.5
+						6058660.253,
+						2120551.386
+					]
+				],
+				"polygon_epsg26943_m": [
+					[
+						1847553.158,
+						647183.947
+					],
+					[
+						1848484.243,
+						647533.084
+					],
+					[
+						1848732.236,
+						649049.283
+					],
+					[
+						1849316.503,
+						649704.598
+					],
+					[
+						1849706.94,
+						646977.87
+					],
+					[
+						1850411.937,
+						644578.471
+					],
+					[
+						1847999.476,
+						645122.13
+					],
+					[
+						1846903.941,
+						645419.92
+					],
+					[
+						1846683.338,
+						646345.355
 					]
 				],
 				"polygon_wgs84": [
@@ -4303,12 +5168,13 @@
 						-122.2412
 					]
 				],
+				"reference_metric_crs": "EPSG:26943",
 				"reference_municipal_crs": "EPSG:2227",
 				"vertical_datum": "NAVD88"
 			},
 			"street_profile": {
 				"hierarchy": "canyon_arterial_and_foothill_grid",
-				"lighting_style": "residential_cast_pole",
+				"lighting_style": "modern_residential_led_pole",
 				"primary_corridors": [
 					"Park Blvd",
 					"MacArthur Blvd",
@@ -4328,9 +5194,9 @@
 			],
 			"architecture_profile": {
 				"dominant_styles": [
-					"Estuary timber docks",
-					"Early 20th-century wood duplexes",
-					"Brick commercial main-street rows"
+					"Modern Brooklyn Basin waterfront residential mid-rises",
+					"Residential duplexes & apartments",
+					"Contemporary corridor commercial storefronts"
 				],
 				"interior_policy": {
 					"exterior_only_majority": true,
@@ -4341,10 +5207,10 @@
 			},
 			"business_profile": {
 				"archetypes": [
-					"corner_bodega",
-					"boatyard_workshop",
-					"noodle_shop",
-					"community_hall"
+					"neighborhood_grocer",
+					"marina_boat_service",
+					"restaurant_kitchen",
+					"community_center"
 				]
 			},
 			"display_name": "San Antonio & Brooklyn Basin",
@@ -4398,9 +5264,9 @@
 				"world_y_min": -2.2
 			},
 			"geographic_source": {
-				"derived_from_crs": "EPSG:4326 / EPSG:2227",
+				"derived_from_crs": "EPSG:4326 / EPSG:4269 / EPSG:2227 / EPSG:26943",
 				"primary_authority": "City of Oakland General Plan 2045 San Antonio Center & Estuary Policy Plan",
-				"redistribution_status": "game_original_abstracted_geometry_safe_pending_raw_portal_audit",
+				"redistribution_status": "game_original_abstracted_geometry_safe_reference_only_municipal_policy",
 				"secondary_policy": "no_wikipedia_boundary_authority"
 			},
 			"id": "san_antonio_brooklyn_basin",
@@ -4419,8 +5285,12 @@
 			},
 			"source_geometry": {
 				"anchor_epsg2227_ftus": [
-					6058621.0,
-					2115344.25
+					6058621.162,
+					2115344.257
+				],
+				"anchor_epsg26943_m": [
+					1846671.423,
+					644758.219
 				],
 				"anchor_wgs84": [
 					37.7915,
@@ -4436,27 +5306,51 @@
 				"crs": "EPSG:4326",
 				"elev_navd88_max_m": 42.0,
 				"elev_navd88_min_m": 2.0,
+				"metric_units": "meter",
 				"municipal_units": "us_survey_foot",
+				"nad83_geodetic_crs": "EPSG:4269",
 				"polygon_epsg2227_ftus": [
 					[
-						6059384.0,
-						2117515.25
+						6059384.013,
+						2117515.186
 					],
 					[
-						6062978.5,
-						2116538.25
+						6062978.279,
+						2116538.187
 					],
 					[
-						6060404.5,
-						2110212.5
+						6060404.585,
+						2110212.552
 					],
 					[
-						6058560.0,
-						2112067.75
+						6058560.2,
+						2112067.726
 					],
 					[
-						6056567.0,
-						2113671.0
+						6056566.849,
+						2113670.884
+					]
+				],
+				"polygon_epsg26943_m": [
+					[
+						1846903.941,
+						645419.92
+					],
+					[
+						1847999.476,
+						645122.13
+					],
+					[
+						1847215.012,
+						643194.072
+					],
+					[
+						1846652.842,
+						643759.53
+					],
+					[
+						1846045.268,
+						644248.174
 					]
 				],
 				"polygon_wgs84": [
@@ -4481,12 +5375,13 @@
 						-122.248
 					]
 				],
+				"reference_metric_crs": "EPSG:26943",
 				"reference_municipal_crs": "EPSG:2227",
 				"vertical_datum": "NAVD88"
 			},
 			"street_profile": {
 				"hierarchy": "parallel_east_oakland_corridors",
-				"lighting_style": "arterial_pendant",
+				"lighting_style": "modern_arterial_led_pendant",
 				"primary_corridors": [
 					"International Blvd",
 					"Foothill Blvd",
@@ -4505,9 +5400,9 @@
 			],
 			"architecture_profile": {
 				"dominant_styles": [
-					"Terracotta plaza courtyards",
-					"Two-storey brick main street storefronts",
-					"Estuary canal industrial sheds"
+					"Modern Fruitvale BART Transit Village apartments & plazas",
+					"Contemporary two-storey commercial corridor buildings",
+					"Estuary industrial flex warehouses"
 				],
 				"interior_policy": {
 					"exterior_only_majority": true,
@@ -4519,10 +5414,10 @@
 			"business_profile": {
 				"archetypes": [
 					"panaderia_bakery",
-					"music_vinyl_shop",
+					"electronics_and_music_retail",
 					"transit_plaza_market",
-					"botanical_mercantile",
-					"tailor_workshop"
+					"pharmacy_clinic",
+					"tailor_services"
 				]
 			},
 			"display_name": "Fruitvale",
@@ -4576,9 +5471,9 @@
 				"world_y_min": -2.0
 			},
 			"geographic_source": {
-				"derived_from_crs": "EPSG:4326 / EPSG:2227",
+				"derived_from_crs": "EPSG:4326 / EPSG:4269 / EPSG:2227 / EPSG:26943",
 				"primary_authority": "City of Oakland General Plan LUTE & Fruitvale BART Transit-Oriented Area",
-				"redistribution_status": "game_original_abstracted_geometry_safe_pending_raw_portal_audit",
+				"redistribution_status": "game_original_abstracted_geometry_safe_reference_only_municipal_policy",
 				"secondary_policy": "no_wikipedia_boundary_authority"
 			},
 			"id": "fruitvale",
@@ -4597,8 +5492,12 @@
 			},
 			"source_geometry": {
 				"anchor_epsg2227_ftus": [
-					6063391.5,
-					2109174.0
+					6063391.682,
+					2109174.054
+				],
+				"anchor_epsg26943_m": [
+					1848125.481,
+					642877.537
 				],
 				"anchor_wgs84": [
 					37.7748,
@@ -4614,27 +5513,51 @@
 				"crs": "EPSG:4326",
 				"elev_navd88_max_m": 36.0,
 				"elev_navd88_min_m": 3.0,
+				"metric_units": "meter",
 				"municipal_units": "us_survey_foot",
+				"nad83_geodetic_crs": "EPSG:4269",
 				"polygon_epsg2227_ftus": [
 					[
-						6062978.5,
-						2116538.25
+						6062978.279,
+						2116538.187
 					],
 					[
-						6070893.0,
-						2114754.5
+						6070893.162,
+						2114754.533
 					],
 					[
-						6062693.0,
-						2101065.75
+						6062692.886,
+						2101065.669
 					],
 					[
-						6063523.0,
-						2106877.25
+						6063522.822,
+						2106877.286
 					],
 					[
-						6060404.5,
-						2110212.5
+						6060404.585,
+						2110212.552
+					]
+				],
+				"polygon_epsg26943_m": [
+					[
+						1847999.476,
+						645122.13
+					],
+					[
+						1850411.937,
+						644578.471
+					],
+					[
+						1847912.487,
+						640406.097
+					],
+					[
+						1848165.452,
+						642177.481
+					],
+					[
+						1847215.012,
+						643194.072
 					]
 				],
 				"polygon_wgs84": [
@@ -4659,12 +5582,13 @@
 						-122.2345
 					]
 				],
+				"reference_metric_crs": "EPSG:26943",
 				"reference_municipal_crs": "EPSG:2227",
 				"vertical_datum": "NAVD88"
 			},
 			"street_profile": {
 				"hierarchy": "transit_plaza_and_commercial_boulevard",
-				"lighting_style": "plaza_festoon_and_arterial",
+				"lighting_style": "modern_transit_plaza_led",
 				"primary_corridors": [
 					"International Blvd",
 					"Fruitvale Ave",
@@ -4683,9 +5607,9 @@
 			],
 			"architecture_profile": {
 				"dominant_styles": [
-					"Timber ranger lodges",
-					"Hillside ranch residences",
-					"Observatory & wooded trailheads"
+					"Contemporary park ranger & observatory facilities",
+					"Hillside modern & ranch residences",
+					"Regional open-space trailhead structures"
 				],
 				"interior_policy": {
 					"exterior_only_majority": true,
@@ -4696,9 +5620,9 @@
 			},
 			"business_profile": {
 				"archetypes": [
-					"observatory_camp",
-					"equestrian_stable",
-					"forestry_outpost"
+					"space_and_science_center",
+					"park_visitor_outpost",
+					"utility_forestry_station"
 				]
 			},
 			"display_name": "Redwood Regional & South Oakland Hills",
@@ -4764,9 +5688,9 @@
 				"world_y_min": 12.4
 			},
 			"geographic_source": {
-				"derived_from_crs": "EPSG:4326 / EPSG:2227",
+				"derived_from_crs": "EPSG:4326 / EPSG:4269 / EPSG:2227 / EPSG:26943",
 				"primary_authority": "City of Oakland General Plan LUTE Hills Element & USGS Topographic Quad Oakland East",
-				"redistribution_status": "game_original_abstracted_geometry_safe_pending_raw_portal_audit",
+				"redistribution_status": "game_original_abstracted_geometry_safe_reference_only_municipal_policy",
 				"secondary_policy": "no_wikipedia_boundary_authority"
 			},
 			"id": "redwood_heights_south_hills",
@@ -4785,8 +5709,12 @@
 			},
 			"source_geometry": {
 				"anchor_epsg2227_ftus": [
-					6081551.5,
-					2120936.25
+					6081551.701,
+					2120936.323
+				],
+				"anchor_epsg26943_m": [
+					1853660.666,
+					646462.684
 				],
 				"anchor_wgs84": [
 					37.808,
@@ -4802,39 +5730,75 @@
 				"crs": "EPSG:4326",
 				"elev_navd88_max_m": 490.0,
 				"elev_navd88_min_m": 75.0,
+				"metric_units": "meter",
 				"municipal_units": "us_survey_foot",
+				"nad83_geodetic_crs": "EPSG:4269",
 				"polygon_epsg2227_ftus": [
 					[
-						6068580.0,
-						2122626.5
+						6068580.186,
+						2122626.561
 					],
 					[
-						6076801.5,
-						2129943.5
+						6076801.345,
+						2129943.592
 					],
 					[
-						6087501.0,
-						2130664.25
+						6087501.149,
+						2130664.18
 					],
 					[
-						6094851.5,
-						2121431.75
+						6094851.316,
+						2121431.735
 					],
 					[
-						6091697.0,
-						2106191.0
+						6091697.199,
+						2106190.949
 					],
 					[
-						6085757.0,
-						2097190.5
+						6085757.012,
+						2097190.412
 					],
 					[
-						6080517.5,
-						2095280.13
+						6080517.592,
+						2095280.11
 					],
 					[
-						6070893.0,
-						2114754.5
+						6070893.162,
+						2114754.533
+					]
+				],
+				"polygon_epsg26943_m": [
+					[
+						1849706.94,
+						646977.87
+					],
+					[
+						1852212.754,
+						649208.105
+					],
+					[
+						1855474.061,
+						649427.741
+					],
+					[
+						1857714.397,
+						646613.686
+					],
+					[
+						1856753.02,
+						641968.285
+					],
+					[
+						1854942.447,
+						639224.916
+					],
+					[
+						1853345.469,
+						638642.655
+					],
+					[
+						1850411.937,
+						644578.471
 					]
 				],
 				"polygon_wgs84": [
@@ -4871,12 +5835,13 @@
 						-122.1985
 					]
 				],
+				"reference_metric_crs": "EPSG:26943",
 				"reference_municipal_crs": "EPSG:2227",
 				"vertical_datum": "NAVD88"
 			},
 			"street_profile": {
 				"hierarchy": "ridge_parkway_and_creek_roads",
-				"lighting_style": "rural_park_marker",
+				"lighting_style": "modern_rural_park_led_marker",
 				"primary_corridors": [
 					"Skyline Blvd",
 					"Redwood Rd",
@@ -4895,9 +5860,9 @@
 			],
 			"architecture_profile": {
 				"dominant_styles": [
-					"Canning & industrial brick plants",
-					"Neighborhood avenue corner stores",
-					"Stadium concourse structures"
+					"Modern industrial distribution & logistics hubs",
+					"Contemporary commercial avenue storefronts",
+					"Sports arena & BART station concourse structures"
 				],
 				"interior_policy": {
 					"exterior_only_majority": true,
@@ -4908,10 +5873,10 @@
 			},
 			"business_profile": {
 				"archetypes": [
-					"factory_depot",
-					"diner",
+					"logistics_depot",
+					"casual_restaurant",
 					"hardware_supply",
-					"transit_concierge"
+					"transit_service_kiosk"
 				]
 			},
 			"display_name": "East Oakland — Coliseum, Eastmont & Elmhurst",
@@ -4969,9 +5934,9 @@
 				"world_y_min": -2.0
 			},
 			"geographic_source": {
-				"derived_from_crs": "EPSG:4326 / EPSG:2227",
+				"derived_from_crs": "EPSG:4326 / EPSG:4269 / EPSG:2227 / EPSG:26943",
 				"primary_authority": "City of Oakland Coliseum Area Specific Plan & East Oakland Neighborhoods Initiative",
-				"redistribution_status": "game_original_abstracted_geometry_safe_pending_raw_portal_audit",
+				"redistribution_status": "game_original_abstracted_geometry_safe_reference_only_municipal_policy",
 				"secondary_policy": "no_wikipedia_boundary_authority"
 			},
 			"id": "east_oakland_coliseum_elmhurst",
@@ -4990,8 +5955,12 @@
 			},
 			"source_geometry": {
 				"anchor_epsg2227_ftus": [
-					6072517.5,
-					2100704.25
+					6072517.66,
+					2100704.144
+				],
+				"anchor_epsg26943_m": [
+					1850907.085,
+					640295.904
 				],
 				"anchor_wgs84": [
 					37.752,
@@ -5007,31 +5976,59 @@
 				"crs": "EPSG:4326",
 				"elev_navd88_max_m": 48.0,
 				"elev_navd88_min_m": 3.0,
+				"metric_units": "meter",
 				"municipal_units": "us_survey_foot",
+				"nad83_geodetic_crs": "EPSG:4269",
 				"polygon_epsg2227_ftus": [
 					[
-						6070893.0,
-						2114754.5
+						6070893.162,
+						2114754.533
 					],
 					[
-						6080517.5,
-						2095280.13
+						6080517.592,
+						2095280.11
 					],
 					[
-						6079315.5,
-						2092752.25
+						6079315.68,
+						2092752.274
 					],
 					[
-						6072764.0,
-						2090320.63
+						6072763.811,
+						2090320.612
 					],
 					[
-						6067793.0,
-						2095327.25
+						6067792.972,
+						2095327.288
 					],
 					[
-						6062693.0,
-						2101065.75
+						6062692.886,
+						2101065.669
+					]
+				],
+				"polygon_epsg26943_m": [
+					[
+						1850411.937,
+						644578.471
+					],
+					[
+						1853345.469,
+						638642.655
+					],
+					[
+						1852979.125,
+						637872.169
+					],
+					[
+						1850982.112,
+						637130.997
+					],
+					[
+						1849466.997,
+						638657.035
+					],
+					[
+						1847912.487,
+						640406.097
 					]
 				],
 				"polygon_wgs84": [
@@ -5060,12 +6057,13 @@
 						-122.226
 					]
 				],
+				"reference_metric_crs": "EPSG:26943",
 				"reference_municipal_crs": "EPSG:2227",
 				"vertical_datum": "NAVD88"
 			},
 			"street_profile": {
 				"hierarchy": "wide_east_oakland_avenues_and_freeway_hub",
-				"lighting_style": "arterial_pendant",
+				"lighting_style": "modern_arterial_led_pendant",
 				"primary_corridors": [
 					"International Blvd",
 					"Hegenberger Rd",
@@ -5083,8 +6081,9 @@
 			],
 			"architecture_profile": {
 				"dominant_styles": [
-					"1927 Art Deco aviation hangars & tower",
-					"Bayshore seawall tarmac aprons"
+					"Modern commercial passenger terminals & concourses",
+					"Contemporary air-cargo hangars & maintenance bays",
+					"Bayshore seawall runways & approach ramps"
 				],
 				"interior_policy": {
 					"exterior_only_majority": true,
@@ -5095,10 +6094,10 @@
 			},
 			"business_profile": {
 				"archetypes": [
-					"airfield_hangar",
-					"mail_courier_terminal",
-					"seaplane_slip",
-					"travelers_cafe"
+					"commercial_airline_terminal",
+					"air_cargo_logistics_hub",
+					"aircraft_maintenance_hangar",
+					"terminal_travel_cafe"
 				]
 			},
 			"display_name": "Oakland International Airport & Bayshore",
@@ -5160,9 +6159,9 @@
 				"world_y_min": -2.4
 			},
 			"geographic_source": {
-				"derived_from_crs": "EPSG:4326 / EPSG:2227",
+				"derived_from_crs": "EPSG:4326 / EPSG:4269 / EPSG:2227 / EPSG:26943",
 				"primary_authority": "City of Oakland General Plan / NOAA KOAK Station Reference & Bay Conservation Perimeter",
-				"redistribution_status": "game_original_abstracted_geometry_safe_pending_raw_portal_audit",
+				"redistribution_status": "game_original_abstracted_geometry_safe_reference_only_municipal_policy",
 				"secondary_policy": "no_wikipedia_boundary_authority"
 			},
 			"id": "oakland_international_airport",
@@ -5181,8 +6180,12 @@
 			},
 			"source_geometry": {
 				"anchor_epsg2227_ftus": [
-					6064016.0,
-					2089678.88
+					6064016.035,
+					2089678.866
+				],
+				"anchor_epsg26943_m": [
+					1848315.784,
+					636935.392
 				],
 				"anchor_wgs84": [
 					37.7213,
@@ -5198,35 +6201,67 @@
 				"crs": "EPSG:4326",
 				"elev_navd88_max_m": 4.0,
 				"elev_navd88_min_m": 1.0,
+				"metric_units": "meter",
 				"municipal_units": "us_survey_foot",
+				"nad83_geodetic_crs": "EPSG:4269",
 				"polygon_epsg2227_ftus": [
 					[
-						6056442.5,
-						2091530.88
+						6056442.527,
+						2091530.845
 					],
 					[
-						6059439.0,
-						2097119.88
+						6059438.894,
+						2097119.881
 					],
 					[
-						6062693.0,
-						2101065.75
+						6062692.886,
+						2101065.669
 					],
 					[
-						6067793.0,
-						2095327.25
+						6067792.972,
+						2095327.288
 					],
 					[
-						6072764.0,
-						2090320.63
+						6072763.811,
+						2090320.612
 					],
 					[
-						6069345.5,
-						2085284.13
+						6069345.602,
+						2085284.09
 					],
 					[
-						6061238.5,
-						2084959.38
+						6061238.479,
+						2084959.329
+					]
+				],
+				"polygon_epsg26943_m": [
+					[
+						1846007.374,
+						637499.877
+					],
+					[
+						1846920.669,
+						639203.418
+					],
+					[
+						1847912.487,
+						640406.097
+					],
+					[
+						1849466.997,
+						638657.035
+					],
+					[
+						1850982.112,
+						637130.997
+					],
+					[
+						1849940.24,
+						635595.862
+					],
+					[
+						1847469.183,
+						635496.875
 					]
 				],
 				"polygon_wgs84": [
@@ -5259,12 +6294,13 @@
 						-122.23
 					]
 				],
+				"reference_metric_crs": "EPSG:26943",
 				"reference_municipal_crs": "EPSG:2227",
 				"vertical_datum": "NAVD88"
 			},
 			"street_profile": {
 				"hierarchy": "airport_causeway_and_runway_apron",
-				"lighting_style": "airfield_apron_beacon",
+				"lighting_style": "modern_airfield_led_apron_beacon",
 				"primary_corridors": [
 					"Airport Dr",
 					"Doolittle Dr",
@@ -5275,22 +6311,71 @@
 			}
 		}
 	],
-	"milestone": "phase4_m1_oakland_geographic_foundation",
+	"milestone": "phase4_m1_oakland_geographic_foundation_corrected",
+	"owner_locked_decisions": [
+		{
+			"decision": "Modern-day contemporary Oakland setting ('1929' is brand/title only)",
+			"id": "LOCKED_ERA_SETTING",
+			"note": "Zero historical 1920s vehicles, architecture, wardrobe, lighting, or technology defaults anywhere in Phase 4.",
+			"status": "LOCKED_OWNER_APPROVED"
+		},
+		{
+			"decision": "Candidate A — Downtown Civic Core (37.8045 N, -122.2714 W)",
+			"id": "LOCKED_PROTOTYPE_ANCHOR",
+			"note": "Keep Block_0_0 centered at (0,0,0) with fictional signage preserved as original game flavor rather than claiming 1:1 intersection replication.",
+			"status": "LOCKED_OWNER_APPROVED"
+		},
+		{
+			"decision": "Horizontal scale 0.25 (1:4), local blocks 1:1 (120m x 120m)",
+			"id": "LOCKED_MACRO_SCALE",
+			"note": "Compress macro distances between districts while keeping streets, sidewalks, doors, vehicles, and actors at 1:1 gameplay scale.",
+			"status": "LOCKED_OWNER_APPROVED"
+		},
+		{
+			"decision": "Municipal GIS datasets strictly reference-only unless cleared per dataset",
+			"id": "LOCKED_MUNICIPAL_LICENSING",
+			"note": "Zero raw Oakland/OakDOT/ArcGIS/parcel vector bundles; Census TIGER, USGS 3DEP/GNIS, and NOAA remain public-domain under 17 U.S.C. 105.",
+			"status": "LOCKED_OWNER_APPROVED"
+		},
+		{
+			"decision": "Phase 3 PlayerKinematics & WorldBoundaryWalls containment stays unmodified in M1",
+			"id": "LOCKED_M2_CONTAINMENT_GATE",
+			"note": "Widening bounds beyond Block_0_0 [-59.5..59.5] is authorized only for Phase 4 M2.",
+			"status": "LOCKED_OWNER_APPROVED"
+		}
+	],
 	"projection": {
 		"canonical_block_grid_m": 120.0,
+		"datum_transformation_policy": {
+			"assumed_fixed_shift": false,
+			"east_bay_realization_offset_note_m": "1.1-1.4 m depending on NAD83 vs WGS84 realization and tectonic epoch (~0.025 m/yr Pacific-plate motion)",
+			"geodetic_nad83": "EPSG:4269",
+			"geodetic_wgs84": "EPSG:4326",
+			"m1_generalized_limitation": "Milestone 1 polygons are multi-hundred-meter game-district abstractions; coincidence within ~1.4 m does not require per-vertex datum re-projection in M1.",
+			"m2_precision_ingest_requirement": "Apply NGS HTDP, NADCON 5.0, or documented 7/14-parameter Helmert transformation when ingesting survey/parcel/LiDAR datasets in M2+.",
+			"policy_summary": "GRS80 parameters define EPSG:2227/26943 over NAD83 (EPSG:4269). Treating EPSG:4269 and EPSG:4326 as coincident is strictly limited to generalized M1 geometry (within ~1.1-1.4 m uncertainty vs hundreds-of-meters generalization); survey-grade M2+ municipal/LiDAR ingest must apply epoch/realization transformations via NGS HTDP, NADCON 5.0, or explicit Helmert parameters.",
+			"projected_metric_crs": "EPSG:26943",
+			"projected_municipal_crs": "EPSG:2227"
+		},
 		"geodetic_crs": "EPSG:4326",
 		"godot_axes": "+X=East, -Z=North (+Z=South), +Y=Up",
 		"horizontal_scale": 0.25,
+		"horizontal_scale_decision_status": "LOCKED_OWNER_APPROVED",
 		"local_origin": {
-			"anchor_id": "provisional_downtown_civic_core",
+			"anchor_id": "approved_downtown_civic_core",
+			"decision_status": "LOCKED_OWNER_APPROVED",
 			"elev_navd88_m": 13.0,
 			"epsg2227_ftus": [
-				6049928.0,
-				2120241.75
+				6049928.002,
+				2120241.839
+			],
+			"epsg26943_m": [
+				1844021.743,
+				646251.005
 			],
 			"lat_deg": 37.8045,
 			"lon_deg": -122.2714,
-			"name": "Downtown Oakland Civic Core (1 Frank H. Ogawa Plaza / City Hall)",
+			"name": "Candidate A — Downtown Oakland Civic Core (1 Frank H. Ogawa Plaza / City Hall)",
 			"world_pos": [
 				0.0,
 				0.0,
@@ -5298,17 +6383,32 @@
 			]
 		},
 		"local_playable_block_scale": 1.0,
+		"metric_spcs_crs": "EPSG:26943",
+		"metric_spcs_units": "meter",
 		"municipal_crs": "EPSG:2227",
 		"municipal_esri_wkid": 102643,
 		"municipal_units": "us_survey_foot",
+		"nad83_geodetic_crs": "EPSG:4269",
 		"us_survey_foot_to_m": 0.304800609601219,
 		"vertical_datum": "NAVD88",
 		"vertical_scale": 0.2
 	},
 	"prototype_anchor_link": {
-		"alternative_candidate_anchor": "Uptown / Grand Ave & Telegraph-Broadway corridor (~37.8115 N, -122.2680 W)",
-		"containment_conflict_noted_for_m2": "PlayerKinematics._enforce_block_containment() clamps movement to OaklandBlockSpec.PLAYER_WORLD_BOUNDS ([-59.5..59.5]) and oakland_block_collision.tscn builds WorldBoundaryWalls at +-60m; both stay untouched in M1 and require M2 expansion update.",
+		"anchor_decision_status": "LOCKED_OWNER_APPROVED",
+		"approved_horizontal_scale": 0.25,
+		"approved_local_block_scale": 1.0,
+		"approved_origin_anchor_id": "approved_downtown_civic_core",
+		"approved_origin_anchor_name": "Candidate A — Downtown Oakland Civic Core (37.8045 N, -122.2714 W)",
+		"approved_origin_wgs84": [
+			37.8045,
+			-122.2714
+		],
+		"containment_conflict_noted_for_m2": "LOCKED_DEFERRED_TO_M2: PlayerKinematics._enforce_block_containment() clamps movement to OaklandBlockSpec.PLAYER_WORLD_BOUNDS ([-59.5..59.5]) and oakland_block_collision.tscn builds WorldBoundaryWalls at +-60m; both remain untouched in M1 and are authorized for M2+ expansion only.",
+		"era_clarification": "THE UNDERWORLD is a modern-day urban crime RPGMMO; '1929' is strictly part of the title/brand ('1929 GAME ST.'), never the historical era.",
+		"era_setting": "modern_day_contemporary",
 		"explicit_source_crs_in_phase3": false,
+		"macro_compression_decision_status": "LOCKED_OWNER_APPROVED",
+		"municipal_gis_licensing_status": "LOCKED_REFERENCE_ONLY_UNLESS_PER_DATASET_CLEARED",
 		"observed_business_labels": [
 			"OAKLAND TRUST & EXCHANGE",
 			"TELEGRAPH SUITS & SUNDRIES",
@@ -5347,11 +6447,7 @@
 			"res://scenes/world/oakland/oakland_dev_preview.tscn"
 		],
 		"prototype_spec_class": "OaklandBlockSpec",
-		"provisional_origin_anchor_name": "Downtown Oakland Civic Core (1 Frank H. Ogawa Plaza / 14th & Broadway)",
-		"provisional_origin_wgs84": [
-			37.8045,
-			-122.2714
-		]
+		"rejected_candidate_note": "Candidate B (Uptown / Grand & Telegraph) was evaluated and rejected by Owner decision; existing Block_0_0 fictional signage ('1929 GAME ST.', 'GRAND AVE', 'TELEGRAPH SUITS', 'ADAMS CORNER') stays preserved as original game-world flavor rather than claiming 1:1 recreation of a real intersection."
 	},
 	"reference_corridors": [
 		{
@@ -5396,32 +6492,62 @@
 				"crs": "EPSG:4326",
 				"polyline_epsg2227_ftus": [
 					[
-						6038912.0,
-						2127372.25
+						6038912.045,
+						2127372.269
 					],
 					[
-						6043668.0,
-						2119268.5
+						6043667.823,
+						2119268.503
 					],
 					[
-						6047616.0,
-						2117190.0
+						6047616.097,
+						2117190.1
 					],
 					[
-						6052726.0,
-						2116911.25
+						6052725.989,
+						2116911.33
 					],
 					[
-						6059417.0,
-						2111505.5
+						6059416.884,
+						2111505.523
 					],
 					[
-						6064101.0,
-						2106866.75
+						6064100.817,
+						2106866.647
 					],
 					[
-						6079315.5,
-						2092752.25
+						6079315.68,
+						2092752.274
+					]
+				],
+				"polyline_epsg26943_m": [
+					[
+						1840664.072,
+						648424.364
+					],
+					[
+						1842113.637,
+						645954.332
+					],
+					[
+						1843317.073,
+						645320.833
+					],
+					[
+						1844874.571,
+						645235.864
+					],
+					[
+						1846913.96,
+						643588.171
+					],
+					[
+						1848341.626,
+						642174.238
+					],
+					[
+						1852979.125,
+						637872.169
 					]
 				],
 				"polyline_wgs84": [
@@ -5454,6 +6580,7 @@
 						-122.168
 					]
 				],
+				"reference_metric_crs": "EPSG:26943",
 				"reference_municipal_crs": "EPSG:2227"
 			}
 		},
@@ -5491,24 +6618,46 @@
 				"crs": "EPSG:4326",
 				"polyline_epsg2227_ftus": [
 					[
-						6047616.0,
-						2117190.0
+						6047616.097,
+						2117190.1
 					],
 					[
-						6047998.5,
-						2119076.5
+						6047998.733,
+						2119076.607
 					],
 					[
-						6048275.5,
-						2121475.0
+						6048275.462,
+						2121474.997
 					],
 					[
-						6048423.5,
-						2123183.75
+						6048423.489,
+						2123183.875
 					],
 					[
-						6048734.0,
-						2127366.25
+						6048734.009,
+						2127366.162
+					]
+				],
+				"polyline_epsg26943_m": [
+					[
+						1843317.073,
+						645320.833
+					],
+					[
+						1843433.701,
+						645895.842
+					],
+					[
+						1843518.048,
+						646626.872
+					],
+					[
+						1843563.167,
+						647147.739
+					],
+					[
+						1843657.813,
+						648422.503
 					]
 				],
 				"polyline_wgs84": [
@@ -5533,6 +6682,7 @@
 						-122.276
 					]
 				],
+				"reference_metric_crs": "EPSG:26943",
 				"reference_municipal_crs": "EPSG:2227"
 			}
 		},
@@ -5578,32 +6728,62 @@
 				"crs": "EPSG:4326",
 				"polyline_epsg2227_ftus": [
 					[
-						6048734.0,
-						2127366.25
+						6048734.009,
+						2127366.162
 					],
 					[
-						6055231.5,
-						2127243.5
+						6055231.546,
+						2127243.622
 					],
 					[
-						6053461.0,
-						2125273.75
+						6053461.216,
+						2125273.817
 					],
 					[
-						6058660.5,
-						2120551.5
+						6058660.253,
+						2120551.386
 					],
 					[
-						6062978.5,
-						2116538.25
+						6062978.279,
+						2116538.187
 					],
 					[
-						6070893.0,
-						2114754.5
+						6070893.162,
+						2114754.533
 					],
 					[
-						6080517.5,
-						2095280.13
+						6080517.592,
+						2095280.11
+					]
+				],
+				"polyline_epsg26943_m": [
+					[
+						1843657.813,
+						648422.503
+					],
+					[
+						1845638.267,
+						648385.153
+					],
+					[
+						1845098.669,
+						647784.755
+					],
+					[
+						1846683.338,
+						646345.355
+					],
+					[
+						1847999.476,
+						645122.13
+					],
+					[
+						1850411.937,
+						644578.471
+					],
+					[
+						1853345.469,
+						638642.655
 					]
 				],
 				"polyline_wgs84": [
@@ -5636,6 +6816,7 @@
 						-122.164
 					]
 				],
+				"reference_metric_crs": "EPSG:26943",
 				"reference_municipal_crs": "EPSG:2227"
 			}
 		},
@@ -5677,28 +6858,54 @@
 				"crs": "EPSG:4326",
 				"polyline_epsg2227_ftus": [
 					[
-						6048861.0,
-						2115782.5
+						6048860.964,
+						2115782.544
 					],
 					[
-						6049928.0,
-						2120241.75
+						6049928.002,
+						2120241.839
 					],
 					[
-						6050915.5,
-						2122044.0
+						6050915.618,
+						2122044.103
 					],
 					[
-						6051862.5,
-						2124757.75
+						6051862.511,
+						2124757.642
 					],
 					[
-						6053076.0,
-						2127830.5
+						6053075.974,
+						2127830.385
 					],
 					[
-						6056000.0,
-						2137426.5
+						6055999.91,
+						2137426.535
+					]
+				],
+				"polyline_epsg26943_m": [
+					[
+						1843696.509,
+						644891.809
+					],
+					[
+						1844021.743,
+						646251.005
+					],
+					[
+						1844322.769,
+						646800.336
+					],
+					[
+						1844611.383,
+						647627.424
+					],
+					[
+						1844981.247,
+						648563.999
+					],
+					[
+						1845872.464,
+						651488.911
 					]
 				],
 				"polyline_wgs84": [
@@ -5727,6 +6934,7 @@
 						-122.2515
 					]
 				],
+				"reference_metric_crs": "EPSG:26943",
 				"reference_municipal_crs": "EPSG:2227"
 			}
 		},
@@ -5760,20 +6968,38 @@
 				"crs": "EPSG:4326",
 				"polyline_epsg2227_ftus": [
 					[
-						6050327.0,
-						2121472.5
+						6050326.928,
+						2121472.531
 					],
 					[
-						6050707.5,
-						2124779.5
+						6050707.285,
+						2124779.457
 					],
 					[
-						6052718.0,
-						2131843.25
+						6052718.243,
+						2131843.206
 					],
 					[
-						6053527.0,
-						2136453.25
+						6053527.034,
+						2136453.2
+					]
+				],
+				"polyline_epsg26943_m": [
+					[
+						1844143.336,
+						646626.121
+					],
+					[
+						1844259.269,
+						647634.074
+					],
+					[
+						1844872.21,
+						649787.109
+					],
+					[
+						1845118.73,
+						651192.238
 					]
 				],
 				"polyline_wgs84": [
@@ -5794,6 +7020,7 @@
 						-122.26
 					]
 				],
+				"reference_metric_crs": "EPSG:26943",
 				"reference_municipal_crs": "EPSG:2227"
 			}
 		},
@@ -5827,20 +7054,38 @@
 				"crs": "EPSG:4326",
 				"polyline_epsg2227_ftus": [
 					[
-						6049335.0,
-						2120981.5
+						6049335.207,
+						2120981.445
 					],
 					[
-						6048372.5,
-						2123549.0
+						6048372.638,
+						2123549.03
 					],
 					[
-						6048809.0,
-						2128275.25
+						6048809.037,
+						2128275.214
 					],
 					[
-						6047891.0,
-						2136195.5
+						6047890.829,
+						2136195.605
+					]
+				],
+				"polyline_epsg26943_m": [
+					[
+						1843841.059,
+						646476.437
+					],
+					[
+						1843547.667,
+						647259.039
+					],
+					[
+						1843680.682,
+						648699.582
+					],
+					[
+						1843400.811,
+						651113.723
 					]
 				],
 				"polyline_wgs84": [
@@ -5861,6 +7106,7 @@
 						-122.2795
 					]
 				],
+				"reference_metric_crs": "EPSG:26943",
 				"reference_municipal_crs": "EPSG:2227"
 			}
 		},
@@ -5894,20 +7140,38 @@
 				"crs": "EPSG:4326",
 				"polyline_epsg2227_ftus": [
 					[
-						6045510.5,
-						2117412.25
+						6045510.696,
+						2117412.308
 					],
 					[
-						6044837.0,
+						6044837.205,
 						2119974.5
 					],
 					[
-						6045137.0,
-						2123574.25
+						6045137.167,
+						2123574.247
 					],
 					[
-						6045423.5,
-						2127975.5
+						6045423.489,
+						2127975.484
+					]
+				],
+				"polyline_epsg26943_m": [
+					[
+						1842675.345,
+						645388.562
+					],
+					[
+						1842470.065,
+						646169.52
+					],
+					[
+						1842561.494,
+						647266.725
+					],
+					[
+						1842648.765,
+						648608.225
 					]
 				],
 				"polyline_wgs84": [
@@ -5928,6 +7192,7 @@
 						-122.2875
 					]
 				],
+				"reference_metric_crs": "EPSG:26943",
 				"reference_municipal_crs": "EPSG:2227"
 			}
 		},
@@ -5965,24 +7230,46 @@
 				"crs": "EPSG:4326",
 				"polyline_epsg2227_ftus": [
 					[
-						6041099.5,
-						2123943.0
+						6041099.312,
+						2123943.066
 					],
 					[
-						6045137.0,
-						2123574.25
+						6045137.167,
+						2123574.247
 					],
 					[
-						6048423.5,
-						2123183.75
+						6048423.489,
+						2123183.875
 					],
 					[
-						6052540.0,
-						2122377.75
+						6052539.956,
+						2122377.648
 					],
 					[
-						6057371.5,
-						2122724.0
+						6057371.61,
+						2122724.098
+					]
+				],
+				"polyline_epsg26943_m": [
+					[
+						1841330.753,
+						647379.141
+					],
+					[
+						1842561.494,
+						647266.725
+					],
+					[
+						1843563.167,
+						647147.739
+					],
+					[
+						1844817.868,
+						646902.001
+					],
+					[
+						1846290.559,
+						647007.599
 					]
 				],
 				"polyline_wgs84": [
@@ -6007,6 +7294,7 @@
 						-122.2458
 					]
 				],
+				"reference_metric_crs": "EPSG:26943",
 				"reference_municipal_crs": "EPSG:2227"
 			}
 		},
@@ -6040,20 +7328,38 @@
 				"crs": "EPSG:4326",
 				"polyline_epsg2227_ftus": [
 					[
-						6035861.5,
-						2119055.0
+						6035861.401,
+						2119055.02
 					],
 					[
-						6041119.0,
-						2118953.25
+						6041118.8,
+						2118953.275
 					],
 					[
-						6044837.0,
+						6044837.205,
 						2119974.5
 					],
 					[
-						6049142.5,
-						2118435.75
+						6049142.47,
+						2118435.779
+					]
+				],
+				"polyline_epsg26943_m": [
+					[
+						1839734.234,
+						645889.262
+					],
+					[
+						1841336.693,
+						645858.25
+					],
+					[
+						1842470.065,
+						646169.52
+					],
+					[
+						1843782.312,
+						645700.517
 					]
 				],
 				"polyline_wgs84": [
@@ -6074,6 +7380,7 @@
 						-122.274
 					]
 				],
+				"reference_metric_crs": "EPSG:26943",
 				"reference_municipal_crs": "EPSG:2227"
 			}
 		},
@@ -6111,24 +7418,46 @@
 				"crs": "EPSG:4326",
 				"polyline_epsg2227_ftus": [
 					[
-						6053122.0,
-						2117996.5
+						6053122.091,
+						2117996.438
 					],
 					[
-						6058621.0,
-						2115344.25
+						6058621.162,
+						2115344.257
 					],
 					[
-						6063293.0,
-						2110086.25
+						6063292.866,
+						2110086.333
 					],
 					[
-						6072517.5,
-						2100704.25
+						6072517.66,
+						2100704.144
 					],
 					[
-						6079916.5,
-						2094016.13
+						6079916.663,
+						2094016.185
+					]
+				],
+				"polyline_epsg26943_m": [
+					[
+						1844995.303,
+						645566.605
+					],
+					[
+						1846671.423,
+						644758.219
+					],
+					[
+						1848095.362,
+						643155.6
+					],
+					[
+						1850907.085,
+						640295.904
+					],
+					[
+						1853162.305,
+						638257.41
 					]
 				],
 				"polyline_wgs84": [
@@ -6153,6 +7482,7 @@
 						-122.166
 					]
 				],
+				"reference_metric_crs": "EPSG:26943",
 				"reference_municipal_crs": "EPSG:2227"
 			}
 		},
@@ -6190,24 +7520,46 @@
 				"crs": "EPSG:4326",
 				"polyline_epsg2227_ftus": [
 					[
-						6061376.5,
-						2148306.0
+						6061376.421,
+						2148305.928
 					],
 					[
-						6066802.0,
-						2135951.75
+						6066801.783,
+						2135951.852
 					],
 					[
-						6076801.5,
-						2129943.5
+						6076801.345,
+						2129943.592
 					],
 					[
-						6080461.0,
-						2122958.75
+						6080460.844,
+						2122958.717
 					],
 					[
-						6088337.5,
-						2112440.5
+						6088337.481,
+						2112440.548
+					]
+				],
+				"polyline_epsg26943_m": [
+					[
+						1847511.228,
+						654804.956
+					],
+					[
+						1849164.882,
+						651039.426
+					],
+					[
+						1852212.754,
+						649208.105
+					],
+					[
+						1853328.172,
+						647079.111
+					],
+					[
+						1855728.976,
+						643873.167
 					]
 				],
 				"polyline_wgs84": [
@@ -6232,38 +7584,36 @@
 						-122.138
 					]
 				],
+				"reference_metric_crs": "EPSG:26943",
 				"reference_municipal_crs": "EPSG:2227"
 			}
 		}
 	],
-	"schema_version": "1.0.0",
+	"schema_version": "1.1.0",
 	"unresolved_decisions": [
 		{
-			"id": "DECISION_M1_PROTOTYPE_ANCHOR",
-			"options": [
-				"Candidate A (M1 Provisional Origin): Downtown Civic Core / 14th & Broadway (37.8045 N, -122.2714 W).",
-				"Candidate B: Uptown / Grand Ave & Telegraph-Broadway (~37.8115 N, -122.2680 W), aligning with 'GRAND AVE', 'TELEGRAPH SUITS', 'ADAMS CORNER' labels."
-			],
-			"status": "provisional_awaiting_owner_approval",
-			"title": "Exact Real-World Block Placement of Phase 3 Block_0_0 ('1929 GAME ST.')"
-		},
-		{
-			"id": "DECISION_M1_MACRO_COMPRESSION_RATIO",
-			"notes": "1:4 (0.25) isotropic macro scale preserves coastline/street angles cleanly while keeping 120m playable blocks at 1:1 human scale.",
-			"status": "provisional_awaiting_owner_approval",
-			"title": "Confirm Horizontal Compression Scale (0.25 vs 0.30/0.333) & Block-Folding Rule"
-		},
-		{
-			"id": "DECISION_M1_MUNICIPAL_DATASET_INGEST",
-			"notes": "Census TIGER & USGS 3DEP/GNIS are 17 U.S.C. 105 public domain. ArcGIS REST / OakDOT layers in EPSG:2227 vary per portal dataset and require license verification before shipping raw vectors.",
+			"id": "DECISION_M2_MUNICIPAL_DATASET_INGEST",
+			"notes": "Municipal datasets remain strictly reference-only until specific dataset license/reuse clearance is verified.",
 			"status": "open_before_m2_road_ingest",
 			"title": "Per-Dataset Commercial Redistribution Audit Before Ingesting Raw ArcGIS / OakDOT Layers"
 		},
 		{
 			"id": "DECISION_M2_CONTAINMENT_BOUNDS_UPDATE",
-			"notes": "Protected Phase 3 M3/M4 files stay untouched in M1; M2 multi-block expansion requires widening player bounds beyond [-59.5..59.5].",
-			"status": "deferred_to_m2_protected_system_change",
-			"title": "Authorizing M2 Expansion of PlayerKinematics._enforce_block_containment() & WorldBoundaryWalls"
+			"notes": "Protected Phase 3 M3/M4 files remain untouched in M1; M2 multi-block expansion will widen player containment across connected 120m blocks.",
+			"status": "authorized_for_m2_only",
+			"title": "Controlled M2 Expansion of PlayerKinematics._enforce_block_containment() & WorldBoundaryWalls"
+		},
+		{
+			"id": "DECISION_M2_DATUM_EPOCH_ALIGNMENT",
+			"notes": "M1 generalized boundaries are tolerant to ~1.4 m East Bay realization offset; M2+ precise road/DEM alignment must apply NGS HTDP, NADCON 5.0, or Helmert parameters.",
+			"status": "open_before_m2_precision_ingest",
+			"title": "Survey-Grade NAD83 (EPSG:4269) <-> WGS84 (EPSG:4326) Epoch Alignment for M2+ LiDAR/Vector Ingest"
+		},
+		{
+			"id": "DECISION_M2_BLOCK_CONSOLIDATION_TABLE",
+			"notes": "Formalize how 3-4 historic Oakland blocks fold into each 1:1 120m x 120m cell along compressed 0.25 macro routes.",
+			"status": "open_for_m2_architecture",
+			"title": "Downtown-to-Waterfront Block Folding Mapping on 120m Lattice (M2 Street Network)"
 		}
 	]
 }

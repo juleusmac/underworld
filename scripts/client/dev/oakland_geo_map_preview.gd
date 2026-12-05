@@ -5,7 +5,7 @@ extends Control
 ## Lake Merritt Hydrography, Game Neighborhood Registry, Initial Playable Boundary,
 ## Major Corridors, Official Landmarks, and Block_0_0 Prototype Anchor) in gl_compatibility.
 
-@export var view_mode: String = "full_city" # "full_city" or "initial_playable"
+@export var view_mode: String = "full_city" # "full_city", "initial_playable", "nw_coverage", "temescal_boundary", or "origin_block_0_0"
 
 var _world_map: OaklandWorldMap = null
 var _font: Font = null
@@ -30,12 +30,27 @@ func _unhandled_input(event: InputEvent) -> void:
 			set_view_mode("full_city")
 		elif k.keycode == KEY_2:
 			set_view_mode("initial_playable")
+		elif k.keycode == KEY_3:
+			set_view_mode("nw_coverage")
+		elif k.keycode == KEY_4:
+			set_view_mode("temescal_boundary")
+		elif k.keycode == KEY_5:
+			set_view_mode("origin_block_0_0")
 
 
 func _get_viewport_world_bounds() -> Rect2:
 	if view_mode == "initial_playable":
 		# Focus tightly on West Oakland <-> Downtown <-> Lake Merritt <-> Jack London
 		return Rect2(Vector2(-820.0, -470.0), Vector2(1580.0, 920.0))
+	elif view_mode == "nw_coverage":
+		# Close-up on fixed NW Port of Oakland / West Oakland Prescott & Acorn / Emeryville border
+		return Rect2(Vector2(-1080.0, -780.0), Vector2(1050.0, 760.0))
+	elif view_mode == "temescal_boundary":
+		# Close-up on fixed Temescal / Hoover-Foster / Acorn / Emeryville outer border
+		return Rect2(Vector2(-620.0, -1350.0), Vector2(1080.0, 920.0))
+	elif view_mode == "origin_block_0_0":
+		# Close-up on Downtown Civic Core origin (Candidate A) & 120m Block_0_0 lattice sockets
+		return Rect2(Vector2(-260.0, -210.0), Vector2(520.0, 420.0))
 	# Full city footprint + small padding for scale bar & legend
 	return Rect2(Vector2(-2350.0, -2550.0), Vector2(5400.0, 5600.0))
 
@@ -142,6 +157,20 @@ func _draw() -> void:
 	draw_colored_polygon(b_scr, Color(0.95, 0.75, 0.24, 0.45))
 	_draw_closed_outline(b_scr, Color(1.0, 0.88, 0.40), 2.4)
 
+	if view_mode == "origin_block_0_0":
+		# Draw 120m block grid overlay + Block_0_0 seam sockets for transition clarity
+		for gx: int in range(-2, 3):
+			var lx := float(gx) * 120.0 - 60.0
+			draw_line(_world_to_screen(lx, -240.0, world_rect, map_area), _world_to_screen(lx, 240.0, world_rect, map_area), Color(0.50, 0.54, 0.62, 0.35), 1.0)
+			draw_line(_world_to_screen(-240.0, lx, world_rect, map_area), _world_to_screen(240.0, lx, world_rect, map_area), Color(0.50, 0.54, 0.62, 0.35), 1.0)
+		for sock_pos: Array in [[0.0, -60.0, "N (0,-60)"], [0.0, 60.0, "S (0,+60)"], [-60.0, 0.0, "W (-60,0)"], [60.0, 0.0, "E (+60,0)"]]:
+			var sp := _world_to_screen(float(sock_pos[0]), float(sock_pos[1]), world_rect, map_area)
+			draw_circle(sp, 5.0, Color(0.32, 0.88, 0.55))
+			if _font != null:
+				draw_string(_font, sp + Vector2(8.0, 4.0), String(sock_pos[2]), HORIZONTAL_ALIGNMENT_LEFT, 120.0, 10, Color(0.65, 0.98, 0.78))
+		var op := _world_to_screen(0.0, 0.0, world_rect, map_area)
+		draw_circle(op, 6.0, Color(1.0, 0.35, 0.30))
+
 	# 7. Neighborhood & Enclave Labels (clip cleanly to map_area bounds, avoid label clutter)
 	if _font != null:
 		for nb: Dictionary in reg.get_all_neighborhoods():
@@ -151,18 +180,61 @@ func _draw() -> void:
 				continue
 			if view_mode == "full_city" and is_init and nid != "downtown_civic_core" and nid != "west_oakland_prescott" and nid != "lakeshore_grand_lake":
 				continue
+			if view_mode == "nw_coverage" and nid not in ["port_of_oakland", "west_oakland_prescott", "west_oakland_acorn_mcclymonds", "hoover_foster_pill_hill", "jack_london_waterfront"]:
+				continue
+			if view_mode == "temescal_boundary" and nid not in ["temescal_north_oakland", "hoover_foster_pill_hill", "west_oakland_acorn_mcclymonds", "rockridge_piedmont_ave"]:
+				continue
+			if view_mode == "origin_block_0_0" and nid != "downtown_civic_core":
+				continue
 			var c_xz: Array = (nb["game_geometry"] as Dictionary)["centroid_world_xz"]
 			var pt := _world_to_screen(float(c_xz[0]), float(c_xz[1]), world_rect, map_area)
 			if map_area.grow(-24.0).has_point(pt):
 				var short_name := nid.replace("_", " ").to_upper()
+				var lbl_off := Vector2(-54.0, -10.0 if is_init and view_mode == "initial_playable" else 4.0)
 				if view_mode == "full_city":
 					if nid == "downtown_civic_core":
-						short_name = "DOWNTOWN CORE"
+						short_name = "DOWNTOWN"
+						lbl_off = Vector2(-36.0, 26.0)
 					elif nid == "west_oakland_prescott":
 						short_name = "WEST OAKLAND"
+						lbl_off = Vector2(-115.0, 22.0)
 					elif nid == "lakeshore_grand_lake":
-						short_name = "LAKE MERRITT CORE"
-				draw_string(_font, pt + Vector2(-54.0, -10.0 if is_init and view_mode == "initial_playable" else 4.0), short_name, HORIZONTAL_ALIGNMENT_LEFT, 150.0, 10, Color(0.97, 0.94, 0.86) if is_init else Color(0.70, 0.74, 0.80))
+						short_name = "LAKE MERRITT"
+						lbl_off = Vector2(-15.0, -18.0)
+					elif nid == "hoover_foster_pill_hill":
+						short_name = "HOOVER-FOSTER"
+						lbl_off = Vector2(-95.0, -6.0)
+					elif nid == "glenview_dimond_laurel":
+						short_name = "GLENVIEW / DIMOND"
+						lbl_off = Vector2(-8.0, 14.0)
+					elif nid == "rockridge_piedmont_ave":
+						short_name = "ROCKRIDGE"
+						lbl_off = Vector2(-30.0, -4.0)
+				elif view_mode == "initial_playable":
+					if nid == "downtown_civic_core":
+						lbl_off = Vector2(-58.0, -34.0)
+					elif nid == "west_oakland_prescott":
+						lbl_off = Vector2(-72.0, 20.0)
+					elif nid == "old_oakland_chinatown":
+						lbl_off = Vector2(-95.0, -12.0)
+					elif nid == "cleveland_heights_eastlake":
+						lbl_off = Vector2(-28.0, -10.0)
+				elif view_mode == "origin_block_0_0":
+					pt = _world_to_screen(-135.0, -82.0, world_rect, map_area)
+					short_name = "DOWNTOWN CIVIC CORE (HOST DISTRICT)"
+					lbl_off = Vector2(0.0, 0.0)
+				draw_string(_font, pt + lbl_off, short_name, HORIZONTAL_ALIGNMENT_LEFT, 240.0, 10, Color(0.97, 0.94, 0.86) if is_init else Color(0.70, 0.74, 0.80))
+
+		if view_mode == "nw_coverage":
+			for vpt: Array in [[-354.462, -582.712, "EMERY_SOUTH_W"], [-369.874, -246.959, "MANDELA_W_GRAND"], [-678.101, -269.158, "PRESCOTT_NW"], [-684.706, -665.957, "EMERY_SW_BAY"]]:
+				var vp_scr := _world_to_screen(float(vpt[0]), float(vpt[1]), world_rect, map_area)
+				draw_circle(vp_scr, 4.5, Color(0.32, 0.92, 0.62))
+				draw_string(_font, vp_scr + Vector2(8.0, 4.0), String(vpt[2]), HORIZONTAL_ALIGNMENT_LEFT, 160.0, 10, Color(0.72, 0.98, 0.80))
+		elif view_mode == "temescal_boundary":
+			for vpt: Array in [[-178.332, -1212.596, "EMERY_NORTH_BERK"], [-96.872, -610.460, "EMERY_SAN_PABLO"], [-354.462, -582.712, "EMERY_SOUTH_W"], [-101.269, -541.076, "I980_MACARTHUR"]]:
+				var vp_scr := _world_to_screen(float(vpt[0]), float(vpt[1]), world_rect, map_area)
+				draw_circle(vp_scr, 4.5, Color(0.32, 0.92, 0.62))
+				draw_string(_font, vp_scr + Vector2(8.0, 4.0), String(vpt[2]), HORIZONTAL_ALIGNMENT_LEFT, 160.0, 10, Color(0.72, 0.98, 0.80))
 
 		if not pied.is_empty():
 			var pc: Array = (pied["game_geometry"] as Dictionary)["centroid_world_xz"]
@@ -177,23 +249,32 @@ func _draw() -> void:
 			if map_area.grow(-20.0).has_point(lpt) and view_mode == "initial_playable":
 				draw_string(_font, lpt + Vector2(-38.0, -12.0), "LAKE MERRITT", HORIZONTAL_ALIGNMENT_LEFT, 120.0, 11, Color(0.68, 0.88, 1.0))
 
-		# Draw official landmarks cleanly on zoomed view (staggered vertically to minimize overlap)
-		if view_mode == "initial_playable":
+		# Draw official landmarks cleanly on zoomed & origin views (staggered vertically to minimize overlap)
+		if view_mode == "initial_playable" or view_mode == "origin_block_0_0":
 			var lms := _world_map.get_landmarks()
 			for idx: int in range(lms.size()):
 				var lm: Dictionary = lms[idx] as Dictionary
+				var lm_id := String(lm["id"])
+				if view_mode == "origin_block_0_0" and lm_id == "lm_lake_merritt_gnis":
+					continue
 				var wp: Array = (lm["game_geometry"] as Dictionary)["world_pos"]
 				var lp := _world_to_screen(float(wp[0]), float(wp[2]), world_rect, map_area)
 				if map_area.grow(-18.0).has_point(lp):
 					draw_circle(lp, 3.8, Color(0.98, 0.82, 0.30))
+					var x_off := 6.0
 					var y_off := -4.0 if (idx % 2 == 0) else 12.0
-					if String(lm["id"]) == "lm_12th_bart":
+					if lm_id == "lm_12th_bart":
 						y_off = 14.0
-					elif String(lm["id"]) == "lm_fox_theater":
+					elif lm_id == "lm_fox_theater":
 						y_off = 13.0
-					elif String(lm["id"]) == "lm_lake_merritt_bart":
+					elif lm_id == "lm_lake_merritt_bart":
 						y_off = 13.0
-					draw_string(_font, lp + Vector2(6.0, y_off), String(lm["name"]), HORIZONTAL_ALIGNMENT_LEFT, 180.0, 10, Color(0.98, 0.92, 0.72))
+					elif lm_id == "lm_city_hall":
+						y_off = -10.0
+					elif lm_id == "lm_omca":
+						x_off = -150.0
+						y_off = -10.0
+					draw_string(_font, lp + Vector2(x_off, y_off), String(lm["name"]), HORIZONTAL_ALIGNMENT_LEFT, 190.0, 10, Color(0.98, 0.92, 0.72))
 
 		# Mask right sidebar & bottom gutter cleanly so clipped geometry never bleeds behind legend
 		draw_rect(Rect2(map_area.position.x + map_area.size.x + 1.0, 0.0, vp_size.x - (map_area.position.x + map_area.size.x), vp_size.y), Color(0.055, 0.068, 0.088), true)
@@ -208,30 +289,39 @@ func _draw() -> void:
 		draw_string(_font, c_pos + Vector2(-14, -20), "N (-Z)", HORIZONTAL_ALIGNMENT_LEFT, 48.0, 10, Color(0.95, 0.78, 0.30))
 		draw_string(_font, c_pos + Vector2(16, 4), "E", HORIZONTAL_ALIGNMENT_LEFT, 24.0, 10, Color(0.75, 0.78, 0.82))
 
-		var bar_world_m := 1000.0 if view_mode == "full_city" else 250.0
+		var bar_world_m := 1000.0 if view_mode == "full_city" else (120.0 if view_mode == "origin_block_0_0" else 250.0)
 		var p_start := _world_to_screen(0.0, 0.0, world_rect, map_area)
 		var p_end := _world_to_screen(bar_world_m, 0.0, world_rect, map_area)
 		var bar_px := maxf(24.0, absf(p_end.x - p_start.x))
 		var bar_orig := Vector2(map_area.position.x + 22.0, map_area.position.y + map_area.size.y - 24.0)
 		draw_line(bar_orig, bar_orig + Vector2(bar_px, 0), Color(0.95, 0.78, 0.30), 3.0)
-		draw_string(_font, bar_orig + Vector2(0, -8.0), "%d m world (%d km real @ 1:4)" % [int(bar_world_m), int(bar_world_m * 4.0 / 1000.0)] if bar_world_m >= 250.0 else "%d m world" % int(bar_world_m), HORIZONTAL_ALIGNMENT_LEFT, 260.0, 11, Color(0.95, 0.86, 0.60))
+		var bar_label := "%d m world (%d km real @ 1:4)" % [int(bar_world_m), int(bar_world_m * 4.0 / 1000.0)] if bar_world_m >= 250.0 else "120 m = 1 Block (1:1 streets / 480 m real macro)"
+		draw_string(_font, bar_orig + Vector2(0, -8.0), bar_label, HORIZONTAL_ALIGNMENT_LEFT, 340.0, 11, Color(0.95, 0.86, 0.60))
 
 		# Header Bar & Legend Sidebar
-		var mode_title := "FULL OAKLAND GEOGRAPHIC FOUNDATION" if view_mode == "full_city" else "INITIAL PLAYABLE REGION (WEST OAKLAND - DOWNTOWN - LAKE MERRITT)"
+		var mode_titles := {
+			"full_city": "FULL OAKLAND GEOGRAPHIC FOUNDATION (MODERN ERA)",
+			"initial_playable": "INITIAL PLAYABLE REGION (WEST OAKLAND - DOWNTOWN - LAKE MERRITT)",
+			"nw_coverage": "NW COVERAGE FIX (PORT ARMY BASE / MANDELA / W GRAND)",
+			"temescal_boundary": "TEMESCAL OUTER BORDER FIX (EMERYVILLE LINE ALIGNMENT)",
+			"origin_block_0_0": "ORIGIN ANCHOR (CANDIDATE A) & 120M BLOCK_0_0 SEAMS"
+		}
+		var mode_title := String(mode_titles.get(view_mode, "OAKLAND GEOGRAPHIC PREVIEW"))
 		draw_string(_font, Vector2(24.0, 32.0), "1929 GAME ST. — PHASE 4 M1: %s" % mode_title, HORIZONTAL_ALIGNMENT_LEFT, -1, 18, Color(0.95, 0.78, 0.30))
 
 		var side_x := vp_size.x - 320.0
-		var y := 70.0
+		var y := 66.0
 		for line: String in [
 			"GEOGRAPHIC SPEC SUMMARY",
-			"Source CRS: EPSG:4326 / EPSG:2227 (ftUS)",
+			"Era: Modern-Day ('1929' Brand Only)",
+			"Source CRS: EPSG:4326 / 4269 / 26943 / 2227",
 			"Vertical Datum: USGS 3DEP NAVD88 (m)",
-			"World Origin (0,0,0): City Hall Core",
-			"   37.8045 N, -122.2714 W (13m NAVD88)",
+			"Anchor (LOCKED): Candidate A Civic Core",
+			"   37.8045 N, -122.2714 W (13m) -> (0,0,0)",
 			"Axes: +X=East  -Z=North  +Y=Up",
-			"Macro Scale: 1:4 (0.25) Isotropic XZ",
-			"Relief Scale: 1:5 (0.20) Vertical Y",
+			"Macro Scale (LOCKED): 1:4 (0.25) XZ",
 			"Block Lattice: 120m x 120m (1:1 streets)",
+			"Mosaic Gaps / Residual: 0 gaps / 0.0 m2",
 			"",
 			"LAYER LEGEND",
 			"[GOLD] Initial Playable (9 Districts)",
@@ -242,8 +332,8 @@ func _draw() -> void:
 			"[AMBER LINE] Freeway Corridors",
 			"[WHITE LINE] Major Surface Arterials",
 			"",
-			"Keys: [1] Full City  [2] Playable Core"
+			"Keys: [1] City [2] Core [3] NW [4] Tem [5] 0_0"
 		]:
 			var col := Color(0.94, 0.78, 0.32) if (line.ends_with("SUMMARY") or line.ends_with("LEGEND")) else Color(0.84, 0.86, 0.89)
-			draw_string(_font, Vector2(side_x, y), line, HORIZONTAL_ALIGNMENT_LEFT, 300.0, 12, col)
-			y += 24.0
+			draw_string(_font, Vector2(side_x, y), line, HORIZONTAL_ALIGNMENT_LEFT, 305.0, 11, col)
+			y += 23.0

@@ -4,9 +4,9 @@ extends RefCounted
 ## Pure shared specification — zero rendering, UI, or SQLite dependencies.
 ##
 ## Design guarantees:
-## - Preserves source_geometry (EPSG:4326 / EPSG:2227 / NAVD88) distinctly from game_geometry.
+## - Preserves source_geometry (EPSG:4326 / EPSG:4269 / EPSG:2227 / EPSG:26943 / NAVD88) distinctly from game_geometry.
 ## - Every game neighborhood references an existing planning_area_id from Layer 2.
-## - Enforces required profile schemas without baking invented negative social/criminal labels.
+## - Enforces mutual adjacency symmetry and modern-day contemporary world setting without stigma tags.
 
 const REQUIRED_NEIGHBORHOOD_FIELDS: Array[String] = [
 	"id",
@@ -154,8 +154,8 @@ func load_from_arrays(planning_areas_arr: Array, neighborhoods_arr: Array) -> Di
 
 		var sg: Dictionary = nb["source_geometry"] as Dictionary
 		var gg: Dictionary = nb["game_geometry"] as Dictionary
-		if String(sg.get("crs", "")).is_empty() or String(gg.get("crs", "")).is_empty():
-			return {"ok": false, "code": "ERR_MISSING_CRS_METADATA", "error": "Neighborhood '%s' must label source and game CRS separately." % nid}
+		if String(sg.get("crs", "")).is_empty() or String(sg.get("reference_metric_crs", "")).is_empty() or String(gg.get("crs", "")).is_empty():
+			return {"ok": false, "code": "ERR_MISSING_CRS_METADATA", "error": "Neighborhood '%s' must label source (including EPSG:26943) and game CRS separately." % nid}
 
 		var wpoly: Array = gg.get("polygon_world_xz", []) as Array
 		if wpoly.size() < 3 or polygon_self_intersects(wpoly) or absf(polygon_signed_area(wpoly)) < 1.0:
@@ -164,13 +164,16 @@ func load_from_arrays(planning_areas_arr: Array, neighborhoods_arr: Array) -> Di
 		_neighborhoods[nid] = nb.duplicate(true)
 		_neighborhood_order.append(nid)
 
-	# Verify mutual adjacency targets exist cleanly
+	# Verify mutual adjacency targets exist AND form a symmetric undirected graph
 	for nid: String in _neighborhood_order:
 		var adj: Array = (_neighborhoods[nid] as Dictionary).get("adjacent_neighborhood_ids", []) as Array
 		for target_var: Variant in adj:
 			var target_id := String(target_var)
 			if not _neighborhoods.has(target_id):
 				return {"ok": false, "code": "ERR_DANGLING_ADJACENCY", "error": "Neighborhood '%s' cites missing neighbor '%s'." % [nid, target_id]}
+			var rev_adj: Array = (_neighborhoods[target_id] as Dictionary).get("adjacent_neighborhood_ids", []) as Array
+			if not rev_adj.has(nid):
+				return {"ok": false, "code": "ERR_ASYMMETRIC_ADJACENCY", "error": "Neighborhood adjacency '%s' -> '%s' is missing symmetric reverse entry." % [nid, target_id]}
 
 	return {"ok": true, "planning_area_count": _planning_area_order.size(), "neighborhood_count": _neighborhood_order.size()}
 
@@ -264,32 +267,36 @@ func find_neighborhood_at_wgs84(lat_deg: float, lon_deg: float) -> Dictionary:
 	return find_neighborhood_at_world_xz(world_xz)
 
 
-func verify_initial_region_connectivity() -> Dictionary:
-	var initial := get_initial_playable_neighborhoods()
-	if initial.is_empty():
-		return {"ok": false, "error": "No initial playable neighborhoods registered."}
-	var initial_set: Dictionary = {}
-	for nb: Dictionary in initial:
-		initial_set[String(nb["id"])] = true
+func verify_region_connectivity(initial_only: bool = true) -> Dictionary:
+	var subset := get_initial_playable_neighborhoods() if initial_only else get_all_neighborhoods()
+	if subset.is_empty():
+		return {"ok": false, "error": "No neighborhoods found for connectivity check."}
+	var target_set: Dictionary = {}
+	for nb: Dictionary in subset:
+		target_set[String(nb["id"])] = true
 
-	var start_id := String(initial[0]["id"])
+	var start_id := String(subset[0]["id"])
 	var visited: Dictionary = {start_id: true}
 	var queue: Array[String] = [start_id]
 	while not queue.is_empty():
 		var cur: String = queue.pop_front()
 		for next_id: String in get_adjacent_neighborhoods(cur):
-			if initial_set.has(next_id) and not visited.has(next_id):
+			if target_set.has(next_id) and not visited.has(next_id):
 				visited[next_id] = true
 				queue.append(next_id)
 
 	var unreachable: Array[String] = []
-	for k: Variant in initial_set.keys():
+	for k: Variant in target_set.keys():
 		if not visited.has(k):
 			unreachable.append(String(k))
 
 	return {
 		"ok": unreachable.is_empty(),
 		"connected_count": visited.size(),
-		"expected_count": initial_set.size(),
+		"expected_count": target_set.size(),
 		"unreachable_ids": unreachable
 	}
+
+
+func verify_initial_region_connectivity() -> Dictionary:
+	return verify_region_connectivity(true)

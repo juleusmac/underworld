@@ -39,6 +39,7 @@ func load_from_path(res_path: String = DEFAULT_GEOGRAPHY_DATA_PATH) -> Dictionar
 		"schema_version",
 		"projection",
 		"data_sources_and_licensing",
+		"era_and_setting_policy",
 		"layer_1_official_municipal_boundary",
 		"layer_2_official_planning_areas",
 		"layer_3_game_neighborhood_registry"
@@ -140,6 +141,19 @@ func get_unresolved_decisions() -> Array:
 	return (_raw_doc.get("unresolved_decisions", []) as Array).duplicate(true)
 
 
+func get_owner_locked_decisions() -> Array:
+	return (_raw_doc.get("owner_locked_decisions", []) as Array).duplicate(true)
+
+
+func get_era_and_setting_policy() -> Dictionary:
+	return (_raw_doc.get("era_and_setting_policy", {}) as Dictionary).duplicate(true)
+
+
+func get_area_accounting() -> Dictionary:
+	var l1: Dictionary = _raw_doc.get("layer_1_official_municipal_boundary", {}) as Dictionary
+	return (l1.get("area_accounting", {}) as Dictionary).duplicate(true)
+
+
 func is_point_in_piedmont_enclave(world_xz: Vector2) -> bool:
 	var p := get_piedmont_enclave()
 	if p.is_empty():
@@ -170,26 +184,55 @@ func is_point_in_initial_playable_region(world_xz: Vector2) -> bool:
 	return bool(nb.get("in_initial_playable_region", false))
 
 
-func validate_full_map_integrity() -> Dictionary:
+static func _quantized_edge_key(a: Vector2, b: Vector2) -> String:
+	var ax := roundi(a.x * 1000.0)
+	var az := roundi(a.y * 1000.0)
+	var bx := roundi(b.x * 1000.0)
+	var bz := roundi(b.y * 1000.0)
+	var ka := "%d,%d" % [ax, az]
+	var kb := "%d,%d" % [bx, bz]
+	return "%s|%s" % [ka, kb] if ka <= kb else "%s|%s" % [kb, ka]
+
+
+func validate_full_map_integrity(grid_resolution: int = 128) -> Dictionary:
 	if not _loaded:
 		return {"ok": false, "code": "ERR_NOT_LOADED", "error": _last_error}
 
-	var conn := _registry.verify_initial_region_connectivity()
-	if not conn.get("ok", false):
-		return {"ok": false, "code": "ERR_DISCONNECTED_INITIAL_REGION", "error": "Initial playable region is disconnected: %s" % [conn.get("unreachable_ids", [])]}
+	var era_policy := get_era_and_setting_policy()
+	if String(era_policy.get("era", "")) != OaklandGeoProjection.WORLD_ERA:
+		return {"ok": false, "code": "ERR_INVALID_WORLD_ERA", "error": "Phase 4 world era must be locked to modern_day_contemporary."}
 
-	# Verify pairwise zero interior overlap across ALL game neighborhoods + Piedmont enclave + Lake Merritt
+	var conn_init := _registry.verify_region_connectivity(true)
+	if not conn_init.get("ok", false):
+		return {"ok": false, "code": "ERR_DISCONNECTED_INITIAL_REGION", "error": "Initial playable region is disconnected: %s" % [conn_init.get("unreachable_ids", [])]}
+
+	var conn_all := _registry.verify_region_connectivity(false)
+	if not conn_all.get("ok", false):
+		return {"ok": false, "code": "ERR_DISCONNECTED_CITYWIDE_GRAPH", "error": "Full 20-district adjacency graph is disconnected: %s" % [conn_all.get("unreachable_ids", [])]}
+
+	# Gather all 22 mosaic parts (20 districts + Piedmont enclave + Lake Merritt lagoon)
 	var entries: Array[Dictionary] = []
+	var sum_districts_world_m2: float = 0.0
 	for nb: Dictionary in _registry.get_all_neighborhoods():
 		var gg: Dictionary = nb["game_geometry"] as Dictionary
-		entries.append({"id": String(nb["id"]), "poly": gg["polygon_world_xz"]})
+		var wpoly: Array = gg["polygon_world_xz"] as Array
+		sum_districts_world_m2 += absf(OaklandNeighborhoodRegistry.polygon_signed_area(wpoly))
+		entries.append({"id": String(nb["id"]), "poly": wpoly})
 	var pied := get_piedmont_enclave()
-	if not pied.is_empty():
-		entries.append({"id": "city_of_piedmont", "poly": (pied["game_geometry"] as Dictionary)["polygon_world_xz"]})
-	var lake := get_lake_merritt_lagoon()
-	if not lake.is_empty():
-		entries.append({"id": "lake_merritt_lagoon", "poly": (lake["game_geometry"] as Dictionary)["polygon_world_xz"]})
+	if pied.is_empty():
+		return {"ok": false, "code": "ERR_MISSING_PIEDMONT_ENCLAVE", "error": "Missing Piedmont enclave exclusion polygon."}
+	var pied_poly: Array = (pied["game_geometry"] as Dictionary)["polygon_world_xz"] as Array
+	var pied_world_m2 := absf(OaklandNeighborhoodRegistry.polygon_signed_area(pied_poly))
+	entries.append({"id": "city_of_piedmont", "poly": pied_poly})
 
+	var lake := get_lake_merritt_lagoon()
+	if lake.is_empty():
+		return {"ok": false, "code": "ERR_MISSING_LAKE_MERRITT", "error": "Missing Lake Merritt hydrography polygon."}
+	var lake_poly: Array = (lake["game_geometry"] as Dictionary)["polygon_world_xz"] as Array
+	var lake_world_m2 := absf(OaklandNeighborhoodRegistry.polygon_signed_area(lake_poly))
+	entries.append({"id": "lake_merritt_lagoon", "poly": lake_poly})
+
+	# 1. Pairwise non-overlap across all 22 polygons
 	for i: int in range(entries.size()):
 		for j: int in range(i + 1, entries.size()):
 			if OaklandNeighborhoodRegistry.polygons_overlap_interior(entries[i]["poly"], entries[j]["poly"]):
@@ -199,7 +242,111 @@ func validate_full_map_integrity() -> Dictionary:
 					"error": "Polygons '%s' and '%s' overlap." % [entries[i]["id"], entries[j]["id"]]
 				}
 
-	# Verify Block_0_0 spans strictly inside downtown_civic_core
+	# 2. Exact Half-Edge Mosaic Check + Non-Extrusion Outside Municipal Outer Ring
+	var outer := get_city_outer_footprint_xz()
+	var outer_vec := OaklandNeighborhoodRegistry._to_vec2_array(outer)
+	if outer_vec.size() < 3:
+		return {"ok": false, "code": "ERR_MISSING_OUTER_FOOTPRINT", "error": "Invalid municipal outer footprint polygon."}
+	var outer_world_m2 := absf(OaklandNeighborhoodRegistry.polygon_signed_area(outer))
+
+	var outer_edge_set: Dictionary = {}
+	for i: int in range(outer_vec.size()):
+		outer_edge_set[_quantized_edge_key(outer_vec[i], outer_vec[(i + 1) % outer_vec.size()])] = true
+
+	var edge_counts: Dictionary = {}
+	var edge_owners: Dictionary = {}
+	for item: Dictionary in entries:
+		var pts := OaklandNeighborhoodRegistry._to_vec2_array(item["poly"])
+		var centroid := Vector2.ZERO
+		for p: Vector2 in pts:
+			centroid += p
+		centroid /= float(pts.size())
+		for i: int in range(pts.size()):
+			var a := pts[i]
+			var b := pts[(i + 1) % pts.size()]
+			var ek := _quantized_edge_key(a, b)
+			edge_counts[ek] = int(edge_counts.get(ek, 0)) + 1
+			if not edge_owners.has(ek):
+				edge_owners[ek] = []
+			(edge_owners[ek] as Array).append(String(item["id"]))
+			# Check slightly interior-nudged edge midpoint & vertex stay inside municipal outer ring
+			var mid_in := a.lerp(b, 0.5).lerp(centroid, 0.015)
+			var vtx_in := a.lerp(centroid, 0.015)
+			if not OaklandNeighborhoodRegistry.point_in_polygon(mid_in, outer) or not OaklandNeighborhoodRegistry.point_in_polygon(vtx_in, outer):
+				return {
+					"ok": false,
+					"code": "ERR_POLYGON_EXTRUDS_OUTSIDE_OUTER",
+					"error": "Polygon '%s' extends outside Layer 1 municipal boundary near %s." % [item["id"], a]
+				}
+
+	var unmatched_edges := 0
+	for ek: Variant in edge_counts.keys():
+		var expected := 1 if outer_edge_set.has(ek) else 2
+		if int(edge_counts[ek]) != expected:
+			unmatched_edges += 1
+	for ok_edge: Variant in outer_edge_set.keys():
+		if not edge_counts.has(ok_edge):
+			unmatched_edges += 1
+	if unmatched_edges > 0:
+		return {
+			"ok": false,
+			"code": "ERR_INCOMPLETE_MOSAIC_EDGES",
+			"error": "Planar half-edge mosaic check found %d unmatched boundary/interior edges." % unmatched_edges,
+			"unmatched_edge_count": unmatched_edges
+		}
+
+	# 3. Exact Area Conservation Check (world m2)
+	var parts_world_m2 := sum_districts_world_m2 + pied_world_m2 + lake_world_m2
+	var area_residual_world_m2 := absf(outer_world_m2 - parts_world_m2)
+	var area_residual_pct := (area_residual_world_m2 / outer_world_m2) * 100.0
+	if area_residual_world_m2 > 1.0:
+		return {
+			"ok": false,
+			"code": "ERR_AREA_CONSERVATION_MISMATCH",
+			"error": "Area conservation residual %.3f m2 exceeds 1.0 m2 tolerance." % area_residual_world_m2,
+			"area_residual_world_m2": area_residual_world_m2
+		}
+
+	var scale_sq := OaklandGeoProjection.HORIZONTAL_SCALE * OaklandGeoProjection.HORIZONTAL_SCALE
+	var area_real_20_km2 := (sum_districts_world_m2 / scale_sq) / 1000000.0
+	var tiger: Dictionary = get_municipal_boundary_layer().get("census_tiger_metadata", {}) as Dictionary
+	var census_aland_km2 := float(tiger.get("aland_m2", 0)) / 1000000.0
+	var census_total_km2 := float(tiger.get("total_area_m2", float(tiger.get("aland_m2", 0)) + float(tiger.get("awater_m2", 0)))) / 1000000.0
+
+	# 4. Spatial Grid Lookup Regression Check (exercises find_neighborhood_at_world_xz end-to-end)
+	var min_x := outer_vec[0].x
+	var max_x := outer_vec[0].x
+	var min_z := outer_vec[0].y
+	var max_z := outer_vec[0].y
+	for p: Vector2 in outer_vec:
+		min_x = minf(min_x, p.x)
+		max_x = maxf(max_x, p.x)
+		min_z = minf(min_z, p.y)
+		max_z = maxf(max_z, p.y)
+
+	var grid_buildable_pts := 0
+	var grid_uncovered_pts := 0
+	for ix: int in range(grid_resolution):
+		var px := min_x + (max_x - min_x) * (float(ix) + 0.5) / float(grid_resolution)
+		for iz: int in range(grid_resolution):
+			var pz := min_z + (max_z - min_z) * (float(iz) + 0.5) / float(grid_resolution)
+			var pt := Vector2(px, pz)
+			if is_point_in_municipal_oakland(pt) and not is_point_in_lake_merritt(pt):
+				grid_buildable_pts += 1
+				if _registry.find_neighborhood_at_world_xz(pt).is_empty():
+					grid_uncovered_pts += 1
+
+	var grid_uncovered_pct := (float(grid_uncovered_pts) / float(max(1, grid_buildable_pts))) * 100.0
+	if grid_uncovered_pts > 0:
+		return {
+			"ok": false,
+			"code": "ERR_GRID_COVERAGE_GAP",
+			"error": "Grid lookup found %d/%d uncovered municipal points (%.3f%%)." % [grid_uncovered_pts, grid_buildable_pts, grid_uncovered_pct],
+			"grid_uncovered_points": grid_uncovered_pts,
+			"grid_uncovered_pct": grid_uncovered_pct
+		}
+
+	# 5. Verify Block_0_0 spans strictly inside downtown_civic_core
 	var dc := _registry.get_neighborhood("downtown_civic_core")
 	if dc.is_empty():
 		return {"ok": false, "code": "ERR_MISSING_PROTOTYPE_HOST", "error": "Missing downtown_civic_core host neighborhood."}
@@ -219,5 +366,17 @@ func validate_full_map_integrity() -> Dictionary:
 		"ok": true,
 		"neighborhoods": _registry.get_all_neighborhood_ids().size(),
 		"initial_playable": _registry.get_initial_playable_neighborhoods().size(),
-		"planning_areas": get_planning_areas().size()
+		"planning_areas": get_planning_areas().size(),
+		"unmatched_edge_count": unmatched_edges,
+		"area_outer_world_m2": outer_world_m2,
+		"area_parts_world_m2": parts_world_m2,
+		"area_residual_world_m2": area_residual_world_m2,
+		"area_residual_pct": area_residual_pct,
+		"area_real_20_districts_km2": area_real_20_km2,
+		"census_aland_km2": census_aland_km2,
+		"census_total_km2": census_total_km2,
+		"grid_resolution": grid_resolution,
+		"grid_buildable_points": grid_buildable_pts,
+		"grid_uncovered_points": grid_uncovered_pts,
+		"grid_uncovered_pct": grid_uncovered_pct
 	}
