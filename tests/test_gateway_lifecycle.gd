@@ -87,6 +87,13 @@ func _run() -> void:
 	var test_dir := OS.get_user_data_dir().path_join("test_stage3_cp2_gateway_%d" % int(Time.get_unix_time_from_system()))
 	_cleanup_tree(test_dir)
 
+	# 0. Compile-time constant parity with service & city configs (no cross-class const dependency).
+	_assert(GatewayConfig.DEFAULT_PBKDF2_ITERATIONS == GatewayAuthService.DEFAULT_PBKDF2_ITERATIONS, "GatewayConfig.DEFAULT_PBKDF2_ITERATIONS mismatch")
+	_assert(GatewayConfig.DEFAULT_JOIN_TICKET_TTL_SEC == GatewaySessionService.DEFAULT_TICKET_TTL_SECONDS, "GatewayConfig.DEFAULT_JOIN_TICKET_TTL_SEC mismatch")
+	_assert(GatewayConfig.DEFAULT_SESSION_LEASE_TTL_SEC == GatewaySessionService.DEFAULT_LEASE_TTL_SECONDS, "GatewayConfig.DEFAULT_SESSION_LEASE_TTL_SEC mismatch")
+	_assert(CityConfig.DEFAULT_GATEWAY_HOST == GatewayConfig.DEFAULT_LISTEN_HOST, "CityConfig.DEFAULT_GATEWAY_HOST mismatch")
+	_assert(CityConfig.DEFAULT_GATEWAY_PORT == GatewayConfig.DEFAULT_LISTEN_PORT, "CityConfig.DEFAULT_GATEWAY_PORT mismatch")
+
 	# 1. Config validation guardrails.
 	var bad_cfg := GatewayConfig.new()
 	bad_cfg.db_dir = "res://bad_gateway_dir"

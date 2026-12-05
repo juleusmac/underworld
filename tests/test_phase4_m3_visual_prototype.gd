@@ -214,6 +214,8 @@ func _run() -> void:
 		var tf0 := Time.get_ticks_usec()
 		await process_frame
 		frame_samples_ms.append(float(Time.get_ticks_usec() - tf0) / 1000.0)
+	# Ensure deterministic physics travel regardless of high uncapped GPU FPS (e.g. 125+ FPS)
+	await _step_physics(25)
 	Input.action_release("sprint")
 	Input.action_release("move_forward")
 	await _step_physics(5)
