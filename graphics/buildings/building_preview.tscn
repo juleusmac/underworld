@@ -1,0 +1,11 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="PackedScene" path="res://graphics/buildings/downtown_oakland.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://graphics/buildings/west_oakland_residential.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://graphics/buildings/lake_merritt_apartment.tscn" id="3"]
+
+[node name="BuildingPreview" type="Node3D"]
+
+[node name="Downtown" parent="." instance=ExtResource("1")]
+[node name="WestOakland" parent="." instance=ExtResource("2")]
+[node name="LakeMerritt" parent="." instance=ExtResource("3")]
