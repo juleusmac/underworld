@@ -1,22 +1,31 @@
-[gd_scene load_steps=1 format=3]
+[gd_scene load_steps=3 format=3]
+
+[sub_resource type="BoxMesh" id="BoxMesh_1"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_1"]
 
 [node name="DowntownOakland" type="Node3D"]
 
 [node name="Base" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.5, 0)
-mesh = null
+mesh = SubResource("BoxMesh_1")
+
 [node name="Facade" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, 0.05)
-mesh = null
+mesh = SubResource("BoxMesh_1")
+
 [node name="Windows" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.5, 0.12)
-mesh = null
+mesh = SubResource("BoxMesh_1")
+
 [node name="Entrance" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.75, 0.15)
-mesh = null
+mesh = SubResource("BoxMesh_1")
+
 [node name="Roofline" type="MeshInstance3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 7.5, 0)
-mesh = null
+mesh = SubResource("BoxMesh_1")
+
 [node name="Collision" type="StaticBody3D" parent="."]
 [node name="Shape" type="CollisionShape3D" parent="Collision"]
-shape = null
+shape = SubResource("BoxShape3D_1")
