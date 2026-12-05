@@ -443,20 +443,26 @@ func _run() -> void:
 	_assert(_wait_city_online(gw_port, "shard_01", "chicago", chi_p2), "Chicago recovery restart failed.")
 
 	# T6a. Destination (Chicago OS) crashes mid-transfer -> Source (Oakland OS) restores session via abort_transfer!
-	var xfer_dest_crash := c_drop.transfer_city(char_id, "chicago")
-	_assert(xfer_dest_crash.get("ok", false), "Transfer before Chicago crash failed.")
+	# Close T5's TCP-only client and spawn a fresh client right before T6a so unrelated Chicago restart delays
+	# cannot expire the 20s PENDING_BIND token before T6a begins.
+	c_drop.leave_city(char_id)
+	c_drop.disconnect_from_city()
+	var c_t6 := CityEntryClient.new()
+	_assert(_spawn_client_into_city(lobby, c_t6, char_id, "shard_01", "oakland").get("ok", false), "Fresh Oakland spawn before T6a transfer failed.")
+	var xfer_dest_crash := c_t6.transfer_city(char_id, "chicago")
+	_assert(xfer_dest_crash.get("ok", false), "Transfer before Chicago crash failed: %s" % xfer_dest_crash.get("error", ""))
 	_force_kill(chi_p2)
 	_assert(_wait_city_unavailable(gw_port, "shard_01", "chicago", "DISCONNECTED"), "Chicago crash mid-transfer undetected.")
-	var ab_res := c_drop.abort_transfer(char_id)
+	var ab_res := c_t6.abort_transfer(char_id)
 	_assert(ab_res.get("ok", false) and bool(ab_res.get("data", {}).get("restored", false)), "abort_transfer must restore Oakland session after Chicago OS crash.")
 	var chi_p3 := _spawn_city(logs_dir, ctrl_dir, "shard_01", "chicago", chi_port, gw_port, secret_file, "boot3")
 	_assert(_wait_city_online(gw_port, "shard_01", "chicago", chi_p3), "Chicago restart after abort test failed.")
 
 	# T6b. Source (Oakland OS) crashes mid-transfer -> Destination (Chicago OS) STILL completes transfer!
-	var xfer_src_crash := c_drop.transfer_city(char_id, "chicago")
-	_assert(xfer_src_crash.get("ok", false), "Transfer before Oakland crash failed.")
-	var src_crash_ticket := String(xfer_src_crash["data"]["transfer"]["transfer_ticket"])
-	c_drop.disconnect_from_city()
+	var xfer_src_crash := c_t6.transfer_city(char_id, "chicago")
+	_assert(xfer_src_crash.get("ok", false), "Transfer before Oakland crash failed: %s" % xfer_src_crash.get("error", ""))
+	var src_crash_ticket := String((xfer_src_crash.get("data", {}) as Dictionary).get("transfer", {}).get("transfer_ticket", ""))
+	c_t6.disconnect_from_city()
 	_force_kill(oak_p3)
 	_assert(_wait_city_unavailable(gw_port, "shard_01", "oakland", "DISCONNECTED"), "Oakland kill mid-transfer undetected.")
 
@@ -469,8 +475,8 @@ func _run() -> void:
 
 	# T7. Gateway OS restarts while BOTH cities keep running AND during an in-flight Chicago -> Oakland transfer!
 	var xfer_gw_restart := c_chi.transfer_city(char_id, "oakland")
-	_assert(xfer_gw_restart.get("ok", false), "Chicago->Oakland transfer before Gateway OS restart failed.")
-	var restart_ticket := String(xfer_gw_restart["data"]["transfer"]["transfer_ticket"])
+	_assert(xfer_gw_restart.get("ok", false), "Chicago->Oakland transfer before Gateway OS restart failed: %s" % xfer_gw_restart.get("error", ""))
+	var restart_ticket := String((xfer_gw_restart.get("data", {}) as Dictionary).get("transfer", {}).get("transfer_ticket", ""))
 	c_chi.disconnect_from_city()
 
 	var gw_exit1 := _stop_graceful(gw_p)
