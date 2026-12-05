@@ -162,9 +162,21 @@ func _setup_materials() -> void:
 	_mats["line_gold"] = _pbr_mat(Color(0.84, 0.66, 0.16), 0.72, 0.0)
 	_mats["line_white"] = _pbr_mat(Color(0.85, 0.85, 0.84), 0.78, 0.0)
 	_mats["wood_pole"] = _pbr_mat(Color(0.32, 0.25, 0.18), 0.88, 0.0)
-	_mats["tree_foliage"] = _pbr_mat(Color(0.95, 0.98, 0.92), 0.88, 0.0, tdir + "west_foliage_albedo.png", tdir + "west_foliage_normal.png", 1.15)
+	var leaf_m := _pbr_mat(Color(0.95, 0.98, 0.92), 0.78, 0.0, tdir + "west_leaf_card_rgba.png")
+	leaf_m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+	leaf_m.alpha_scissor_threshold = 0.45
+	leaf_m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_mats["tree_foliage"] = leaf_m
+
+	var palm_m := _pbr_mat(Color(0.95, 0.98, 0.92), 0.76, 0.0, tdir + "west_palm_frond_rgba.png")
+	palm_m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+	palm_m.alpha_scissor_threshold = 0.45
+	palm_m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	_mats["palm_frond"] = palm_m
+
 	_mats["car_paint"] = _pbr_mat(Color(0.03, 0.035, 0.045), 0.08, 0.86)
-	_mats["car_trim"] = _pbr_mat(Color(0.08, 0.09, 0.11), 0.55, 0.35)
+	_mats["car_trim"] = _pbr_mat(Color(0.08, 0.09, 0.11), 0.68, 0.25)
+	_mats["hvac_metal"] = _pbr_mat(Color(0.46, 0.48, 0.50), 0.52, 0.58)
 	_mats["recycle_blue"] = _pbr_mat(Color(0.14, 0.34, 0.62), 0.60, 0.05)
 
 	var sig_green := StandardMaterial3D.new()
@@ -367,6 +379,24 @@ func _add_quad_flat(st: SurfaceTool, p0: Vector3, p1: Vector3, p2: Vector3, p3: 
 	st.set_normal(normal); st.set_uv(Vector2(0.0, v_max)); st.add_vertex(p0)
 	st.set_normal(normal); st.set_uv(Vector2(0.0, 0.0)); st.add_vertex(p3)
 	st.set_normal(normal); st.set_uv(Vector2(u_max, 0.0)); st.add_vertex(p2)
+
+func _add_3d_box_oriented(st: SurfaceTool, c2: Vector2, dir2: Vector2, out_n: Vector3, y0: float, y1: float, half_w: float, depth: float, z_start: float = 0.0) -> void:
+	# Emits a real 3D architectural relief box (front, top, bottom, left, right) aligned to wall edge
+	var pL := c2 - dir2 * half_w
+	var pR := c2 + dir2 * half_w
+	var o0 := out_n * z_start
+	var o1 := out_n * (z_start + depth)
+	var bL0 := Vector3(pL.x, y0, pL.y) + o0; var bR0 := Vector3(pR.x, y0, pR.y) + o0
+	var tL0 := Vector3(pL.x, y1, pL.y) + o0; var tR0 := Vector3(pR.x, y1, pR.y) + o0
+	var bL1 := Vector3(pL.x, y0, pL.y) + o1; var bR1 := Vector3(pR.x, y0, pR.y) + o1
+	var tL1 := Vector3(pL.x, y1, pL.y) + o1; var tR1 := Vector3(pR.x, y1, pR.y) + o1
+	var nR := Vector3(dir2.x, 0.0, dir2.y)
+	var nL := -nR
+	_add_quad_flat(st, bL1, bR1, tR1, tL1, out_n, half_w * 0.6, (y1 - y0) * 0.4) # Front
+	_add_quad_flat(st, tL1, tR1, tR0, tL0, Vector3.UP, half_w * 0.6, depth * 0.6) # Top
+	_add_quad_flat(st, bL0, bR0, bR1, bL1, Vector3.DOWN, half_w * 0.6, depth * 0.6) # Bottom
+	_add_quad_flat(st, bR1, bR0, tR0, tR1, nR, depth * 0.6, (y1 - y0) * 0.4) # Right
+	_add_quad_flat(st, bL0, bL1, tL1, tL0, nL, depth * 0.6, (y1 - y0) * 0.4) # Left
 
 func _commit(node_name: String, st: SurfaceTool, mat: Material, vis_end: float = 0.0, need_tangents: bool = false, cast_shadows: bool = true) -> MeshInstance3D:
 	if need_tangents:
@@ -639,26 +669,30 @@ func _extrude_architectural_footprint(
 			var u2 := Vector3(b.x, top_y, b.y); var u3 := Vector3(a.x, top_y, a.y)
 			_add_quad_flat(st_stucco, u0, u1, u2, u3, out_n, u_len, (top_y - podium_y) * 0.30)
 
-			# Horizontal concrete datum band & dark roofline parapet fascia
-			var off_b := out_n * 0.08
-			_add_quad_flat(st_sill, Vector3(a.x, podium_y - 0.10, a.y) + off_b, Vector3(b.x, podium_y - 0.10, b.y) + off_b, Vector3(b.x, podium_y + 0.14, b.y) + off_b, Vector3(a.x, podium_y + 0.14, a.y) + off_b, out_n, u_len, 0.2)
-			_add_quad_flat(st_trim, Vector3(a.x, top_y - 0.18, a.y) + off_b, Vector3(b.x, top_y - 0.18, b.y) + off_b, Vector3(b.x, top_y + 0.42, b.y) + off_b, Vector3(a.x, top_y + 0.42, a.y) + off_b, out_n, u_len, 0.3)
+			# True 3D architectural relief: overhanging cornice crown, belt course & corner pilasters!
+			var mid2 := (a + b) * 0.5
+			_add_3d_box_oriented(st_sill, mid2, dir2, out_n, podium_y - 0.12, podium_y + 0.16, elen * 0.5 + 0.06, 0.22)
+			_add_3d_box_oriented(st_trim, mid2, dir2, out_n, top_y - 0.16, top_y + 0.44, elen * 0.5 + 0.10, 0.34)
+			# Protruding 3D structural pilasters at corners
+			if elen >= 3.2:
+				_add_3d_box_oriented(st_sill, a + dir2 * 0.22, dir2, out_n, podium_y, top_y - 0.16, 0.22, 0.22)
+				_add_3d_box_oriented(st_sill, b - dir2 * 0.22, dir2, out_n, podium_y, top_y - 0.16, 0.22, 0.22)
 
-			# Procedural architectural windows, doors, and corner storefront along exterior wall edges
+			# Procedural architectural windows, 3D sills/lintels, balconies, doors, and 3D storefront bays
 			if elen >= 3.6:
 				var bay_step := 3.4
 				var bays := int(floor((elen - 1.2) / bay_step))
 				var start_d := (elen - float(bays) * bay_step) * 0.5 + bay_step * 0.5
 				var off_f := out_n * 0.06
 				var off_g := out_n * 0.09
-				var off_s := out_n * 0.14
+				var off_s := out_n * 0.34
 				for bi in range(bays):
 					var center_d := start_d + float(bi) * bay_step
 					var c2 := a + dir2 * center_d
 					var w_half := dir2 * 0.72
 					var f_half := dir2 * 0.84
 
-					# Upper floor windows (1 or 2 upper stories depending on height)
+					# Upper floor windows with real 3D lintels, sills, and recessed frames
 					var upper_floors := 2 if h_m >= 8.2 else 1
 					for uf in range(upper_floors):
 						var wy := podium_y + 1.55 + float(uf) * 2.75
@@ -669,18 +703,30 @@ func _extrude_architectural_footprint(
 						_add_quad_flat(st_trim, Vector3(fa.x, wy - 0.82, fa.y) + off_f, Vector3(fb.x, wy - 0.82, fb.y) + off_f, Vector3(fb.x, wy + 0.82, fb.y) + off_f, Vector3(fa.x, wy + 0.82, fa.y) + off_f, out_n, 1.0, 1.0)
 						var use_lit := ((b_idx + k + bi + uf) % 3 == 0)
 						_add_quad_flat(st_glit if use_lit else st_gdark, Vector3(wa.x, wy - 0.70, wa.y) + off_g, Vector3(wb.x, wy - 0.70, wb.y) + off_g, Vector3(wb.x, wy + 0.70, wb.y) + off_g, Vector3(wa.x, wy + 0.70, wa.y) + off_g, out_n, 1.0, 1.0)
-						_add_quad_flat(st_sill, Vector3(fa.x, wy - 0.94, fa.y) + off_s, Vector3(fb.x, wy - 0.94, fb.y) + off_s, Vector3(fb.x, wy - 0.80, fb.y) + off_s, Vector3(fa.x, wy - 0.80, fa.y) + off_s, out_n, 1.0, 0.2)
+						# Real 3D protruding bottom sill + top header lintel
+						_add_3d_box_oriented(st_sill, c2, dir2, out_n, wy - 0.96, wy - 0.80, 0.92, 0.24)
+						_add_3d_box_oriented(st_sill, c2, dir2, out_n, wy + 0.80, wy + 0.94, 0.90, 0.18)
+						# Real 3D cantilevered balcony on select 2nd-floor hero bays
+						if is_corner_store and uf == 0 and bi == 1:
+							_add_3d_box_oriented(st_sill, c2, dir2, out_n, wy - 1.15, wy - 0.98, 1.15, 1.05)
+							_add_3d_box_oriented(st_trim, c2, dir2, out_n, wy - 0.18, wy - 0.10, 1.15, 0.08, 0.96)
+							_add_3d_box_oriented(st_trim, c2 - dir2 * 1.08, dir2, out_n, wy - 0.98, wy - 0.14, 0.05, 0.08, 0.96)
+							_add_3d_box_oriented(st_trim, c2 + dir2 * 1.08, dir2, out_n, wy - 0.98, wy - 0.14, 0.05, 0.08, 0.96)
 
-					# Ground floor: Commercial storefront (Adeline Corner Market) vs. Residential door/window
+					# Ground floor: 3D Commercial Storefront Bay vs. Residential Door/Window
 					if is_corner_store:
 						var sa := c2 - dir2 * 1.25; var sb := c2 + dir2 * 1.25
 						_add_quad_flat(st_glit, Vector3(sa.x, base_y + 0.55, sa.y) + off_g, Vector3(sb.x, base_y + 0.55, sb.y) + off_g, Vector3(sb.x, base_y + 2.65, sb.y) + off_g, Vector3(sa.x, base_y + 2.65, sa.y) + off_g, out_n, 1.0, 1.0)
-						# Sloped burgundy storefront awning
-						var awn_out := out_n * 1.25
-						_add_quad_flat(st_awn, Vector3(sa.x, base_y + 2.55, sa.y) + awn_out, Vector3(sb.x, base_y + 2.55, sb.y) + awn_out, Vector3(sb.x, base_y + 3.05, sb.y) + off_f, Vector3(sa.x, base_y + 3.05, sa.y) + off_f, (out_n + Vector3.UP).normalized(), 1.0, 1.0)
+						# 3D storefront vertical bronze mullions + kickplate
+						_add_3d_box_oriented(st_trim, c2, dir2, out_n, base_y + 0.50, base_y + 2.70, 0.06, 0.16)
+						_add_3d_box_oriented(st_trim, c2, dir2, out_n, base_y + 0.08, base_y + 0.52, 1.32, 0.18)
+						# 3D cantilevered steel-and-fabric awning canopy
+						_add_3d_box_oriented(st_awn, c2, dir2, out_n, base_y + 2.68, base_y + 2.96, 1.38, 1.15)
 						if bi == 0:
+							# 3D matte-black sign cabinet holding crisp ADELINE MARKET / ACORN CAFE lettering
+							_add_3d_box_oriented(st_trim, c2, dir2, out_n, base_y + 3.12, base_y + 3.88, 1.48, 0.30)
 							var target_sign := st_csign if ((b_idx + k) % 2 == 0) else st_sign
-							_add_quad_flat(target_sign, Vector3(sa.x, base_y + 3.16, sa.y) + off_s, Vector3(sb.x, base_y + 3.16, sb.y) + off_s, Vector3(sb.x, base_y + 3.84, sb.y) + off_s, Vector3(sa.x, base_y + 3.84, sa.y) + off_s, out_n, 1.0, 1.0)
+							_add_quad_flat(target_sign, Vector3(c2.x - dir2.x * 1.42, base_y + 3.16, c2.y - dir2.y * 1.42) + off_s, Vector3(c2.x + dir2.x * 1.42, base_y + 3.16, c2.y + dir2.y * 1.42) + off_s, Vector3(c2.x + dir2.x * 1.42, base_y + 3.84, c2.y + dir2.y * 1.42) + off_s, Vector3(c2.x - dir2.x * 1.42, base_y + 3.84, c2.y - dir2.y * 1.42) + off_s, out_n, 1.0, 1.0)
 					elif bi == 0 and elen >= 5.2:
 						# Recessed residential entry door + rain canopy
 						var da := c2 - dir2 * 0.52; var db := c2 + dir2 * 0.52
@@ -828,8 +874,9 @@ func _build_multimesh_streetscape() -> void:
 	_add_mm("MM_UtilityPoles", up_m, _mats["wood_pole"], up_xf, 180.0)
 	_add_mm("MM_UtilityCrossarms", xa_m, _mats["wood_pole"], xa_xf, 140.0)
 
-	# 3. Street & Courtyard Trees (Trunks + Layered Crowns)
-	var tr_xf: Array[Transform3D] = []; var cr_xf: Array[Transform3D] = []
+	# 3. Realistic Branching Street & Courtyard Trees (Sculpted OBJ Trunk + Alpha-Cutout Leaf Cards!)
+	var mdir := "res://assets/models/west_oakland/"
+	var tr_xf: Array[Transform3D] = []
 	for p in [
 		Vector2(-1418, -38), Vector2(-1402, -92), Vector2(-1386, -148),
 		Vector2(-1310, -82), Vector2(-1292, -108), Vector2(-1258, -90), Vector2(-1240, -118),
@@ -837,14 +884,13 @@ func _build_multimesh_streetscape() -> void:
 		Vector2(-1345, -165), Vector2(-1265, -175), Vector2(-1185, -160),
 	]:
 		var y := sample_terrain_y(p.x, p.y)
-		tr_xf.append(Transform3D(Basis.IDENTITY, Vector3(p.x, y + 2.0, p.y)))
-		cr_xf.append(Transform3D(Basis.IDENTITY, Vector3(p.x, y + 5.0, p.y)))
-	var tr_m := CylinderMesh.new(); tr_m.top_radius = 0.16; tr_m.bottom_radius = 0.28; tr_m.height = 4.0; tr_m.radial_segments = 8
-	var cr_m := _make_leafy_canopy_mesh()
+		tr_xf.append(Transform3D(Basis.IDENTITY, Vector3(p.x, y + 0.08, p.y)))
+	var tr_m: Mesh = load(mdir + "tree_hero_trunk.obj") if ResourceLoader.exists(mdir + "tree_hero_trunk.obj") else CylinderMesh.new()
+	var cr_m: Mesh = load(mdir + "tree_hero_canopy.obj") if ResourceLoader.exists(mdir + "tree_hero_canopy.obj") else _make_leafy_canopy_mesh()
 	_add_mm("MM_TreeTrunks", tr_m, _mats["wood_pole"], tr_xf, 220.0)
-	_add_mm("MM_TreeCrowns", cr_m, _mats["tree_foliage"], cr_xf, 220.0)
+	_add_mm("MM_TreeCrowns", cr_m, _mats["tree_foliage"], tr_xf, 220.0)
 
-	# 4. Recognizable Sculpted Modern Sedans along Adeline St, 8th St, and Acorn Parking Courts
+	# 4. Sculpted Lofted Modern Street Coupe Models (OBJ MultiMesh!)
 	var car_xf: Array[Transform3D] = []
 	var road_yaw := deg_to_rad(-16.0)
 	for sp in [
@@ -856,8 +902,12 @@ func _build_multimesh_streetscape() -> void:
 		var p: Vector2 = sp[0]; var rot: float = sp[1]
 		var y := sample_terrain_y(p.x, p.y)
 		car_xf.append(Transform3D(Basis(Vector3.UP, rot), Vector3(p.x, y + 0.14, p.y)))
-	_add_mm("MM_ParkedCarsBody", _make_sedan_body_mesh(), _mats["car_paint"], car_xf, 160.0)
-	_add_mm("MM_ParkedCarsTrimWheels", _make_sedan_trim_wheels_mesh(), _mats["car_trim"], car_xf, 140.0)
+	var c_body_m: Mesh = load(mdir + "sedan_hero_body.obj") if ResourceLoader.exists(mdir + "sedan_hero_body.obj") else _make_sedan_body_mesh()
+	var c_wheel_m: Mesh = load(mdir + "sedan_hero_wheels.obj") if ResourceLoader.exists(mdir + "sedan_hero_wheels.obj") else _make_sedan_trim_wheels_mesh()
+	var c_glass_m: Mesh = load(mdir + "sedan_hero_glass.obj") if ResourceLoader.exists(mdir + "sedan_hero_glass.obj") else _make_sedan_trim_wheels_mesh()
+	_add_mm("MM_ParkedCarsBody", c_body_m, _mats["car_paint"], car_xf, 160.0)
+	_add_mm("MM_ParkedCarsWheels", c_wheel_m, _mats["car_trim"], car_xf, 140.0)
+	_add_mm("MM_ParkedCarsGlass", c_glass_m, _mats["glass_dark"], car_xf, 140.0)
 	_add_mm("MM_ParkedCarsLights", _make_sedan_lights_mesh(), _mats["car_light"], car_xf, 120.0, false)
 
 	# 5. Courtyard Benches & Sidewalk Recycling Bins (micro-props culled at 90m, no shadow cast!)
@@ -883,14 +933,9 @@ func _build_multimesh_streetscape() -> void:
 		palm_tr_xf.append(Transform3D(Basis.IDENTITY, Vector3(p.x, y + 4.8, p.y)))
 		palm_fr_xf.append(Transform3D(Basis.IDENTITY, Vector3(p.x, y + 9.4, p.y)))
 	var ptr_m := CylinderMesh.new(); ptr_m.top_radius = 0.14; ptr_m.bottom_radius = 0.24; ptr_m.height = 9.6; ptr_m.radial_segments = 8
-	var pfr_st := SurfaceTool.new(); pfr_st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var frond := BoxMesh.new(); frond.size = Vector3(0.55, 0.08, 3.2)
-	for fi in range(8):
-		var ang := float(fi) * TAU / 8.0
-		var b := Basis(Vector3.UP, ang) * Basis(Vector3.RIGHT, deg_to_rad(26.0))
-		_append_mesh_part(pfr_st, frond, Transform3D(b, b * Vector3(0, -0.35, 1.45)))
+	var pfr_m: Mesh = load(mdir + "palm_hero_fronds.obj") if ResourceLoader.exists(mdir + "palm_hero_fronds.obj") else BoxMesh.new()
 	_add_mm("MM_PalmTrunks", ptr_m, _mats["wood_pole"], palm_tr_xf, 220.0)
-	_add_mm("MM_PalmFronds", pfr_st.commit(), _mats["tree_foliage"], palm_fr_xf, 220.0)
+	_add_mm("MM_PalmFronds", pfr_m, _mats["palm_frond"], palm_fr_xf, 220.0)
 
 	# 7. Traffic Signal Mast Arms at Adeline St & 8th St (Both Reference Images!)
 	var sig_pos := Vector2(-1428, -22)
@@ -932,17 +977,16 @@ func _build_multimesh_streetscape() -> void:
 	_rain_mm.visible = false
 	add_child(_rain_mm)
 
-	# 9. Third-Person Player Reference Character on Adeline St Sidewalk (1.78m human scale)
+	# 9. Sculpted Anatomically Proportioned 1.78m Human Character Model (OBJ!)
 	var ppos := Vector2(-1416.0, -34.0)
 	var py := sample_terrain_y(ppos.x, ppos.y)
-	var proot := Node3D.new(); proot.name = "PlayerReferenceFigure"
+	var proot := Node3D.new(); proot.name = "PlayerHeroCharacter"
 	proot.position = Vector3(ppos.x, py + 0.14, ppos.y)
 	proot.rotation.y = deg_to_rad(-16.0)
 	add_child(proot)
-	var torso := MeshInstance3D.new(); var tm := BoxMesh.new(); tm.size = Vector3(0.48, 0.64, 0.26); torso.mesh = tm; torso.material_override = _mats["player_jacket"]; torso.position = Vector3(0, 1.24, 0); proot.add_child(torso)
-	var head := MeshInstance3D.new(); var hm := SphereMesh.new(); hm.radius = 0.13; hm.height = 0.26; head.mesh = hm; head.material_override = _mats["door_wood"]; head.position = Vector3(0, 1.68, 0); proot.add_child(head)
-	for lx: float in [-0.12, 0.12]:
-		var leg := MeshInstance3D.new(); var lm := BoxMesh.new(); lm.size = Vector3(0.18, 0.90, 0.20); leg.mesh = lm; leg.material_override = _mats["player_pants"]; leg.position = Vector3(lx, 0.45, 0); proot.add_child(leg)
+	var pj := MeshInstance3D.new(); pj.mesh = load(mdir + "player_hero_jacket.obj"); pj.material_override = _mats["player_jacket"]; proot.add_child(pj)
+	var pp := MeshInstance3D.new(); pp.mesh = load(mdir + "player_hero_pants.obj"); pp.material_override = _mats["player_pants"]; proot.add_child(pp)
+	var ph := MeshInstance3D.new(); ph.mesh = load(mdir + "player_hero_head.obj"); ph.material_override = _mats["door_wood"]; proot.add_child(ph)
 
 # ------------------------------------------------------------------------------
 # Interactive Preview Controls (Keys 1-5, N Day/Night Toggle, Orbit & Zoom)

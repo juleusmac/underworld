@@ -1,0 +1,25 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://bn7gl1addmohk"
+path="res://.godot/imported/sedan_hero_glass.obj-2f74f3b20bfa5e1ecf032d9ada6487a4.mesh"
+
+[deps]
+
+files=["res://.godot/imported/sedan_hero_glass.obj-2f74f3b20bfa5e1ecf032d9ada6487a4.mesh"]
+
+source_file="res://assets/models/west_oakland/sedan_hero_glass.obj"
+dest_files=["res://.godot/imported/sedan_hero_glass.obj-2f74f3b20bfa5e1ecf032d9ada6487a4.mesh", "res://.godot/imported/sedan_hero_glass.obj-2f74f3b20bfa5e1ecf032d9ada6487a4.mesh"]
+
+[params]
+
+generate_tangents=true
+generate_lods=true
+generate_shadow_mesh=true
+generate_lightmap_uv2=false
+generate_lightmap_uv2_texel_size=0.2
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+force_disable_mesh_compression=false
