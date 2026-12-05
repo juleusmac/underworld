@@ -1,15 +1,15 @@
 extends Node3D
 
 @export var orbit_speed: float = 0.006
-@export var zoom_speed: float = 3.0
-@export var min_distance: float = 12.0
-@export var max_distance: float = 95.0
+@export var zoom_speed: float = 4.0
+@export var min_distance: float = 10.0
+@export var max_distance: float = 160.0
 
 var _cam: Camera3D
-var _target := Vector3(0.0, 7.5, 0.0)
-var _yaw := 0.08
-var _pitch := -0.165
-var _distance := 55.0
+var _target := Vector3(0.0, 7.0, 0.0)
+var _yaw := 0.0
+var _pitch := -0.22
+var _distance := 108.0
 var _dragging := false
 
 func _ready() -> void:
@@ -39,13 +39,17 @@ func _unhandled_input(event: InputEvent) -> void:
 	elif event is InputEventKey and event.pressed and not event.echo:
 		var key := (event as InputEventKey).keycode
 		if key == KEY_1 or key == KEY_R:
-			_set_preset(Vector3(0.0, 7.5, 0.0), 0.08, -0.165, 55.0)
+			_set_preset(Vector3(0.0, 7.0, 0.0), 0.0, -0.22, 108.0)
 		elif key == KEY_2:
-			_set_preset(Vector3(-19.5, 9.5, 0.0), 0.42, -0.18, 28.0)
+			_set_preset(Vector3(-50.0, 9.5, 0.0), 0.42, -0.18, 28.0)
 		elif key == KEY_3:
-			_set_preset(Vector3(0.0, 4.6, 0.0), 0.35, -0.16, 18.0)
+			_set_preset(Vector3(-31.5, 4.6, 0.0), 0.35, -0.16, 18.0)
 		elif key == KEY_4:
-			_set_preset(Vector3(19.5, 8.0, 0.0), -0.42, -0.18, 26.0)
+			_set_preset(Vector3(-13.0, 8.0, 0.0), -0.42, -0.18, 26.0)
+		elif key == KEY_5:
+			_set_preset(Vector3(15.0, 5.2, 0.0), 0.25, -0.26, 36.0)
+		elif key == KEY_6:
+			_set_preset(Vector3(48.0, 5.4, 0.0), -0.25, -0.26, 38.0)
 
 func _set_preset(target: Vector3, yaw: float, pitch: float, distance: float) -> void:
 	_target = target
