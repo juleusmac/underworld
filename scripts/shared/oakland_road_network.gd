@@ -452,7 +452,29 @@ func verify_network_invariants(world_map: OaklandWorldMap = null) -> Dictionary:
 		return {"ok": false, "errors": ["Network not loaded: " + _last_error]}
 
 	var wm := world_map if world_map != null else OaklandWorldMap.load_default()
-	# 1. Vehicle lane connectivity across all 9 Initial Playable districts
+	# 1. Vehicle lane strong connectivity (forward AND reverse) + zero sink/source + zero illegal grade jumps across all 9 districts
+	var rev_adj := {}
+	for lid_k: Variant in _lanes_by_id.keys():
+		rev_adj[String(lid_k)] = []
+	for lnk_var: Variant in get_lane_links():
+		var lnk: Dictionary = lnk_var as Dictionary
+		var fid := String(lnk.get("from_lane_id", ""))
+		var tid := String(lnk.get("to_lane_id", ""))
+		if rev_adj.has(tid):
+			(rev_adj[tid] as Array).append(fid)
+		if _lanes_by_id.has(fid) and _lanes_by_id.has(tid):
+			var la: Dictionary = _lanes_by_id[fid] as Dictionary
+			var lb: Dictionary = _lanes_by_id[tid] as Dictionary
+			if int(la.get("grade_level", 0)) != int(lb.get("grade_level", 0)) and String(la.get("road_class", "")) != "ramp" and String(lb.get("road_class", "")) != "ramp":
+				errors.append("Illegal grade-level jump without ramp on link '%s'." % lnk.get("id", ""))
+
+	for lid_k: Variant in _lanes_by_id.keys():
+		var lid_s := String(lid_k)
+		if get_outgoing_lane_links(lid_s).is_empty():
+			errors.append("Dead-end sink vehicle lane '%s' has zero outgoing links." % lid_s)
+		if (rev_adj[lid_s] as Array).is_empty():
+			errors.append("Dead-end source vehicle lane '%s' has zero incoming links." % lid_s)
+
 	var v_seed := ""
 	for l_var: Variant in _lanes_by_id.values():
 		var l: Dictionary = l_var as Dictionary
@@ -471,6 +493,21 @@ func verify_network_invariants(world_map: OaklandWorldMap = null) -> Dictionary:
 				if not visited_v.has(nxt):
 					visited_v[nxt] = true
 					q.append(nxt)
+		if visited_v.size() != _lanes_by_id.size():
+			errors.append("Vehicle lane graph not strongly connected forward (%d / %d reachable)." % [visited_v.size(), _lanes_by_id.size()])
+
+		var visited_rev := {v_seed: true}
+		var rq: Array[String] = [v_seed]
+		while not rq.is_empty():
+			var cur := String(rq.pop_front())
+			for prev_var: Variant in (rev_adj.get(cur, []) as Array):
+				var prev_id := String(prev_var)
+				if not visited_rev.has(prev_id):
+					visited_rev[prev_id] = true
+					rq.append(prev_id)
+		if visited_rev.size() != _lanes_by_id.size():
+			errors.append("Vehicle lane graph cannot return to Downtown from all lanes (%d / %d reachable)." % [visited_rev.size(), _lanes_by_id.size()])
+
 		var v_districts := {}
 		for lid: Variant in visited_v.keys():
 			var lane := get_vehicle_lane(String(lid))

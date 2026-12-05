@@ -101,10 +101,11 @@ func _run() -> void:
 	print("INFO: Verified %d shared 120m block boundary seams with zero mismatches." % int(inv.get("checked_seams", 0)))
 	_assert(int(inv.get("checked_seams", 0)) >= 40, "Expected >= 40 shared block seams across 9 districts")
 
-	# Cross-city Vehicle path: Block_0_0 North -> West Oakland 7th/Mandela -> Lakeshore/Grand Lake
+	# Cross-city Vehicle path: Downtown -> West Oakland BART -> I-880 Elevated -> Grand Lake -> return to Downtown (strong connectivity)
 	var lane_b0_north := ""
 	var lane_west_oak := ""
 	var lane_lakeshore := ""
+	var lane_i880_eb := ""
 	for lv: Variant in net.get_vehicle_lanes():
 		var l: Dictionary = lv as Dictionary
 		if String(l.get("from_intersection_id", "")) == "ix_block0_north" and lane_b0_north.is_empty():
@@ -113,11 +114,28 @@ func _run() -> void:
 			lane_west_oak = String(l.get("id", ""))
 		if String(l.get("to_intersection_id", "")) == "ix_grand_lakeshore" and lane_lakeshore.is_empty():
 			lane_lakeshore = String(l.get("id", ""))
-	_assert(not lane_b0_north.is_empty() and not lane_west_oak.is_empty() and not lane_lakeshore.is_empty(), "Missing benchmark vehicle lanes")
-	var path_v1 := net.find_vehicle_lane_path(lane_b0_north, lane_west_oak)
-	var path_v2 := net.find_vehicle_lane_path(lane_west_oak, lane_lakeshore)
-	_assert(not path_v1.is_empty(), "Vehicle pathfinding Downtown -> West Oakland (7th & Mandela) must be connected")
-	_assert(not path_v2.is_empty(), "Vehicle pathfinding West Oakland -> Lake Merritt (Grand & Lakeshore) must be connected")
+		if String(l.get("segment_id", "")) == "seg_i880_2" and String(l.get("direction", "")) == "fwd" and lane_i880_eb.is_empty():
+			lane_i880_eb = String(l.get("id", ""))
+	_assert(not lane_b0_north.is_empty() and not lane_west_oak.is_empty() and not lane_lakeshore.is_empty() and not lane_i880_eb.is_empty(), "Missing benchmark vehicle lanes")
+	_assert(not net.find_vehicle_lane_path(lane_b0_north, lane_west_oak).is_empty(), "Vehicle pathfinding Downtown -> West Oakland must be connected")
+	_assert(not net.find_vehicle_lane_path(lane_west_oak, lane_i880_eb).is_empty(), "Vehicle pathfinding West Oakland -> I-880 Elevated must be connected")
+	_assert(not net.find_vehicle_lane_path(lane_i880_eb, lane_lakeshore).is_empty(), "Vehicle pathfinding I-880 Elevated -> Lake Merritt Grand & Lakeshore must be connected")
+	_assert(not net.find_vehicle_lane_path(lane_lakeshore, lane_b0_north).is_empty(), "Vehicle pathfinding Lake Merritt -> return Downtown (strong loop) must be connected")
+
+	# Verify turn movement angles across freeway/ramp junctions (< 120 deg; no acute hairpins)
+	var max_freeway_ramp_turn_deg := 0.0
+	for lnk_var: Variant in net.get_lane_links():
+		var lnk: Dictionary = lnk_var as Dictionary
+		var la := net.get_vehicle_lane(String(lnk.get("from_lane_id", "")))
+		var lb := net.get_vehicle_lane(String(lnk.get("to_lane_id", "")))
+		if String(la.get("road_class", "")) == "freeway" or String(lb.get("road_class", "")) == "freeway":
+			var wa: Array = la["world_waypoints"] as Array
+			var wb: Array = lb["world_waypoints"] as Array
+			var va := Vector2(float(wa[1][0]) - float(wa[0][0]), float(wa[1][2]) - float(wa[0][2]))
+			var vb := Vector2(float(wb[1][0]) - float(wb[0][0]), float(wb[1][2]) - float(wb[0][2]))
+			max_freeway_ramp_turn_deg = maxf(max_freeway_ramp_turn_deg, rad_to_deg(absf(va.angle_to(vb))))
+	print("INFO: Max freeway/ramp turn angle = %.2f deg (<= 120 deg)" % max_freeway_ramp_turn_deg)
+	_assert(max_freeway_ramp_turn_deg <= 120.0, "Freeway/ramp turn angle too sharp: %.2f deg" % max_freeway_ramp_turn_deg)
 
 	# Cross-city Pedestrian path: Downtown -> West Oakland BART -> 12th St Channel Bridge -> Eastlake
 	var ped_dt := net.get_pedestrian_nodes_in_district("downtown_civic_core")
@@ -152,21 +170,33 @@ func _run() -> void:
 	var space := sim_world.find_world_3d().direct_space_state
 	_assert(space != null, "CitySimWorld headless world_3d direct_space_state missing")
 
-	# Walk a server-authoritative actor North straight across Block_0_0 North seam (0, 0, -52 -> z < -70)!
-	sim_world.spawn_actor(5001, 5001, "SeamWalker", Vector3(0.0, 0.05, -52.0), 0.0, 0)
+	# Test ALL 4 Block_0_0 portal crossings (N/S/W/E) plus Lake Merritt 12th St Dam Bridge seam & I-980/14th underpass!
+	var seam_tests := [
+		{"id": 5001, "name": "SeamNorth", "start": Vector3(0.0, 0.05, -52.0), "axes": Vector2(0.0, -1.0), "check_axis": "z", "sign": -1.0, "target": -70.0},
+		{"id": 5011, "name": "SeamSouth", "start": Vector3(0.0, 0.05, 52.0),  "axes": Vector2(0.0, 1.0),  "check_axis": "z", "sign": 1.0,  "target": 70.0},
+		{"id": 5012, "name": "SeamWest",  "start": Vector3(-52.0, 0.05, 0.0), "axes": Vector2(-1.0, 0.0), "check_axis": "x", "sign": -1.0, "target": -70.0},
+		{"id": 5013, "name": "SeamEast",  "start": Vector3(52.0, 0.05, 0.0),  "axes": Vector2(1.0, 0.0),  "check_axis": "x", "sign": 1.0,  "target": 70.0},
+		{"id": 5014, "name": "SeamBridge12th", "start": Vector3(172.0, 0.05, 177.0), "axes": Vector2(1.0, 0.0), "check_axis": "x", "sign": 1.0, "target": 192.0},
+		{"id": 5015, "name": "SeamUnderI980",  "start": Vector3(-160.0, 0.05, 0.0),  "axes": Vector2(-1.0, 0.0), "check_axis": "x", "sign": -1.0, "target": -181.0},
+	]
+	for s_idx: int in range(seam_tests.size()):
+		var st_def: Dictionary = seam_tests[s_idx]
+		sim_world.spawn_actor(int(st_def["id"]), int(st_def["id"]), String(st_def["name"]), st_def["start"] as Vector3, 0.0, s_idx * 4000)
 	await physics_frame
-	var walker_body: CharacterBody3D = (sim_world._actors[5001] as Dictionary)["body"] as CharacterBody3D
-	var seq := 1
-	for tk: int in range(95): # 95 ticks @ 30 Hz (synthetic 34ms/tick clock) -> sprints cleanly past z=-60 seam!
-		seq += 1
+	for tk: int in range(95):
 		var sim_ms := (tk + 1) * 34
-		var qres := sim_world.queue_input(5001, {"seq": seq, "move_axes": Vector2(0.0, -1.0), "cam_yaw": 0.0, "buttons": SimProtocol.BTN_SPRINT}, sim_ms)
-		_assert(qres.get("ok", false), "SeamWalker input %d rejected: %s" % [seq, qres])
+		for s_idx: int in range(seam_tests.size()):
+			var st_def: Dictionary = seam_tests[s_idx]
+			sim_world.queue_input(int(st_def["id"]), {"seq": tk + 2, "move_axes": st_def["axes"] as Vector2, "cam_yaw": 0.0, "buttons": SimProtocol.BTN_SPRINT}, s_idx * 4000 + sim_ms)
 		sim_world.step_simulation(SimProtocol.SIM_TICK_DT, {}, sim_ms)
 		await physics_frame
-	print("INFO: SeamWalker crossed Block_0_0 North seam to pos=%s (on_floor=%s)" % [walker_body.global_position, walker_body.is_on_floor()])
-	_assert(walker_body.global_position.z < -70.0, "Player must traverse smoothly across Block_0_0 North seam z=-60 without hitting phantom wall (z=%.2f)" % walker_body.global_position.z)
-	_assert(walker_body.is_on_floor() and absf(walker_body.global_position.y) < 0.15, "Player must stay grounded across seam onto Block(0,-1) roadbed (y=%.3f)" % walker_body.global_position.y)
+	for st_def: Dictionary in seam_tests:
+		var aid := int(st_def["id"])
+		var body := (sim_world._actors[aid] as Dictionary)["body"] as CharacterBody3D
+		var val := body.global_position.z if String(st_def["check_axis"]) == "z" else body.global_position.x
+		var passed := (val <= float(st_def["target"])) if float(st_def["sign"]) < 0.0 else (val >= float(st_def["target"]))
+		print("INFO: %s crossed seam to pos=%s (on_floor=%s)" % [st_def["name"], body.global_position, body.is_on_floor()])
+		_assert(passed and body.is_on_floor() and absf(body.global_position.y) < 0.15, "%s must traverse seamlessly on floor (pos=%s)" % [st_def["name"], body.global_position])
 
 	# Stream far West Oakland (-435, 115 -> walk South across 0.18m M2 sidewalk curb) & I-980 overpass
 	sim_world.spawn_actor(5002, 5002, "WestOakWalker", Vector3(-475.0, 0.05, 117.0), 0.0, 5000)
@@ -244,7 +274,7 @@ func _run() -> void:
 	var avg_aoi_ms := float(total_aoi_usec) / float(bench_ticks) / 1000.0
 	var final_stats := sim_world.get_performance_stats()
 
-	print("PERF_BENCHMARK (100 actors x %d ticks): active_blocks=%d, cached_chunks=%d, avg_step=%.3f ms, max_step=%.3f ms, avg_stream=%.3f ms, avg_aoi=%.3f ms" % [
+	print("PERF_BENCHMARK (100 simulated server actors via queue_input, x%d ticks): active_blocks=%d, cached_chunks=%d, avg_step=%.3f ms, max_step=%.3f ms, avg_stream=%.3f ms, avg_aoi=%.3f ms" % [
 		bench_ticks, int(final_stats["active_block_count"]), int(final_stats["cached_chunk_count"]),
 		avg_step_ms, max_step_ms, avg_stream_ms, avg_aoi_ms
 	])
@@ -280,6 +310,169 @@ func _run() -> void:
 		_assert(prev_inst != null and prev_inst is OaklandRoadNetworkPreview, "Preview must instantiate cleanly as OaklandRoadNetworkPreview")
 		if prev_inst != null:
 			prev_inst.free()
+
+	# 8. Live OS Gateway + OS OaklandCityNode + ClientApp (OnlineCityWorld) ENet Streaming E2E Test
+	var e2e_dir := OS.get_user_data_dir().path_join("test_m2_enet_e2e_%d" % int(Time.get_unix_time_from_system()))
+	var db_dir := e2e_dir.path_join("db")
+	var logs_dir := e2e_dir.path_join("logs")
+	DirAccess.make_dir_recursive_absolute(db_dir)
+	DirAccess.make_dir_recursive_absolute(logs_dir)
+	var secret_file := e2e_dir.path_join("m2.secret")
+	var sf := FileAccess.open(secret_file, FileAccess.WRITE)
+	sf.store_string("m2_enet_stream_secret_1929\n")
+	sf.close()
+
+	var gw_port := 19510
+	var oak_port := 19540
+	for _k: int in range(60):
+		var gp := TCPServer.new()
+		if gp.listen(gw_port, "127.0.0.1") == OK:
+			gp.stop()
+			break
+		gw_port += 1
+	for _k: int in range(60):
+		var op := TCPServer.new()
+		if op.listen(oak_port, "127.0.0.1") == OK:
+			op.stop()
+			break
+		oak_port += 1
+
+	var godot_exe := OS.get_executable_path()
+	var proj_root := ProjectSettings.globalize_path("res://")
+	var gw_stop := e2e_dir.path_join("gw.stop")
+	var oak_stop := e2e_dir.path_join("oak.stop")
+	var spawned_procs: Array[Dictionary] = []
+
+	var gw_pid := OS.create_process(godot_exe, PackedStringArray([
+		"--headless", "--log-file", logs_dir.path_join("gw.log"), "--path", proj_root,
+		"--script", "res://scripts/server/gateway/gateway_main.gd", "--",
+		"--gateway-db-dir=%s" % db_dir, "--gateway-port=%d" % gw_port,
+		"--gateway-secret-file=%s" % secret_file, "--gateway-pbkdf2-iters=1000",
+		"--gateway-no-shutdown-backup", "--shutdown-file=%s" % gw_stop
+	]))
+	if gw_pid > 0:
+		spawned_procs.append({"pid": gw_pid, "stop": gw_stop})
+
+	var gw_ready := false
+	var dl := Time.get_ticks_msec() + 12000
+	while Time.get_ticks_msec() < dl:
+		var tc := GatewayTcpClient.new()
+		if tc.connect_to_gateway("127.0.0.1", gw_port, 250).get("ok", false):
+			var p_res := tc.health_ping()
+			tc.disconnect_from_gateway()
+			if p_res.get("ok", false) and bool(p_res.get("data", {}).get("ready", false)):
+				gw_ready = true
+				break
+		OS.delay_msec(40)
+	_assert(gw_ready, "M2 E2E OS Gateway failed startup")
+
+	var oak_pid := -1
+	if gw_ready:
+		oak_pid = OS.create_process(godot_exe, PackedStringArray([
+			"--headless", "--log-file", logs_dir.path_join("oak.log"), "--path", proj_root,
+			"--script", "res://scripts/server/city/city_main.gd", "--",
+			"--shard-id=shard_01", "--city-id=oakland", "--city-port=%d" % oak_port,
+			"--gateway-port=%d" % gw_port, "--city-secret-file=%s" % secret_file,
+			"--shutdown-file=%s" % oak_stop
+		]))
+		if oak_pid > 0:
+			spawned_procs.append({"pid": oak_pid, "stop": oak_stop})
+		var oak_online := false
+		var dl2 := Time.get_ticks_msec() + 12000
+		while Time.get_ticks_msec() < dl2:
+			var tc2 := GatewayTcpClient.new()
+			if tc2.connect_to_gateway("127.0.0.1", gw_port, 250).get("ok", false):
+				var ls := tc2.list_shards()
+				tc2.disconnect_from_gateway()
+				if ls.get("ok", false):
+					for sv: Variant in ls.get("data", {}).get("shards", []):
+						var sd: Dictionary = sv as Dictionary
+						if String(sd.get("shard_id", "")) == "shard_01" and bool(sd.get("cities", {}).get("oakland", {}).get("available", false)):
+							oak_online = true
+							break
+			if oak_online:
+				break
+			OS.delay_msec(40)
+		_assert(oak_online, "M2 E2E OS Oakland node failed ONLINE")
+
+	var orig_m2_tps := Engine.physics_ticks_per_second
+	Engine.physics_ticks_per_second = SimProtocol.SIM_TICK_HZ
+	var main_packed := load("res://scenes/boot/main.tscn") as PackedScene
+	var app := main_packed.instantiate() as ClientApp
+	root.add_child(app)
+	await process_frame
+	await process_frame
+
+	var coord := app.get_coordinator()
+	_assert(coord.set_gateway_endpoint("127.0.0.1", gw_port).get("ok", false), "M2 E2E coordinator endpoint failed")
+	_assert(coord.register_account("M2Driver", "M2Pass!1929").get("ok", false), "M2 E2E register failed")
+	_assert(coord.login_account("M2Driver", "M2Pass!1929").get("ok", false), "M2 E2E login failed")
+	app.navigate_to(ClientApp.Screen.LOBBY)
+	await process_frame
+	var lobby := app.get_active_view() as LobbyScreen
+	_assert(lobby.create_character_from_values("EastBayDriver", "shard_01", "oakland").get("ok", false), "M2 E2E char create failed")
+	var enter_r := lobby.enter_selected_character()
+	_assert(enter_r.get("ok", false), "M2 E2E enter_selected_character failed: %s" % enter_r.get("error", ""))
+	await process_frame
+	await process_frame
+
+	var world_ui := app.get_active_view() as OnlineCityWorld
+	_assert(world_ui != null, "M2 E2E must mount OnlineCityWorld")
+	var sim_cli := coord.get_sim_client()
+	_assert(sim_cli != null and sim_cli.is_sim_authenticated(), "M2 E2E ENet client must be authenticated")
+	var loc_p := world_ui.get_local_player() if world_ui != null else null
+	_assert(loc_p != null, "OnlineCityWorld LocalPlayer missing")
+	_assert(world_ui != null and world_ui.get_node_or_null("WorldContainer/OaklandWorld/CityGridBlocks/M2StreamedBlocks") != null, "OnlineCityWorld must mount M2StreamedBlocks")
+
+	# Drive client live via ENet UDP INPUT_CMD packets from (0, 0.5, 0) North across Block_0_0 seam z=-60 at real 30 Hz pace!
+	Input.action_press("move_forward")
+	Input.action_press("sprint")
+	for _f: int in range(300): # ~10.0s @ 30 Hz -> sprints ~74m straight North past z=-60 seam into Block(0, -1)!
+		OS.delay_msec(33)
+		await physics_frame
+		await process_frame
+	Input.action_release("sprint")
+	Input.action_release("move_forward")
+	for _w: int in range(8):
+		OS.delay_msec(33)
+		await physics_frame
+		await process_frame
+
+	var auth_snap := sim_cli.get_latest_self_snapshot() if sim_cli != null else {}
+	var auth_pos: Vector3 = auth_snap.get("pos", Vector3.ZERO) as Vector3
+	var cli_pos: Vector3 = loc_p.global_position if loc_p != null else Vector3.ZERO
+	print("INFO: Live OS-ENet + OnlineCityWorld traversal reached server snap=%s, client pos=%s" % [auth_pos, cli_pos])
+	_assert(auth_pos.z < -62.0 and cli_pos.z < -62.0, "Live OS ENet client + server must cross Block_0_0 North seam z=-60 (auth=%s, cli=%s)" % [auth_pos, cli_pos])
+	if world_ui != null:
+		var streamed_node := world_ui.get_node_or_null("WorldContainer/OaklandWorld/CityGridBlocks/M2StreamedBlocks") as Node3D
+		_assert(streamed_node != null and streamed_node.get_child_count() >= 10, "OnlineCityWorld must keep streamed M2 visual/collision blocks loaded cleanly")
+		world_ui.leave_city_safely()
+
+	app.queue_free()
+	await process_frame
+	await process_frame
+	Engine.physics_ticks_per_second = orig_m2_tps
+	for p: Dictionary in spawned_procs:
+		var pid := int(p["pid"])
+		var sp := String(p["stop"])
+		if pid > 0 and OS.is_process_running(pid):
+			var stf := FileAccess.open(sp, FileAccess.WRITE)
+			if stf != null:
+				stf.store_string("stop\n")
+				stf.close()
+			var wd := Time.get_ticks_msec() + 5000
+			while OS.is_process_running(pid) and Time.get_ticks_msec() < wd:
+				OS.delay_msec(25)
+			if OS.is_process_running(pid):
+				OS.kill(pid)
+	for sub_name: String in ["db", "logs"]:
+		var sub_p := e2e_dir.path_join(sub_name)
+		for fn: String in DirAccess.get_files_at(sub_p):
+			DirAccess.remove_absolute(sub_p.path_join(fn))
+		DirAccess.remove_absolute(sub_p)
+	for fn: String in DirAccess.get_files_at(e2e_dir):
+		DirAccess.remove_absolute(e2e_dir.path_join(fn))
+	DirAccess.remove_absolute(e2e_dir)
 
 	await process_frame
 

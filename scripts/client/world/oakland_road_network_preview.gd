@@ -9,6 +9,8 @@ extends Node3D
 ##   Districts & Exclusions | 120m Block Lattice | Road Geometry | Vehicle Lanes | Pedestrian Graph | Intersections
 ## - 3D 1:1 Ground/Viaduct Camera Presets across Block_0_0 seams, West Oakland I-880, I-980 Overpass, & Lake Merritt
 
+const SCENE_PLAYER := preload("res://scenes/player/player.tscn")
+
 @onready var _camera: Camera3D = $InspectCamera3D
 @onready var _blocks_root: Node3D = $CityGridBlocks
 @onready var _gis_overlay: Control = $CanvasLayer/GisOverlay
@@ -18,9 +20,11 @@ var _world_map: OaklandWorldMap
 var _road_network: OaklandRoadNetwork
 var _visual_builder: OaklandRoadVisualBuilder
 var _collision_builder: OaklandRoadCollisionBuilder
+var _player: PlayerController = null
 var _view_mode: String = "2d_gis_overview"
 var _screenshot_path: String = ""
 var _frames_left: int = -1
+var _playable_auto_walk: bool = false
 
 
 func _ready() -> void:
@@ -98,17 +102,35 @@ func _apply_cmd_args() -> void:
 			_view_mode = arg.trim_prefix("--view=")
 		elif arg.begins_with("--screenshot="):
 			_screenshot_path = arg.trim_prefix("--screenshot=")
-			_frames_left = 4
+			_frames_left = 42 if _view_mode == "3d_playable_seam" else 4
 
 
 func _process(_delta: float) -> void:
+	if _playable_auto_walk and _player != null:
+		Input.action_press("move_forward")
+		Input.action_press("sprint")
 	if _frames_left > 0:
 		_frames_left -= 1
 		if _frames_left == 0 and not _screenshot_path.is_empty():
+			if _playable_auto_walk:
+				Input.action_release("sprint")
+				Input.action_release("move_forward")
+				_playable_auto_walk = false
 			var img := get_viewport().get_texture().get_image()
 			if img != null:
 				img.save_png(_screenshot_path)
 			get_tree().quit(0)
+
+
+func _ensure_playable_character() -> void:
+	if _player != null and is_instance_valid(_player):
+		return
+	_player = SCENE_PLAYER.instantiate() as PlayerController
+	_player.name = "PreviewPlayableCitizen"
+	if _road_network.is_loaded():
+		var wb := _road_network.get_walkable_world_bounds()
+		_player.set_walkable_bounds(wb["min"] as Vector3, wb["max"] as Vector3)
+	add_child(_player)
 
 
 func set_view_mode(mode: String) -> void:
@@ -118,15 +140,33 @@ func set_view_mode(mode: String) -> void:
 
 func _apply_view_mode(mode: String) -> void:
 	var is_2d := (mode == "2d_gis_overview")
+	var is_playable := (mode == "3d_playable_seam")
 	if _gis_overlay != null:
 		_gis_overlay.visible = is_2d
 		if is_2d:
 			_gis_overlay.queue_redraw()
+	if _player != null and not is_playable:
+		_playable_auto_walk = false
+		_player.set_controls_enabled(false)
+		_player.visible = false
+	if not is_playable:
+		_camera.current = true
 	match mode:
 		"2d_gis_overview":
 			_camera.position = Vector3(-40.0, 750.0, 20.0)
 			_camera.look_at(Vector3(-40.0, 0.0, -40.0), Vector3.FORWARD)
 			_mode_label.text = "2D GIS Overview | EPSG:26943 -> GRS80 ENU | 9 Initial Playable Districts (Downtown <-> West Oakland <-> Lake Merritt)"
+		"3d_playable_seam":
+			_ensure_playable_character()
+			_player.visible = true
+			_player.set_controls_enabled(true)
+			_camera.current = false
+			if _player.get_camera_rig() != null and _player.get_camera_rig().get_camera() != null:
+				_player.get_camera_rig().get_camera().current = true
+			_player.teleport_to_spawn(Vector3(0.0, 0.1, -56.0), 0.0)
+			if not _screenshot_path.is_empty():
+				_playable_auto_walk = true
+			_mode_label.text = "Playable Third-Person Mode | Crossing Block_0_0 North Portal (z=-60m) -> Downtown Broadway | Keys 1-6"
 		"3d_block0_seam":
 			_camera.position = Vector3(0.0, 5.2, -18.0)
 			_camera.look_at(Vector3(0.0, 1.2, -130.0), Vector3.UP)
@@ -162,6 +202,8 @@ func _input(event: InputEvent) -> void:
 			set_view_mode("3d_west_oakland_7th")
 		elif ke.keycode == KEY_5:
 			set_view_mode("3d_lake_merritt")
+		elif ke.keycode == KEY_6:
+			set_view_mode("3d_playable_seam")
 
 
 func _on_gis_overlay_draw() -> void:

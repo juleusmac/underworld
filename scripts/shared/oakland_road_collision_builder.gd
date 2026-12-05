@@ -29,35 +29,21 @@ func build_block_collision_node(block_coords: Vector2i, connected_m2_mode: bool 
 	var root := Node3D.new()
 	root.name = "BlockCollision_%d_%d" % [block_coords.x, block_coords.y]
 
-	var ground_body := StaticBody3D.new()
-	ground_body.name = "GroundAndStreets"
-	var sidewalk_body := StaticBody3D.new()
-	sidewalk_body.name = "Sidewalks"
-	var deck_body := StaticBody3D.new()
-	deck_body.name = "FreewayDecks"
-	var barrier_body := StaticBody3D.new()
-	barrier_body.name = "RoadBarriersAndWalls"
-
-	root.add_child(ground_body)
-	root.add_child(sidewalk_body)
-	root.add_child(deck_body)
-	root.add_child(barrier_body)
-
-	var bodies := {
-		"GroundAndStreets": ground_body,
-		"Sidewalks": sidewalk_body,
-		"FreewayDecks": deck_body,
-		"RoadBarriersAndWalls": barrier_body
-	}
-
+	var bodies := {}
 	var idx := 0
 	for spec_var: Variant in specs:
 		var spec: Dictionary = spec_var as Dictionary
+		var b_name := String(spec["body"])
+		if not bodies.has(b_name):
+			var sb := StaticBody3D.new()
+			sb.name = b_name
+			root.add_child(sb)
+			bodies[b_name] = sb
 		var cs := CollisionShape3D.new()
 		cs.name = "Shape_%d" % idx
 		cs.shape = spec["shape"] as Shape3D
 		cs.transform = spec["transform"] as Transform3D
-		(bodies[String(spec["body"])] as StaticBody3D).add_child(cs)
+		(bodies[b_name] as StaticBody3D).add_child(cs)
 		idx += 1
 
 	return root

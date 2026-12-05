@@ -18,6 +18,7 @@ var _road_network: OaklandRoadNetwork = null
 var _collision_builder: OaklandRoadCollisionBuilder = null
 var _road_streamer: OaklandRoadStreamer = null
 var _chunk_nodes: Dictionary = {} # key "bx,bz" -> Node3D
+var _chunk_node_pool: Dictionary = {} # key "bx,bz" -> detached reusable Node3D
 var _walkable_bounds_min: Vector3 = OaklandBlockSpec.PLAYER_WORLD_BOUNDS_MIN
 var _walkable_bounds_max: Vector3 = OaklandBlockSpec.PLAYER_WORLD_BOUNDS_MAX
 var _last_stream_usec: int = 0
@@ -41,13 +42,22 @@ func _init(p_city_id: String = "oakland") -> void:
 	_mount_city_collision()
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:
+		for node_var: Variant in _chunk_node_pool.values():
+			var node := node_var as Node3D
+			if node != null and is_instance_valid(node):
+				node.free()
+		_chunk_node_pool.clear()
+
+
 func _mount_city_collision() -> void:
 	if _city_id == "oakland":
 		var net := OaklandRoadNetwork.load_default()
 		if net.is_loaded():
 			_road_network = net
 			_collision_builder = OaklandRoadCollisionBuilder.new(_road_network)
-			_road_streamer = OaklandRoadStreamer.new(_road_network, 2, true)
+			_road_streamer = OaklandRoadStreamer.new(_road_network, 1, true)
 			var wb := _road_network.get_walkable_world_bounds()
 			_walkable_bounds_min = wb["min"] as Vector3
 			_walkable_bounds_max = wb["max"] as Vector3
@@ -123,11 +133,16 @@ func _sync_collision_chunks() -> void:
 				if node != null and is_instance_valid(node):
 					if node.get_parent() != null:
 						node.get_parent().remove_child(node)
-					node.free()
+					_chunk_node_pool[rk] = node
 		for add_bc: Vector2i in (diff["added"] as Array):
 			var ak := OaklandRoadNetwork.block_key(add_bc)
 			if not _chunk_nodes.has(ak):
-				var chunk_node := _collision_builder.build_block_collision_node(add_bc, true)
+				var chunk_node: Node3D = null
+				if _chunk_node_pool.has(ak):
+					chunk_node = _chunk_node_pool[ak] as Node3D
+					_chunk_node_pool.erase(ak)
+				if chunk_node == null or not is_instance_valid(chunk_node):
+					chunk_node = _collision_builder.build_block_collision_node(add_bc, true)
 				_collision_root.add_child(chunk_node)
 				_chunk_nodes[ak] = chunk_node
 	_last_stream_usec = Time.get_ticks_usec() - t0

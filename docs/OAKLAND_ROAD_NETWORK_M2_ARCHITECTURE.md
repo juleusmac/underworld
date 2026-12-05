@@ -93,8 +93,8 @@ Every one of the **9 Initial Playable districts** in `OaklandWorldMap` connects 
 ## 6. Streaming, Server Authority & `100-Player-Per-Shard` Performance Budgets
 
 1. **Deterministic Chunk Streaming (`OaklandRoadStreamer`):**
-   - Server maintains an active chunk window around all simulated player actors (`stream_radius_blocks = 2` -> `5×5 = 25` blocks around each actor cluster, pre-built `ConvexPolygonShape3D` chunk shapes cached in RAM).
-   - Client (`OnlineCityWorld`) streams visual block meshes (`visual_radius_blocks = 3` -> `<= 49` active blocks) centered on the local player.
+   - Server maintains an active collision chunk window around all simulated player actors (`stream_radius_blocks = 1` -> `3×3 = 9` blocks per isolated actor cluster, guaranteeing `>= 120 m` pre-loaded collision buffer in all directions beyond every seam and `> 75 m` AOI exit horizon, pre-built `ConvexPolygonShape3D` chunk shapes cached in RAM).
+   - Client (`OnlineCityWorld`) streams visual + prediction chunks (`visual_radius_blocks = 3` -> `<= 49` active blocks) centered on the local player.
 2. **Spatial Filtering (`CityAoiGrid`):**
    - Existing `20 m × 20 m` spatial hash partitions arbitrary multi-kilometer Oakland coordinates cleanly (`enter = 65 m`, `exit = 75 m`, `max_neighbors = 48`), guaranteeing bounded ENet replication packets regardless of road network size.
 3. **Measurable M2 Performance Budgets (Automated & Enforced in Tests):**

@@ -272,6 +272,7 @@ def build_network(repo_root: Path) -> Dict:
         "ix_telegraph_west_grand":{"name": "Telegraph Ave & West Grand Ave", "wx": -12.0, "wz": -212.0, "y": 0.0, "level": 0, "type": "signalized_4way", "district": "uptown_arts"},
         "ix_broadway_west_grand": {"name": "Broadway & West Grand Ave", "wx": 88.0, "wz": -205.0, "y": 0.0, "level": 0, "type": "signalized_4way", "district": "uptown_arts"},
         "ix_san_pablo_west_grand":{"name": "San Pablo Ave & West Grand Ave", "wx": -105.0, "wz": -212.0, "y": 0.0, "level": 0, "type": "signalized_4way", "district": "uptown_arts"},
+        "ix_27th_san_pablo":      {"name": "San Pablo Ave & 27th St", "wx": -102.0, "wz": -305.0, "y": 0.0, "level": 0, "type": "signalized_4way", "district": "uptown_arts"},
         "ix_telegraph_27th":      {"name": "Telegraph Ave & 27th St", "wx": 4.0, "wz": -305.0, "y": 0.0, "level": 0, "type": "signalized_3way", "district": "uptown_arts"},
         "ix_harrison_19th":       {"name": "Harrison St & 20th St (Lakeside)", "wx": 164.0, "wz": -115.0, "y": 0.0, "level": 0, "type": "signalized_3way", "district": "uptown_arts"},
 
@@ -306,7 +307,7 @@ def build_network(repo_root: Path) -> Dict:
         # --- Adams Point (North of Lake Merritt, West/South of Piedmont) ---
         "ix_harrison_grand":      {"name": "Grand Ave & Harrison St (Lakeside Park)", "wx": 228.0, "wz": -188.0, "y": 0.0, "level": 0, "type": "signalized_4way", "district": "adams_point"},
         "ix_grand_perkins":       {"name": "Grand Ave & Perkins St", "wx": 385.0, "wz": -192.0, "y": 0.0, "level": 0, "type": "signalized_3way", "district": "adams_point"},
-        "ix_harrison_i580_ramp":  {"name": "Harrison St & MacArthur Blvd (I-580 Ramp)", "wx": 265.0, "wz": -295.0, "y": 0.0, "level": 0, "type": "ramp_terminal", "district": "adams_point"},
+        "ix_harrison_i580_ramp":  {"name": "Harrison / Oakland Ave & I-580 Ramp", "wx": 355.0, "wz": -255.0, "y": 0.0, "level": 0, "type": "ramp_terminal", "district": "adams_point"},
 
         # --- Lakeshore / Grand Lake (East Shore, Strictly Outside Lake Cove & Piedmont) ---
         "ix_grand_lakeshore":     {"name": "Grand Ave & Lakeshore Ave (Grand Lake)", "wx": 532.0, "wz": -168.0, "y": 0.0, "level": 0, "type": "signalized_4way", "district": "lakeshore_grand_lake"},
@@ -382,10 +383,13 @@ def build_network(repo_root: Path) -> Dict:
         ("seg_tel_19_wg",    "corridor_telegraph", "ix_telegraph_19th","ix_telegraph_west_grand", "major_arterial", 16.0, 2, 4.0),
         ("seg_tel_wg_27",    "corridor_telegraph", "ix_telegraph_west_grand", "ix_telegraph_27th","major_arterial", 16.0, 2, 4.0),
 
-        # --- San Pablo Avenue ---
+        # --- San Pablo Avenue & 27th St Northern Loop ---
         ("seg_sp_14_16",   "corridor_san_pablo", "ix_14th_mlk",       "ix_san_pablo_14th",       "major_arterial", 14.0, 2, 4.0),
         ("seg_sp_16_bwy17","corridor_san_pablo", "ix_san_pablo_14th", "ix_broadway_17th",        "major_arterial", 14.0, 2, 4.0),
         ("seg_sp_16_wg",   "corridor_san_pablo", "ix_san_pablo_14th", "ix_san_pablo_west_grand", "major_arterial", 16.0, 2, 4.0),
+        ("seg_sp_wg_27",   "corridor_san_pablo", "ix_san_pablo_west_grand", "ix_27th_san_pablo", "major_arterial", 16.0, 2, 4.0),
+        ("seg_27_sp_tel",  "corridor_telegraph", "ix_27th_san_pablo", "ix_telegraph_27th",       "major_arterial", 14.0, 2, 4.0),
+        ("seg_man_27th",   "corridor_mandela",   "ix_mandela_32nd",   "ix_27th_san_pablo",       "major_arterial", 14.0, 2, 4.0),
         ("seg_mlk_8_14",   "corridor_san_pablo", "ix_mlk_8th",        "ix_14th_mlk",             "major_arterial", 14.0, 2, 4.0),
 
         # --- West Grand / Grand Avenue (West Oakland -> Uptown -> Adams Point -> Lakeshore) ---
@@ -431,9 +435,10 @@ def build_network(repo_root: Path) -> Dict:
         ("seg_oak_12_8",    "corridor_harrison_oak", "ix_oak_12th",        "ix_oak_8th",            "major_arterial", 16.0, 2, 4.0),
         ("seg_har_8_14",    "corridor_harrison_oak", "ix_oak_8th",         "ix_harrison_14th",      "major_arterial", 16.0, 2, 4.0),
         ("seg_har_14_19",   "corridor_harrison_oak", "ix_harrison_14th",   "ix_harrison_19th",      "major_arterial", 16.0, 2, 4.0),
-        ("seg_har_19_gr",   "corridor_harrison_oak", "ix_harrison_19th",   "ix_harrison_grand",     "major_arterial", 16.0, 2, 4.0),
-        ("seg_har_gr_i580", "corridor_harrison_oak", "ix_harrison_grand",  "ix_harrison_i580_ramp", "major_arterial", 16.0, 2, 4.0),
-        ("seg_19_bwy_har",  "corridor_harrison_oak", "ix_broadway_19th",   "ix_harrison_19th",      "major_arterial", 14.0, 2, 4.0),
+        ("seg_har_19_gr",   "corridor_harrison_oak", "ix_harrison_19th",      "ix_harrison_grand",     "major_arterial", 16.0, 2, 4.0),
+        ("seg_har_gr_i580", "corridor_harrison_oak", "ix_harrison_grand",     "ix_harrison_i580_ramp", "major_arterial", 14.0, 2, 4.0),
+        ("seg_oak_per_i580","corridor_harrison_oak", "ix_harrison_i580_ramp", "ix_grand_perkins",      "major_arterial", 14.0, 2, 4.0),
+        ("seg_19_bwy_har",  "corridor_harrison_oak", "ix_broadway_19th",      "ix_harrison_19th",      "major_arterial", 14.0, 2, 4.0),
 
         # --- Lake Merritt Dam Bridge, Lakeshore Ave & International Blvd ---
         ("seg_bridge_12th",   "corridor_lakeshore", "ix_oak_12th",         "ix_channel_12th_east",   "major_arterial", 16.0, 2, 4.0),
@@ -458,11 +463,13 @@ def build_network(repo_root: Path) -> Dict:
         ("seg_i580_3", "corridor_i580", "ix_i580_harrison_viaduct", "ix_i580_lakeshore_viaduct", "freeway", 24.0, 3, 0.0),
 
         # --- Freeway Ramps Connecting Viaduct Interchanges <-> Surface Arterials ---
-        ("seg_ramp_i880_west",  "corridor_ramps", "ix_i880_adeline_viaduct",  "ix_adeline_prescott",   "ramp", 10.0, 1, 0.0),
-        ("seg_ramp_i880_east",  "corridor_ramps", "ix_i880_broadway_viaduct", "ix_oak_12th",           "ramp", 10.0, 1, 0.0),
-        ("seg_ramp_i980_wgrand","corridor_ramps", "ix_i980_wgrand_viaduct",   "ix_wgrand_market_i980", "ramp", 10.0, 1, 0.0),
-        ("seg_ramp_i580_har",   "corridor_ramps", "ix_i580_harrison_viaduct", "ix_harrison_i580_ramp", "ramp", 10.0, 1, 0.0),
-        ("seg_ramp_i580_lsh",   "corridor_ramps", "ix_i580_lakeshore_viaduct","ix_lakeshore_macarthur","ramp", 10.0, 1, 0.0),
+        ("seg_ramp_i880_7th_west", "corridor_ramps", "ix_i880_7th_viaduct",      "ix_7th_pine",           "ramp", 10.0, 1, 0.0),
+        ("seg_ramp_i880_west",     "corridor_ramps", "ix_i880_adeline_viaduct",  "ix_adeline_prescott",   "ramp", 10.0, 1, 0.0),
+        ("seg_ramp_i880_east",     "corridor_ramps", "ix_i880_broadway_viaduct", "ix_oak_12th",           "ramp", 10.0, 1, 0.0),
+        ("seg_ramp_i880_eastlake", "corridor_ramps", "ix_i880_eastlake_viaduct", "ix_intl_14th_ave",      "ramp", 10.0, 1, 0.0),
+        ("seg_ramp_i980_wgrand",   "corridor_ramps", "ix_i980_wgrand_viaduct",   "ix_wgrand_market_i980", "ramp", 10.0, 1, 0.0),
+        ("seg_ramp_i580_har",      "corridor_ramps", "ix_i580_harrison_viaduct", "ix_harrison_i580_ramp", "ramp", 10.0, 1, 0.0),
+        ("seg_ramp_i580_lsh",      "corridor_ramps", "ix_i580_lakeshore_viaduct","ix_lakeshore_macarthur","ramp", 10.0, 1, 0.0),
     ]
 
     # Sample every surface segment to guarantee ZERO Lake Merritt water & ZERO Piedmont enclave intrusion!
@@ -773,10 +780,22 @@ def build_network(repo_root: Path) -> Dict:
                         "bidirectional": True,
                     })
 
-    # Verify Full Connectivity across ALL 9 Initial Playable Districts (Vehicle Graph & Pedestrian Graph!)
+    # Verify Full Strong Connectivity & Zero Sink/Source Lanes Across ALL Vehicle Lanes
     adj_lanes: Dict[str, List[str]] = {l["id"]: [] for l in vehicle_lanes}
+    rev_adj_lanes: Dict[str, List[str]] = {l["id"]: [] for l in vehicle_lanes}
+    lane_by_id = {l["id"]: l for l in vehicle_lanes}
     for lnk in lane_links:
         adj_lanes[lnk["from_lane_id"]].append(lnk["to_lane_id"])
+        rev_adj_lanes[lnk["to_lane_id"]].append(lnk["from_lane_id"])
+        la = lane_by_id[lnk["from_lane_id"]]
+        lb = lane_by_id[lnk["to_lane_id"]]
+        assert not (la["grade_level"] != lb["grade_level"] and la["road_class"] != "ramp" and lb["road_class"] != "ramp"), (
+            f"Illegal grade jump without ramp: {lnk['id']}"
+        )
+
+    zero_out = [lid for lid in adj_lanes if len(adj_lanes[lid]) == 0]
+    zero_in = [lid for lid in rev_adj_lanes if len(rev_adj_lanes[lid]) == 0]
+    assert not zero_out and not zero_in, f"Found dead-end lanes zero_out={zero_out} zero_in={zero_in}"
 
     seed_lane = next(l["id"] for l in vehicle_lanes if l["from_intersection_id"] == "ix_block0_north")
     visited_lanes = {seed_lane}
@@ -787,6 +806,17 @@ def build_network(repo_root: Path) -> Dict:
             if nxt not in visited_lanes:
                 visited_lanes.add(nxt)
                 queue.append(nxt)
+    assert len(visited_lanes) == len(vehicle_lanes), f"Forward unreachable lanes: {len(vehicle_lanes) - len(visited_lanes)}"
+
+    visited_rev = {seed_lane}
+    rqueue = [seed_lane]
+    while rqueue:
+        cur = rqueue.pop(0)
+        for nxt in rev_adj_lanes[cur]:
+            if nxt not in visited_rev:
+                visited_rev.add(nxt)
+                rqueue.append(nxt)
+    assert len(visited_rev) == len(vehicle_lanes), f"Reverse unreachable lanes: {len(vehicle_lanes) - len(visited_rev)}"
 
     reached_vehicle_districts = {
         raw_nodes[l["to_intersection_id"]]["district"]
