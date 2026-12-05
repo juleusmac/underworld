@@ -21,13 +21,14 @@ def validate(data):
     lane_ids={l.get("id") for l in lanes if isinstance(l,dict)}
     inter_ids={i.get("id") for i in inter if isinstance(i,dict)}
     for l in lanes:
-        if isinstance(l,dict) and l.get("road_id") not in road_ids:
+        if isinstance(l,dict) and (l.get("road_id") or l.get("segment_id")) not in road_ids:
             errors.append(f"lane {l.get('id')} references unknown road {l.get('road_id')}")
     for r in roads:
         if isinstance(r,dict):
             for lid in r.get("lane_ids",[]):
                 if lid not in lane_ids: errors.append(f"road {r.get('id')} references unknown lane {lid}")
-            for iid in r.get("intersection_ids",[]):
+            iids = r.get("intersection_ids",[]) or [r.get("start_intersection_id"), r.get("end_intersection_id")]
+            for iid in iids:
                 if iid not in inter_ids: errors.append(f"road {r.get('id')} references unknown intersection {iid}")
     # connectivity: roads must have at least one intersection or adjacent road
     for r in roads:
@@ -42,7 +43,9 @@ def validate(data):
     # intersection connectivity
     for it in inter:
         if isinstance(it,dict):
-            if not it.get("connected_road_ids") and not it.get("connected_lane_ids"):
+            cr = it.get("connected_road_ids") or it.get("connected_segment_ids") or []
+            cl = it.get("connected_lane_ids") or []
+            if not cr and not cl:
                 warnings.append(f"intersection {it.get('id')} has no connections")
     # pedestrian sidewalk/crosswalk & freeway access
     for s in sidewalks:
