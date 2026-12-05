@@ -1,0 +1,17 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/oakland_m3/manhole_albedo.png" id="1_8e0gg"]
+[ext_resource type="Texture2D" path="res://assets/textures/oakland_m3/manhole_normal.png" id="2_tr6ft"]
+
+[resource]
+transparency = 2
+alpha_scissor_threshold = 0.45
+alpha_antialiasing_mode = 0
+albedo_color = Color(0.92, 0.93, 0.95, 1)
+albedo_texture = ExtResource("1_8e0gg")
+metallic = 0.75
+roughness = 0.5
+normal_enabled = true
+normal_scale = 1.45
+normal_texture = ExtResource("2_tr6ft")
+texture_filter = 5

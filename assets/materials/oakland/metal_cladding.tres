@@ -1,0 +1,16 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/oakland_m3/metal_cladding_albedo.png" id="1_by0pk"]
+[ext_resource type="Texture2D" path="res://assets/textures/oakland_m3/metal_cladding_normal.png" id="2_rbjpi"]
+[ext_resource type="Texture2D" path="res://assets/textures/oakland_m3/metal_cladding_roughness.png" id="3_ecf2v"]
+
+[resource]
+albedo_color = Color(0.96, 0.98, 1, 1)
+albedo_texture = ExtResource("1_by0pk")
+metallic = 0.65
+roughness = 0.42
+roughness_texture = ExtResource("3_ecf2v")
+normal_enabled = true
+normal_scale = 1.25
+normal_texture = ExtResource("2_rbjpi")
+texture_filter = 5

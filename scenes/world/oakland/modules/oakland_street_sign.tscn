@@ -1,59 +1,68 @@
-[gd_scene format=3]
+[gd_scene format=4]
 
-[ext_resource type="Material" path="res://assets/materials/oakland/trim_black.tres" id="1_y4plm"]
-[ext_resource type="Material" path="res://assets/materials/oakland/charcoal_facade.tres" id="2_jgik5"]
+[ext_resource type="Material" path="res://assets/materials/oakland/trim_black.tres" id="1_jgik5"]
+[ext_resource type="Material" path="res://assets/materials/oakland/awning_forest.tres" id="2_r2f5w"]
+[ext_resource type="Material" path="res://assets/materials/oakland/charcoal_facade.tres" id="3_4r3ve"]
 
-[sub_resource type="CylinderMesh" id="CylinderMesh_r2f5w"]
-material = ExtResource("1_y4plm")
-top_radius = 0.055
-bottom_radius = 0.055
-height = 3.3
-radial_segments = 12
+[sub_resource type="ArrayMesh" id="ArrayMesh_k5fmt"]
+_surfaces = [{
+"aabb": AABB(-0.065, 0, -0.065, 0.13, 3.4, 0.13),
+"attribute_data": PackedByteArray("AAAAAAAAAAAAAAA+AAAAAAAAAD4AAIA/AAAAAAAAAAAAAAA+AACAPwAAAAAAAIA/AAAAPwAAAD8AAAA/AAAAPwAAAD8AAAA/AAAAPwAAAD8AAAA/AAAAPwAAAD8AAAA/AAAAPgAAAAAAAIA+AAAAAAAAgD4AAIA/AAAAPgAAAAAAAIA+AACAPwAAAD4AAIA/AAAAPwAAAD8AAAA/AAAAPwAAAD8AAAA/AAAAPwAAAD8AAAA/AAAAPwAAAD8AAAA/AACAPgAAAAAAAMA+AAAAAAAAwD4AAIA/AACAPgAAAAAAAMA+AACAPwAAgD4AAIA/AAAAPwAAAD8AAAA/AAAAPwAAAD8AAAA/AAAAPwAAAD8AAAA/AAAAPwAAAD8AAAA/AADAPgAAAAAAAAA/AAAAAAAAAD8AAIA/AADAPgAAAAAAAAA/AACAPwAAwD4AAIA/AAAAPwAAAD8AAAA/AAAAPwAAAD8AAAA/AAAAPwAAAD8AAAA/AAAAPwAAAD8AAAA/AAAAPwAAAAAAACA/AAAAAAAAID8AAIA/AAAAPwAAAAAAACA/AACAPwAAAD8AAIA/AAAAPwAAAD8AAAA/AAAAPwAAAD8AAAA/AAAAPwAAAD8AAAA/AAAAPwAAAD8AAAA/AAAgPwAAAAAAAEA/AAAAAAAAQD8AAIA/AAAgPwAAAAAAAEA/AACAPwAAID8AAIA/AAAAPwAAAD8AAAA/AAAAPwAAAD8AAAA/AAAAPwAAAD8AAAA/AAAAPwAAAD8AAAA/AABAPwAAAAAAAGA/AAAAAAAAYD8AAIA/AABAPwAAAAAAAGA/AACAPwAAQD8AAIA/AAAAPwAAAD8AAAA/AAAAPwAAAD8AAAA/AAAAPwAAAD8AAAA/AAAAPwAAAD8AAAA/AABgPwAAAAAAAIA/AAAAAAAAgD8AAIA/AABgPwAAAAAAAIA/AACAPwAAYD8AAIA/AAAAPwAAAD8AAAA/AAAAPwAAAD8AAAA/AAAAPwAAAD8AAAA/AAAAPwAAAD8AAAA/"),
+"format": 34359738391,
+"material": ExtResource("1_jgik5"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 96,
+"vertex_data": PackedByteArray("pptEPZqZWUAAAAAA2QULPZqZWUDZBQs9l0I8PQAAAACXQjw9pptEPZqZWUAAAAAAl0I8PQAAAACXQjw9uB6FPQAAAAAAAAAAAAAAAJqZWUAAAAAA2QULPZqZWUDZBQs9pptEPZqZWUAAAAAAAAAAAAAAAAAAAAAAuB6FPQAAAAAAAAAAl0I8PQAAAACXQjw92QULPZqZWUDZBQs9L91YIpqZWUCmm0Q9w9WSIgAAAAC4HoU92QULPZqZWUDZBQs9w9WSIgAAAAC4HoU9l0I8PQAAAACXQjw9AAAAAJqZWUAAAAAAL91YIpqZWUCmm0Q92QULPZqZWUDZBQs9AAAAAAAAAAAAAAAAl0I8PQAAAACXQjw9w9WSIgAAAAC4HoU9L91YIpqZWUCmm0Q92QULvZqZWUDZBQs9l0I8vQAAAACXQjw9L91YIpqZWUCmm0Q9l0I8vQAAAACXQjw9w9WSIgAAAAC4HoU9AAAAAJqZWUAAAAAA2QULvZqZWUDZBQs9L91YIpqZWUCmm0Q9AAAAAAAAAAAAAAAAw9WSIgAAAAC4HoU9l0I8vQAAAACXQjw92QULvZqZWUDZBQs9pptEvZqZWUAv3dgiuB6FvQAAAADD1RIj2QULvZqZWUDZBQs9uB6FvQAAAADD1RIjl0I8vQAAAACXQjw9AAAAAJqZWUAAAAAApptEvZqZWUAv3dgi2QULvZqZWUDZBQs9AAAAAAAAAAAAAAAAl0I8vQAAAACXQjw9uB6FvQAAAADD1RIjpptEvZqZWUAv3dgi2QULvZqZWUDZBQu9l0I8vQAAAACXQjy9pptEvZqZWUAv3dgil0I8vQAAAACXQjy9uB6FvQAAAADD1RIjAAAAAJqZWUAAAAAA2QULvZqZWUDZBQu9pptEvZqZWUAv3dgiAAAAAAAAAAAAAAAAuB6FvQAAAADD1RIjl0I8vQAAAACXQjy92QULvZqZWUDZBQu946Uio5qZWUCmm0S9pEBcowAAAAC4HoW92QULvZqZWUDZBQu9pEBcowAAAAC4HoW9l0I8vQAAAACXQjy9AAAAAJqZWUAAAAAA46Uio5qZWUCmm0S92QULvZqZWUDZBQu9AAAAAAAAAAAAAAAAl0I8vQAAAACXQjy9pEBcowAAAAC4HoW946Uio5qZWUCmm0S92QULPZqZWUDZBQu9l0I8PQAAAACXQjy946Uio5qZWUCmm0S9l0I8PQAAAACXQjy9pEBcowAAAAC4HoW9AAAAAJqZWUAAAAAA2QULPZqZWUDZBQu946Uio5qZWUCmm0S9AAAAAAAAAAAAAAAApEBcowAAAAC4HoW9l0I8PQAAAACXQjy92QULPZqZWUDZBQu9pptEPZqZWUAv3VijuB6FPQAAAADD1ZKj2QULPZqZWUDZBQu9uB6FPQAAAADD1ZKjl0I8PQAAAACXQjy9AAAAAJqZWUAAAAAApptEPZqZWUAv3Vij2QULPZqZWUDZBQu9AAAAAAAAAAAAAAAAl0I8PQAAAACXQjy9uB6FPQAAAADD1ZKj////f/9//7//v/9/VFWpqv+//39UVamq////f/9//7//v/9/VFWpqv///3//f/+//3///wAA/7//f///AAD/v/9///8AAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//7//f1RVqar/f/9//38AgP9//3//fwCA/7//f1RVqar/f/9//38AgP+//39UVamq/3///wAA/7//f///AAD/v/9///8AAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//3//f/9/AID/P/9/qqqpqv8//3+qqqmq/3//f/9/AID/P/9/qqqpqv9//3//fwCA/3///wAA/7//f///AAD/v/9///8AAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//z//f6qqqaoAAP9//3//vwAA/3//f/+//z//f6qqqaoAAP9//3//v/8//3+qqqmq/3///wAA/7//f///AAD/v/9///8AAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+/AAD/f/9//78AAP+/VFWpqgAA/79UVamqAAD/f/9//78AAP+/VFWpqgAA/3//f/+//3///wAA/7//f///AAD/v/9///8AAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+/AAD/v1RVqaoAAP///38AgAAA////fwCAAAD/v1RVqaoAAP///38AgAAA/79UVamq/3///wAA/7//f///AAD/v/9///8AAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+/AAD///9/AID///+/qqqpqv///7+qqqmqAAD///9/AID///+/qqqpqgAA////fwCA/3///wAA/7//f///AAD/v/9///8AAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+/////v6qqqar///9//3//v////3//f/+/////v6qqqar///9//3//v////7+qqqmq/3///wAA/7//f///AAD/v/9///8AAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+/")
+}, {
+"aabb": AABB(-0.59, 3.0400002, -0.0225, 1.18, 0.23999977, 0.045),
+"attribute_data": PackedByteArray("AAAAAAAAAAA9Cpc+AAAAAD0Klz6PwnU9AAAAAAAAAAA9Cpc+j8J1PQAAAACPwnU9AAAAAAAAAAA9Cpc+AAAAAD0Klz6PwnU9AAAAAAAAAAA9Cpc+j8J1PQAAAACPwnU9AAAAAAAAAADsUTg8AAAAAOxRODyPwnU9AAAAAAAAAADsUTg8j8J1PQAAAACPwnU9AAAAAAAAAADsUTg8AAAAAOxRODyPwnU9AAAAAAAAAADsUTg8j8J1PQAAAACPwnU9AAAAAAAAAAA9Cpc+AAAAAD0Klz7sUTg8AAAAAAAAAAA9Cpc+7FE4PAAAAADsUTg8AAAAAAAAAAA9Cpc+AAAAAD0Klz7sUTg8AAAAAAAAAAA9Cpc+7FE4PAAAAADsUTg8"),
+"format": 34359738391,
+"material": ExtResource("2_r2f5w"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 36,
+"vertex_data": PackedByteArray("PQoXv4XrUUDsUbg8PQoXP4XrUUDsUbg8PQoXP12PQkDsUbg8PQoXv4XrUUDsUbg8PQoXP12PQkDsUbg8PQoXv12PQkDsUbg8PQoXP4XrUUDsUbi8PQoXv4XrUUDsUbi8PQoXv12PQkDsUbi8PQoXP4XrUUDsUbi8PQoXv12PQkDsUbi8PQoXP12PQkDsUbi8PQoXP4XrUUDsUbg8PQoXP4XrUUDsUbi8PQoXP12PQkDsUbi8PQoXP4XrUUDsUbg8PQoXP12PQkDsUbi8PQoXP12PQkDsUbg8PQoXv4XrUUDsUbi8PQoXv4XrUUDsUbg8PQoXv12PQkDsUbg8PQoXv4XrUUDsUbi8PQoXv12PQkDsUbg8PQoXv12PQkDsUbi8PQoXv4XrUUDsUbi8PQoXP4XrUUDsUbi8PQoXP4XrUUDsUbg8PQoXv4XrUUDsUbi8PQoXP4XrUUDsUbg8PQoXv4XrUUDsUbg8PQoXv12PQkDsUbg8PQoXP12PQkDsUbg8PQoXP12PQkDsUbi8PQoXv12PQkDsUbg8PQoXP12PQkDsUbi8PQoXv12PQkDsUbi8/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+/")
+}, {
+"aabb": AABB(-0.0225, 2.7800002, -0.54, 0.045, 0.23999977, 1.08),
+"attribute_data": PackedByteArray("AAAAAAAAAADsUTg8AAAAAOxRODyPwnU9AAAAAAAAAADsUTg8j8J1PQAAAACPwnU9AAAAAAAAAADsUTg8AAAAAOxRODyPwnU9AAAAAAAAAADsUTg8j8J1PQAAAACPwnU9AAAAAAAAAABxPYo+AAAAAHE9ij6PwnU9AAAAAAAAAABxPYo+j8J1PQAAAACPwnU9AAAAAAAAAABxPYo+AAAAAHE9ij6PwnU9AAAAAAAAAABxPYo+j8J1PQAAAACPwnU9AAAAAAAAAADsUTg8AAAAAOxRODxxPYo+AAAAAAAAAADsUTg8cT2KPgAAAABxPYo+AAAAAAAAAADsUTg8AAAAAOxRODxxPYo+AAAAAAAAAADsUTg8cT2KPgAAAABxPYo+"),
+"format": 34359738391,
+"material": ExtResource("3_4r3ve"),
+"primitive": 3,
+"uv_scale": Vector4(0, 0, 0, 0),
+"vertex_count": 36,
+"vertex_data": PackedByteArray("7FG4vK5HQUBxPQo/7FG4PK5HQUBxPQo/7FG4PIbrMUBxPQo/7FG4vK5HQUBxPQo/7FG4PIbrMUBxPQo/7FG4vIbrMUBxPQo/7FG4PK5HQUBxPQq/7FG4vK5HQUBxPQq/7FG4vIbrMUBxPQq/7FG4PK5HQUBxPQq/7FG4vIbrMUBxPQq/7FG4PIbrMUBxPQq/7FG4PK5HQUBxPQo/7FG4PK5HQUBxPQq/7FG4PIbrMUBxPQq/7FG4PK5HQUBxPQo/7FG4PIbrMUBxPQq/7FG4PIbrMUBxPQo/7FG4vK5HQUBxPQq/7FG4vK5HQUBxPQo/7FG4vIbrMUBxPQo/7FG4vK5HQUBxPQq/7FG4vIbrMUBxPQo/7FG4vIbrMUBxPQq/7FG4vK5HQUBxPQq/7FG4PK5HQUBxPQq/7FG4PK5HQUBxPQo/7FG4vK5HQUBxPQq/7FG4PK5HQUBxPQo/7FG4vK5HQUBxPQo/7FG4vIbrMUBxPQo/7FG4PIbrMUBxPQo/7FG4PIbrMUBxPQq/7FG4vIbrMUBxPQo/7FG4PIbrMUBxPQq/7FG4vIbrMUBxPQq//3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+/")
+}]
 
-[sub_resource type="BoxMesh" id="BoxMesh_4r3ve"]
-material = ExtResource("2_jgik5")
-size = Vector3(1.15, 0.22, 0.05)
+[node name="OaklandStreetSign" type="Node3D" unique_id=1478797857]
 
-[sub_resource type="BoxMesh" id="BoxMesh_k5fmt"]
-material = ExtResource("2_jgik5")
-size = Vector3(0.05, 0.22, 1.05)
+[node name="SignMesh" type="MeshInstance3D" parent="." unique_id=389857230]
+cast_shadow = 0
+visibility_range_end = 95.0
+mesh = SubResource("ArrayMesh_k5fmt")
 
-[node name="OaklandStreetSign" type="Node3D" unique_id=746749650]
-
-[node name="Post" type="MeshInstance3D" parent="." unique_id=892512078]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.65, 0)
-mesh = SubResource("CylinderMesh_r2f5w")
-
-[node name="PlateMain" type="MeshInstance3D" parent="." unique_id=647797691]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1, 0)
-mesh = SubResource("BoxMesh_4r3ve")
-
-[node name="PlateCross" type="MeshInstance3D" parent="." unique_id=1233842749]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 2.86, 0)
-mesh = SubResource("BoxMesh_k5fmt")
-
-[node name="LabelMain_F" type="Label3D" parent="." unique_id=1076656923]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.1, 0.032)
+[node name="LabelMain_F" type="Label3D" parent="." unique_id=800427353]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.16, 0.03)
 pixel_size = 0.004
-modulate = Color(0.95, 0.8, 0.36, 1)
-text = "1929 GAME ST."
+modulate = Color(0.95, 0.8, 0.34, 1)
+text = "1929 GAME ST"
 
-[node name="LabelCross_R" type="Label3D" parent="." unique_id=1469519695]
-transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0.032, 2.86, 0)
+[node name="LabelCross_R" type="Label3D" parent="." unique_id=317968597]
+transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0.03, 2.9, 0)
 pixel_size = 0.004
-modulate = Color(0.95, 0.95, 0.92, 1)
-text = "GRAND AVE"
+modulate = Color(0.96, 0.97, 0.96, 1)
+text = "13TH ST"
 font_size = 30
 
-[node name="LabelMain_B" type="Label3D" parent="." unique_id=622066129]
-transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 3.1, -0.032)
+[node name="LabelMain_B" type="Label3D" parent="." unique_id=2043258693]
+transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 3.16, -0.03)
 pixel_size = 0.004
-modulate = Color(0.95, 0.8, 0.36, 1)
-text = "1929 GAME ST."
+modulate = Color(0.95, 0.8, 0.34, 1)
+text = "1929 GAME ST"
 
-[node name="LabelCross_L" type="Label3D" parent="." unique_id=1614273314]
-transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -0.032, 2.86, 0)
+[node name="LabelCross_L" type="Label3D" parent="." unique_id=1103634132]
+transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -0.03, 2.9, 0)
 pixel_size = 0.004
-modulate = Color(0.95, 0.95, 0.92, 1)
-text = "GRAND AVE"
+modulate = Color(0.96, 0.97, 0.96, 1)
+text = "13TH ST"
 font_size = 30

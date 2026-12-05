@@ -1,19 +1,33 @@
 [gd_scene format=3]
 
-[ext_resource type="Environment" path="res://scenes/world/oakland/oakland_env.tres" id="1_jll87"]
-[ext_resource type="PackedScene" path="res://scenes/world/oakland/oakland_block.tscn" id="2_o4uwb"]
+[ext_resource type="Environment" path="res://scenes/world/oakland/oakland_env.tres" id="1_o4uwb"]
+[ext_resource type="Script" path="res://scripts/client/world/oakland_block_visual_controller.gd" id="2_atxmx"]
+[ext_resource type="PackedScene" path="res://scenes/world/oakland/oakland_block.tscn" id="3_lpyh1"]
 
-[node name="OaklandWorld" type="Node3D" unique_id=1897306595]
+[node name="OaklandWorld" type="Node3D" unique_id=250856940]
 
-[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=579572620]
-environment = ExtResource("1_jll87")
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=855473894]
+environment = ExtResource("1_o4uwb")
 
-[node name="DuskKeyLight" type="DirectionalLight3D" parent="." unique_id=970770613]
-transform = Transform3D(0.7880108, -0.34427354, 0.51040655, 0, 0.8290376, 0.5591929, -0.6156615, -0.44065002, 0.65329057, 0, 0, 0)
-light_color = Color(0.96, 0.8, 0.58, 1)
-light_energy = 1.05
+[node name="DuskKeyLight" type="DirectionalLight3D" parent="." unique_id=1430746942]
+transform = Transform3D(0.8290376, -0.35944223, 0.4283666, 0, 0.76604444, 0.6427876, -0.5591929, -0.5328951, 0.6350796, 0, 0, 0)
+light_color = Color(1, 0.94, 0.84, 1)
+light_energy = 1.24
 shadow_enabled = true
+shadow_bias = 0.08
+shadow_normal_bias = 1.5
+directional_shadow_mode = 1
+directional_shadow_split_1 = 0.28
+directional_shadow_max_distance = 130.0
 
-[node name="CityGridBlocks" type="Node3D" parent="." unique_id=1693689104]
+[node name="SkyFillLight" type="DirectionalLight3D" parent="." unique_id=1458032392]
+transform = Transform3D(-0.7880108, 0.5043203, -0.3531289, 0, 0.57357645, 0.81915206, 0.61566144, 0.64550066, -0.45198444, 0, 0, 0)
+light_color = Color(0.62, 0.76, 0.98, 1)
+light_energy = 0.32
 
-[node name="Block_0_0" type="Node3D" parent="CityGridBlocks" unique_id=828077183 instance=ExtResource("2_o4uwb")]
+[node name="M3VisualController" type="Node" parent="." unique_id=1897709042]
+script = ExtResource("2_atxmx")
+
+[node name="CityGridBlocks" type="Node3D" parent="." unique_id=1561591070]
+
+[node name="Block_0_0" type="Node3D" parent="CityGridBlocks" unique_id=565656800 instance=ExtResource("3_lpyh1")]

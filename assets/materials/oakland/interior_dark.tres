@@ -1,0 +1,8 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/oakland_m3/window_interior_dark_albedo.png" id="1_qtbio"]
+
+[resource]
+albedo_texture = ExtResource("1_qtbio")
+roughness = 0.88
+texture_filter = 5

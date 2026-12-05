@@ -1,5 +1,15 @@
 [gd_resource type="StandardMaterial3D" format=3]
 
+[ext_resource type="Texture2D" path="res://assets/textures/oakland_m3/sidewalk_concrete_albedo.png" id="1_gwvco"]
+[ext_resource type="Texture2D" path="res://assets/textures/oakland_m3/sidewalk_concrete_normal.png" id="2_ag8qs"]
+[ext_resource type="Texture2D" path="res://assets/textures/oakland_m3/sidewalk_concrete_roughness.png" id="3_j2x3y"]
+
 [resource]
-albedo_color = Color(0.285, 0.295, 0.312, 1)
-roughness = 0.88
+albedo_color = Color(0.78, 0.78, 0.76, 1)
+albedo_texture = ExtResource("1_gwvco")
+roughness = 0.86
+roughness_texture = ExtResource("3_j2x3y")
+normal_enabled = true
+normal_scale = 1.05
+normal_texture = ExtResource("2_ag8qs")
+texture_filter = 5

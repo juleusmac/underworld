@@ -1,6 +1,14 @@
 [gd_resource type="StandardMaterial3D" format=3]
 
+[ext_resource type="Texture2D" path="res://assets/textures/oakland_m3/limestone_panel_albedo.png" id="1_0r1hj"]
+[ext_resource type="Texture2D" path="res://assets/textures/oakland_m3/limestone_panel_normal.png" id="2_b2d3l"]
+
 [resource]
-albedo_color = Color(0.22, 0.25, 0.29, 1)
-metallic = 0.04
-roughness = 0.84
+albedo_color = Color(0.24, 0.28, 0.34, 1)
+albedo_texture = ExtResource("1_0r1hj")
+metallic = 0.08
+roughness = 0.74
+normal_enabled = true
+normal_scale = 0.45
+normal_texture = ExtResource("2_b2d3l")
+texture_filter = 5

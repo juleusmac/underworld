@@ -1,0 +1,10 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/oakland_m3/road_arrow_straight.png" id="1_g7bhf"]
+
+[resource]
+transparency = 1
+albedo_color = Color(0.92, 0.93, 0.94, 1)
+albedo_texture = ExtResource("1_g7bhf")
+roughness = 0.58
+texture_filter = 5

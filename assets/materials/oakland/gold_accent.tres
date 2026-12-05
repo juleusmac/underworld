@@ -1,9 +1,7 @@
 [gd_resource type="StandardMaterial3D" format=3]
 
 [resource]
-albedo_color = Color(0.88, 0.66, 0.18, 1)
-metallic = 0.55
-roughness = 0.42
-emission_enabled = true
-emission = Color(0.88, 0.66, 0.18, 1)
-emission_energy_multiplier = 0.35
+albedo_color = Color(0.68, 0.54, 0.24, 1)
+metallic = 0.82
+roughness = 0.3
+texture_filter = 5

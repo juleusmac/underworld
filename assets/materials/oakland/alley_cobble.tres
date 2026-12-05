@@ -1,5 +1,15 @@
 [gd_resource type="StandardMaterial3D" format=3]
 
+[ext_resource type="Texture2D" path="res://assets/textures/oakland_m3/asphalt_albedo.png" id="1_7oxat"]
+[ext_resource type="Texture2D" path="res://assets/textures/oakland_m3/asphalt_normal.png" id="2_5rbmo"]
+[ext_resource type="Texture2D" path="res://assets/textures/oakland_m3/asphalt_roughness.png" id="3_prvyq"]
+
 [resource]
-albedo_color = Color(0.145, 0.142, 0.138, 1)
-roughness = 0.9
+albedo_color = Color(0.58, 0.62, 0.68, 1)
+albedo_texture = ExtResource("1_7oxat")
+metallic = 0.02
+roughness = 0.88
+roughness_texture = ExtResource("3_prvyq")
+normal_enabled = true
+normal_texture = ExtResource("2_5rbmo")
+texture_filter = 5

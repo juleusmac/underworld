@@ -1,0 +1,14 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/oakland_m3/storm_drain_albedo.png" id="1_ho61o"]
+[ext_resource type="Texture2D" path="res://assets/textures/oakland_m3/storm_drain_normal.png" id="2_dwlxq"]
+
+[resource]
+albedo_color = Color(0.92, 0.94, 0.96, 1)
+albedo_texture = ExtResource("1_ho61o")
+metallic = 0.72
+roughness = 0.46
+normal_enabled = true
+normal_scale = 1.45
+normal_texture = ExtResource("2_dwlxq")
+texture_filter = 5

@@ -1,0 +1,15 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/textures/oakland_m3/window_interior_lit_albedo.png" id="1_k0hiy"]
+[ext_resource type="Texture2D" path="res://assets/textures/oakland_m3/window_interior_lit_emission.png" id="2_qyhwj"]
+
+[resource]
+albedo_color = Color(1, 0.96, 0.9, 1)
+albedo_texture = ExtResource("1_k0hiy")
+roughness = 0.65
+emission_enabled = true
+emission = Color(1, 0.84, 0.56, 1)
+emission_energy_multiplier = 0.22
+emission_operator = 1
+emission_texture = ExtResource("2_qyhwj")
+texture_filter = 5
