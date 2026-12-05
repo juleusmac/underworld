@@ -1,0 +1,1 @@
+{"roads":[{"id":"r1","class":"arterial","centerline":[[0,0],[120,0]],"intersection_ids":["i1"],"lane_ids":["l1"],"one_way":false}],"lanes":[{"id":"l1","road_id":"r1","direction":"east"}],"intersections":[{"id":"i1","connected_road_ids":["r1"]}],"blocks":[{"id":"b1"}],"sidewalks":[{"id":"s1","road_class":"arterial","pedestrian_access":true,"crosswalk_ids":["c1"]}]}
