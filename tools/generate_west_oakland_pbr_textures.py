@@ -160,10 +160,99 @@ def gen_lawn(size: int = 256):
     write_png(os.path.join(OUT_DIR, "west_lawn_albedo.png"), size, size, albedo)
 
 
+def gen_window_interior(size: int = 256):
+    """Generates subtle curtain/blind interior depth + warm natural emission map."""
+    rng = random.Random(4041)
+    albedo = bytearray(size * size * 3)
+    emissive = bytearray(size * size * 3)
+    for y in range(size):
+        ny = y / float(size)
+        # Soft interior ceiling-lamp gradient (warmer & brighter near upper-middle)
+        lamp_glow = max(0.22, 1.0 - abs(ny - 0.36) * 1.15)
+        # Horizontal Venetian blind slats in upper 58% of window
+        blind_mod = 1.0
+        if ny < 0.58:
+            slat = (y % 14) / 14.0
+            blind_mod = 0.52 if slat < 0.30 else 0.94
+        # Center window sash bar
+        is_sash = abs(ny - 0.50) < 0.022
+        for x in range(size):
+            nx = x / float(size)
+            # Soft side curtains framing left & right edges (curved inward slightly near top)
+            curtain_w = 0.17 + 0.04 * math.sin(ny * math.pi)
+            in_curtain = (nx < curtain_w) or (nx > 1.0 - curtain_w)
+            curtain_fold = 0.65 + 0.18 * math.sin(nx * 55.0)
+            is_mullion = abs(nx - 0.50) < 0.018
+            grain = rng.uniform(-4.0, 4.0)
+            idx = (y * size + x) * 3
+
+            if is_sash or is_mullion:
+                albedo[idx] = 36; albedo[idx + 1] = 36; albedo[idx + 2] = 40
+                emissive[idx] = 12; emissive[idx + 1] = 10; emissive[idx + 2] = 8
+            elif in_curtain:
+                f = lamp_glow * curtain_fold * 0.48
+                albedo[idx] = clamp_u8(125 * f + grain)
+                albedo[idx + 1] = clamp_u8(102 * f + grain)
+                albedo[idx + 2] = clamp_u8(82 * f + grain)
+                emissive[idx] = clamp_u8(115 * f)
+                emissive[idx + 1] = clamp_u8(82 * f)
+                emissive[idx + 2] = clamp_u8(46 * f)
+            else:
+                # Warm room interior depth behind blinds + subtle lower furniture silhouette
+                furn = 0.58 if (ny > 0.78 and 0.25 < nx < 0.75) else 1.0
+                f = lamp_glow * blind_mod * furn
+                albedo[idx] = clamp_u8(210 * f + grain)
+                albedo[idx + 1] = clamp_u8(172 * f + grain)
+                albedo[idx + 2] = clamp_u8(122 * f + grain)
+                emissive[idx] = clamp_u8(225 * f)
+                emissive[idx + 1] = clamp_u8(168 * f)
+                emissive[idx + 2] = clamp_u8(94 * f)
+
+    write_png(os.path.join(OUT_DIR, "acorn_window_interior_albedo.png"), size, size, albedo)
+    write_png(os.path.join(OUT_DIR, "acorn_window_interior_emission.png"), size, size, emissive)
+
+
+def gen_foliage(size: int = 256):
+    """Generates rich leafy cluster albedo + normal map for realistic MultiMesh tree canopies."""
+    rng = random.Random(5150)
+    albedo = bytearray(size * size * 3)
+    hmap = [0.4] * (size * size)
+    # Stamp overlapping organic leaf clusters
+    centers = [(rng.randint(0, size - 1), rng.randint(0, size - 1), rng.randint(10, 22), rng.uniform(-20, 24)) for _ in range(180)]
+    for y in range(size):
+        for x in range(size):
+            best = -1.0
+            tone = 0.0
+            for cx, cy, rad, t in centers:
+                dx = min(abs(x - cx), size - abs(x - cx))
+                dy = min(abs(y - cy), size - abs(y - cy))
+                d = math.sqrt(dx * dx + dy * dy)
+                if d < rad:
+                    v = 1.0 - (d / rad)
+                    if v > best:
+                        best = v
+                        tone = t
+            idx = (y * size + x) * 3
+            if best > 0.0:
+                g = rng.uniform(-6, 6)
+                albedo[idx] = clamp_u8(46 + best * 28 + tone * 0.6 + g)
+                albedo[idx + 1] = clamp_u8(78 + best * 48 + tone + g)
+                albedo[idx + 2] = clamp_u8(34 + best * 18 + tone * 0.4 + g)
+                hmap[y * size + x] = 0.35 + best * 0.65
+            else:
+                albedo[idx] = 28; albedo[idx + 1] = 48; albedo[idx + 2] = 22
+                hmap[y * size + x] = 0.15
+
+    write_png(os.path.join(OUT_DIR, "west_foliage_albedo.png"), size, size, albedo)
+    write_png(os.path.join(OUT_DIR, "west_foliage_normal.png"), size, size, height_to_normal(hmap, size, size, 2.8))
+
+
 if __name__ == "__main__":
     gen_brick(256)
     gen_stucco(256)
     gen_asphalt(256)
     gen_sidewalk(256)
     gen_lawn(256)
+    gen_window_interior(256)
+    gen_foliage(256)
     print("WEST_OAKLAND_PBR_TEXTURES_OK:", OUT_DIR)

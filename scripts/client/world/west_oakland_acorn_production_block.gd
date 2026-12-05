@@ -32,6 +32,8 @@ var _cam: Camera3D
 var _mats: Dictionary = {}
 var _built: bool = false
 var _time_set_explicitly: bool = false
+var acorn_footprint_count: int = 0
+var load_profile: Dictionary = {}
 
 # Interactive camera orbit state
 var _target := Vector3(-1310.0, -2.5, -85.0)
@@ -48,6 +50,7 @@ func _ready() -> void:
 
 func _build_production_block() -> void:
 	_built = true
+	var t_start := Time.get_ticks_usec()
 	var f := FileAccess.open(data_path, FileAccess.READ)
 	if f == null:
 		printerr("WestOaklandAcornProductionBlock: Cannot open " + data_path)
@@ -58,6 +61,7 @@ func _build_production_block() -> void:
 		printerr("WestOaklandAcornProductionBlock: Invalid JSON")
 		return
 	_data = parsed
+	var t_json := Time.get_ticks_usec()
 
 	var tg: Dictionary = _data["terrain_grid"]
 	_t_rows = int(tg["rows"])
@@ -70,10 +74,24 @@ func _build_production_block() -> void:
 
 	_setup_materials()
 	_setup_environment_and_lights()
+	var t_mat := Time.get_ticks_usec()
 	_build_terrain()
+	var t_ter := Time.get_ticks_usec()
 	_build_ground_surfaces_and_roads()
+	var t_rd := Time.get_ticks_usec()
 	_build_architectural_buildings()
+	var t_arch := Time.get_ticks_usec()
 	_build_multimesh_streetscape()
+	var t_mm := Time.get_ticks_usec()
+	load_profile = {
+		"json_ms": float(t_json - t_start) / 1000.0,
+		"mat_env_ms": float(t_mat - t_json) / 1000.0,
+		"terrain_ms": float(t_ter - t_mat) / 1000.0,
+		"roads_ms": float(t_rd - t_ter) / 1000.0,
+		"arch_ms": float(t_arch - t_rd) / 1000.0,
+		"streetscape_ms": float(t_mm - t_arch) / 1000.0,
+		"total_build_ms": float(t_mm - t_start) / 1000.0,
+	}
 
 	_cam = Camera3D.new()
 	_cam.name = "Camera3D"
@@ -139,18 +157,30 @@ func _setup_materials() -> void:
 	_mats["line_gold"] = _pbr_mat(Color(0.84, 0.66, 0.16), 0.72, 0.0)
 	_mats["line_white"] = _pbr_mat(Color(0.85, 0.85, 0.84), 0.78, 0.0)
 	_mats["wood_pole"] = _pbr_mat(Color(0.32, 0.25, 0.18), 0.88, 0.0)
-	_mats["tree_foliage"] = _pbr_mat(Color(0.20, 0.36, 0.17), 0.88, 0.0)
-	_mats["car_paint"] = _pbr_mat(Color(0.16, 0.21, 0.29), 0.22, 0.55)
+	_mats["tree_foliage"] = _pbr_mat(Color(0.95, 0.98, 0.92), 0.88, 0.0, tdir + "west_foliage_albedo.png", tdir + "west_foliage_normal.png", 1.15)
+	_mats["car_paint"] = _pbr_mat(Color(0.18, 0.24, 0.34), 0.18, 0.62)
+	_mats["car_trim"] = _pbr_mat(Color(0.10, 0.11, 0.13), 0.72, 0.20)
 	_mats["recycle_blue"] = _pbr_mat(Color(0.14, 0.34, 0.62), 0.60, 0.05)
 
 	var wlit := StandardMaterial3D.new()
-	wlit.albedo_color = Color(0.28, 0.24, 0.18)
+	wlit.albedo_color = Color(0.92, 0.88, 0.82)
 	wlit.roughness = 0.14
-	wlit.metallic = 0.22
+	wlit.metallic = 0.18
+	if ResourceLoader.exists(tdir + "acorn_window_interior_albedo.png"):
+		wlit.albedo_texture = load(tdir + "acorn_window_interior_albedo.png")
 	wlit.emission_enabled = true
-	wlit.emission = Color(1.0, 0.82, 0.50)
-	wlit.emission_energy_multiplier = 0.18
+	wlit.emission = Color(1.0, 0.86, 0.64)
+	if ResourceLoader.exists(tdir + "acorn_window_interior_emission.png"):
+		wlit.emission_texture = load(tdir + "acorn_window_interior_emission.png")
+	wlit.emission_energy_multiplier = 0.12
 	_mats["window_lit"] = wlit
+
+	var car_light := StandardMaterial3D.new()
+	car_light.albedo_color = Color(1.0, 0.92, 0.78)
+	car_light.emission_enabled = true
+	car_light.emission = Color(1.0, 0.90, 0.72)
+	car_light.emission_energy_multiplier = 0.45
+	_mats["car_light"] = car_light
 
 	var sign_m := StandardMaterial3D.new()
 	sign_m.albedo_color = Color(0.95, 0.76, 0.22)
@@ -241,9 +271,10 @@ func set_time_of_day(mode: String) -> void:
 		_sun.light_energy = 0.30
 		asphalt.roughness = 0.18
 		asphalt.metallic = 0.20
-		wlit.emission_energy_multiplier = 1.65
-		gsign.emission_energy_multiplier = 2.4
-		lhead.emission_energy_multiplier = 3.2
+		wlit.emission_energy_multiplier = 0.92
+		gsign.emission_energy_multiplier = 1.45
+		lhead.emission_energy_multiplier = 2.8
+		(_mats["car_light"] as StandardMaterial3D).emission_energy_multiplier = 1.8
 		for omni in _night_lights:
 			omni.light_energy = 3.8
 	else:
@@ -259,9 +290,10 @@ func set_time_of_day(mode: String) -> void:
 		_sun.light_energy = 1.25
 		asphalt.roughness = 0.86
 		asphalt.metallic = 0.0
-		wlit.emission_energy_multiplier = 0.16
-		gsign.emission_energy_multiplier = 0.65
-		lhead.emission_energy_multiplier = 0.30
+		wlit.emission_energy_multiplier = 0.10
+		gsign.emission_energy_multiplier = 0.55
+		lhead.emission_energy_multiplier = 0.25
+		(_mats["car_light"] as StandardMaterial3D).emission_energy_multiplier = 0.30
 		for omni in _night_lights:
 			omni.light_energy = 0.0
 
@@ -278,13 +310,15 @@ func _add_quad_flat(st: SurfaceTool, p0: Vector3, p1: Vector3, p2: Vector3, p3: 
 	st.set_normal(normal); st.set_uv(Vector2(0.0, 0.0)); st.add_vertex(p3)
 	st.set_normal(normal); st.set_uv(Vector2(u_max, 0.0)); st.add_vertex(p2)
 
-func _commit(node_name: String, st: SurfaceTool, mat: Material, vis_end: float = 0.0, need_tangents: bool = false) -> MeshInstance3D:
+func _commit(node_name: String, st: SurfaceTool, mat: Material, vis_end: float = 0.0, need_tangents: bool = false, cast_shadows: bool = true) -> MeshInstance3D:
 	if need_tangents:
 		st.generate_tangents()
 	var mi := MeshInstance3D.new()
 	mi.name = node_name
 	mi.mesh = st.commit()
 	mi.material_override = mat
+	if not cast_shadows:
+		mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	if vis_end > 0.0:
 		mi.visibility_range_end = vis_end
 	add_child(mi)
@@ -314,6 +348,7 @@ func _build_terrain() -> void:
 			st.set_normal(Vector3.UP); st.add_vertex(v01)
 	var mesh := st.commit()
 	var mi := MeshInstance3D.new(); mi.name = "USGS_3DEP_Terrain"; mi.mesh = mesh; mi.material_override = _mats["terrain"]
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	add_child(mi)
 	var body := StaticBody3D.new(); body.name = "TerrainCollision"
 	var cs := CollisionShape3D.new(); cs.shape = mesh.create_trimesh_shape()
@@ -378,7 +413,7 @@ func _build_ground_surfaces_and_roads() -> void:
 	var st_apron := SurfaceTool.new(); st_apron.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var acorn_poly: Array = _data["sites"]["acorn"]["polygon_enu"]
 	_append_poly_flat(st_apron, acorn_poly, 0.06, 0.35)
-	_commit("AcornCourtyardSidewalkApron", st_apron, _mats["sidewalk"], 0.0, true)
+	_commit("AcornCourtyardSidewalkApron", st_apron, _mats["sidewalk"], 0.0, true, false)
 
 	# Courtyard lawns & parks
 	var st_lawn := SurfaceTool.new(); st_lawn.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -390,7 +425,7 @@ func _build_ground_surfaces_and_roads() -> void:
 		_append_poly_flat(st_lawn, poly, 0.09, 0.25)
 		lawn_cnt += 1
 	if lawn_cnt > 0:
-		_commit("CourtyardLawns", st_lawn, _mats["lawn"])
+		_commit("CourtyardLawns", st_lawn, _mats["lawn"], 0.0, false, false)
 
 	# Parking lots
 	var st_park := SurfaceTool.new(); st_park.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -402,7 +437,7 @@ func _build_ground_surfaces_and_roads() -> void:
 		_append_poly_flat(st_park, poly, 0.10, 0.25)
 		park_cnt += 1
 	if park_cnt > 0:
-		_commit("AcornParkingLots", st_park, _mats["parking"])
+		_commit("AcornParkingLots", st_park, _mats["parking"], 0.0, false, false)
 
 	# Real OSM streets, centerlines, sidewalks & walkways
 	var st_road := SurfaceTool.new(); st_road.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -424,10 +459,10 @@ func _build_ground_surfaces_and_roads() -> void:
 			_append_ribbon(st_road, pts, hw, 0.15, 0.22)
 			if hw >= 4.8:
 				_append_ribbon(st_gold, pts, 0.16, 0.17, 0.25)
-	_commit("StreetSidewalkBorders", st_curb, _mats["sidewalk"], 0.0, true)
-	_commit("WestOaklandAsphaltRoads", st_road, _mats["asphalt"], 0.0, true)
-	_commit("RoadCenterLinesGold", st_gold, _mats["line_gold"], 180.0)
-	_commit("CourtyardConcreteWalkways", st_walk, _mats["sidewalk"], 0.0, true)
+	_commit("StreetSidewalkBorders", st_curb, _mats["sidewalk"], 0.0, true, false)
+	_commit("WestOaklandAsphaltRoads", st_road, _mats["asphalt"], 0.0, true, false)
+	_commit("RoadCenterLinesGold", st_gold, _mats["line_gold"], 180.0, false, false)
+	_commit("CourtyardConcreteWalkways", st_walk, _mats["sidewalk"], 0.0, true, false)
 
 # ------------------------------------------------------------------------------
 # 4. Production Architectural Buildings on Exact Real OSM Footprints
@@ -447,6 +482,7 @@ func _build_architectural_buildings() -> void:
 	var st_sign := SurfaceTool.new(); st_sign.begin(Mesh.PRIMITIVE_TRIANGLES)
 
 	var b_idx := 0
+	acorn_footprint_count = 0
 	for b in _data.get("buildings", []):
 		var cen: Array = b["center_enu"]
 		var cx := float(cen[0]); var cz := float(cen[1])
@@ -457,6 +493,8 @@ func _build_architectural_buildings() -> void:
 		var h_m := float(b["height_m"])
 		var base_y := sample_terrain_y(cx, cz)
 		var is_acorn := (zone == "acorn")
+		if is_acorn:
+			acorn_footprint_count += 1
 		# Fictional Adeline Corner Market commercial storefront on real SW Acorn frontage (Adeline & 8th)
 		var is_corner_store := is_acorn and cx < -1345.0 and cz > -85.0
 
@@ -610,7 +648,7 @@ func _extrude_architectural_footprint(
 # 5. MultiMeshInstance3D Streetscape (Streetlamps, Utility Poles, Trees, Cars, Benches, Bins)
 # ------------------------------------------------------------------------------
 
-func _add_mm(node_name: String, mesh: Mesh, mat: Material, xforms: Array[Transform3D], vis_end: float) -> void:
+func _add_mm(node_name: String, mesh: Mesh, mat: Material, xforms: Array[Transform3D], vis_end: float, cast_shadows: bool = true) -> void:
 	if xforms.is_empty():
 		return
 	var mm := MultiMesh.new()
@@ -623,8 +661,81 @@ func _add_mm(node_name: String, mesh: Mesh, mat: Material, xforms: Array[Transfo
 	mmi.name = node_name
 	mmi.multimesh = mm
 	mmi.material_override = mat
+	if not cast_shadows:
+		mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	mmi.visibility_range_end = vis_end
 	add_child(mmi)
+
+func _append_mesh_part(st: SurfaceTool, src: Mesh, xform: Transform3D) -> void:
+	var arr := src.surface_get_arrays(0)
+	var verts: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var norms: PackedVector3Array = arr[Mesh.ARRAY_NORMAL]
+	var uvs: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV]
+	var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX]
+	var b_norm := xform.basis.inverse().transposed()
+	for i in idx:
+		st.set_normal((b_norm * norms[i]).normalized())
+		if i < uvs.size():
+			st.set_uv(uvs[i])
+		st.add_vertex(xform * verts[i])
+
+func _make_leafy_canopy_mesh() -> ArrayMesh:
+	# Multi-lobe organic leafy street-tree canopy (5 irregular sub-lobes in 1 batched mesh!)
+	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var lobe := SphereMesh.new(); lobe.radius = 1.0; lobe.height = 1.65; lobe.radial_segments = 8; lobe.rings = 4
+	var specs := [
+		[Vector3(0.0, 0.55, 0.0), Vector3(1.85, 1.35, 1.75)],
+		[Vector3(1.15, 0.05, 0.65), Vector3(1.35, 1.05, 1.30)],
+		[Vector3(-1.10, 0.15, 0.70), Vector3(1.40, 1.10, 1.25)],
+		[Vector3(0.55, 0.25, -1.10), Vector3(1.35, 1.15, 1.35)],
+		[Vector3(-0.85, -0.05, -0.85), Vector3(1.25, 0.95, 1.30)],
+	]
+	for sp in specs:
+		var xf := Transform3D(Basis.IDENTITY.scaled(sp[1]), sp[0])
+		_append_mesh_part(st, lobe, xf)
+	st.generate_tangents()
+	return st.commit()
+
+func _make_sedan_body_mesh() -> ArrayMesh:
+	# Sculpted modern 4-door sedan body (lower body, sloped hood, cabin roof, rear trunk)
+	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var b_low := BoxMesh.new(); b_low.size = Vector3(1.84, 0.54, 4.46)
+	var b_hood := BoxMesh.new(); b_hood.size = Vector3(1.74, 0.20, 1.32)
+	var b_trunk := BoxMesh.new(); b_trunk.size = Vector3(1.74, 0.22, 0.92)
+	var b_roof := BoxMesh.new(); b_roof.size = Vector3(1.48, 0.12, 1.78)
+	var b_pil := BoxMesh.new(); b_pil.size = Vector3(0.10, 0.52, 0.12)
+	_append_mesh_part(st, b_low, Transform3D(Basis.IDENTITY, Vector3(0, 0.56, 0)))
+	_append_mesh_part(st, b_hood, Transform3D(Basis(Vector3.RIGHT, deg_to_rad(6.0)), Vector3(0, 0.88, 1.48)))
+	_append_mesh_part(st, b_trunk, Transform3D(Basis.IDENTITY, Vector3(0, 0.88, -1.68)))
+	_append_mesh_part(st, b_roof, Transform3D(Basis.IDENTITY, Vector3(0, 1.38, -0.18)))
+	for sx: float in [-0.72, 0.72]:
+		_append_mesh_part(st, b_pil, Transform3D(Basis(Vector3.RIGHT, deg_to_rad(-28.0)), Vector3(sx, 1.10, 0.82)))
+		_append_mesh_part(st, b_pil, Transform3D(Basis(Vector3.RIGHT, deg_to_rad(28.0)), Vector3(sx, 1.10, -1.16)))
+	return st.commit()
+
+func _make_sedan_trim_wheels_mesh() -> ArrayMesh:
+	# 4 cylindrical tires/wheels + front/rear bumpers + dark cabin greenhouse glass
+	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var wheel := CylinderMesh.new(); wheel.top_radius = 0.34; wheel.bottom_radius = 0.34; wheel.height = 0.24; wheel.radial_segments = 10
+	var w_rot := Basis(Vector3.FORWARD, PI * 0.5)
+	for sx: float in [-0.88, 0.88]:
+		for sz: float in [-1.36, 1.36]:
+			_append_mesh_part(st, wheel, Transform3D(w_rot, Vector3(sx, 0.34, sz)))
+	var b_glass := BoxMesh.new(); b_glass.size = Vector3(1.52, 0.46, 2.02)
+	var b_bump := BoxMesh.new(); b_bump.size = Vector3(1.88, 0.22, 0.16)
+	_append_mesh_part(st, b_glass, Transform3D(Basis.IDENTITY, Vector3(0, 1.12, -0.18)))
+	_append_mesh_part(st, b_bump, Transform3D(Basis.IDENTITY, Vector3(0, 0.36, 2.24)))
+	_append_mesh_part(st, b_bump, Transform3D(Basis.IDENTITY, Vector3(0, 0.36, -2.24)))
+	return st.commit()
+
+func _make_sedan_lights_mesh() -> ArrayMesh:
+	var st := SurfaceTool.new(); st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var hl := BoxMesh.new(); hl.size = Vector3(0.36, 0.14, 0.08)
+	var tl := BoxMesh.new(); tl.size = Vector3(1.56, 0.12, 0.08)
+	_append_mesh_part(st, hl, Transform3D(Basis.IDENTITY, Vector3(-0.62, 0.68, 2.24)))
+	_append_mesh_part(st, hl, Transform3D(Basis.IDENTITY, Vector3(0.62, 0.68, 2.24)))
+	_append_mesh_part(st, tl, Transform3D(Basis.IDENTITY, Vector3(0.0, 0.72, -2.24)))
+	return st.commit()
 
 func _build_multimesh_streetscape() -> void:
 	# 1. LED Streetlights along Adeline St, 8th St, 10th St & Acorn Courtyard
@@ -667,31 +778,28 @@ func _build_multimesh_streetscape() -> void:
 		var y := sample_terrain_y(p.x, p.y)
 		tr_xf.append(Transform3D(Basis.IDENTITY, Vector3(p.x, y + 2.0, p.y)))
 		cr_xf.append(Transform3D(Basis.IDENTITY, Vector3(p.x, y + 5.0, p.y)))
-	var tr_m := CylinderMesh.new(); tr_m.top_radius = 0.15; tr_m.bottom_radius = 0.24; tr_m.height = 4.0; tr_m.radial_segments = 8
-	var cr_m := SphereMesh.new(); cr_m.radius = 2.6; cr_m.height = 4.2; cr_m.radial_segments = 10; cr_m.rings = 6
+	var tr_m := CylinderMesh.new(); tr_m.top_radius = 0.16; tr_m.bottom_radius = 0.28; tr_m.height = 4.0; tr_m.radial_segments = 8
+	var cr_m := _make_leafy_canopy_mesh()
 	_add_mm("MM_TreeTrunks", tr_m, _mats["wood_pole"], tr_xf, 220.0)
 	_add_mm("MM_TreeCrowns", cr_m, _mats["tree_foliage"], cr_xf, 220.0)
 
-	# 4. Parked Modern Sedans along Adeline St, 8th St, and Acorn Parking Courts
-	var cb_xf: Array[Transform3D] = []; var cc_xf: Array[Transform3D] = []
+	# 4. Recognizable Sculpted Modern Sedans along Adeline St, 8th St, and Acorn Parking Courts
+	var car_xf: Array[Transform3D] = []
 	var road_yaw := deg_to_rad(-16.0)
 	for sp in [
-		[Vector2(-1418, -48), road_yaw], [Vector2(-1408, -76), road_yaw], [Vector2(-1392, -132), road_yaw],
-		[Vector2(-1362, -18), road_yaw + PI * 0.5], [Vector2(-1342, -12), road_yaw + PI * 0.5],
+		[Vector2(-1414, -44), road_yaw], [Vector2(-1406, -72), road_yaw], [Vector2(-1392, -132), road_yaw],
+		[Vector2(-1372, -22), road_yaw + PI * 0.5], [Vector2(-1352, -16), road_yaw + PI * 0.5],
 		[Vector2(-1332, -40), road_yaw], [Vector2(-1324, -44), road_yaw],
 		[Vector2(-1155, -110), road_yaw], [Vector2(-1162, -118), road_yaw],
 	]:
 		var p: Vector2 = sp[0]; var rot: float = sp[1]
 		var y := sample_terrain_y(p.x, p.y)
-		var b := Basis(Vector3.UP, rot)
-		cb_xf.append(Transform3D(b, Vector3(p.x, y + 0.58, p.y)))
-		cc_xf.append(Transform3D(b, Vector3(p.x, y + 1.18, p.y)))
-	var cb_m := BoxMesh.new(); cb_m.size = Vector3(1.88, 0.72, 4.45)
-	var cc_m := BoxMesh.new(); cc_m.size = Vector3(1.62, 0.58, 2.35)
-	_add_mm("MM_ParkedCarsBody", cb_m, _mats["car_paint"], cb_xf, 160.0)
-	_add_mm("MM_ParkedCarsCabin", cc_m, _mats["glass_dark"], cc_xf, 130.0)
+		car_xf.append(Transform3D(Basis(Vector3.UP, rot), Vector3(p.x, y + 0.14, p.y)))
+	_add_mm("MM_ParkedCarsBody", _make_sedan_body_mesh(), _mats["car_paint"], car_xf, 160.0)
+	_add_mm("MM_ParkedCarsTrimWheels", _make_sedan_trim_wheels_mesh(), _mats["car_trim"], car_xf, 140.0)
+	_add_mm("MM_ParkedCarsLights", _make_sedan_lights_mesh(), _mats["car_light"], car_xf, 120.0, false)
 
-	# 5. Courtyard Benches & Sidewalk Recycling Bins (micro-props culled at 90m!)
+	# 5. Courtyard Benches & Sidewalk Recycling Bins (micro-props culled at 90m, no shadow cast!)
 	var bn_xf: Array[Transform3D] = []; var bin_xf: Array[Transform3D] = []
 	for p in [Vector2(-1295, -92), Vector2(-1268, -104), Vector2(-1280, -76), Vector2(-1248, -102)]:
 		var y := sample_terrain_y(p.x, p.y)
@@ -701,8 +809,8 @@ func _build_multimesh_streetscape() -> void:
 		bin_xf.append(Transform3D(Basis.IDENTITY, Vector3(p.x, y + 0.62, p.y)))
 	var bn_m := BoxMesh.new(); bn_m.size = Vector3(1.9, 0.48, 0.56)
 	var bin_m := BoxMesh.new(); bin_m.size = Vector3(0.68, 1.02, 0.74)
-	_add_mm("MM_CourtyardBenches", bn_m, _mats["door_wood"], bn_xf, 95.0)
-	_add_mm("MM_RecycleBins", bin_m, _mats["recycle_blue"], bin_xf, 90.0)
+	_add_mm("MM_CourtyardBenches", bn_m, _mats["door_wood"], bn_xf, 95.0, false)
+	_add_mm("MM_RecycleBins", bin_m, _mats["recycle_blue"], bin_xf, 90.0, false)
 
 # ------------------------------------------------------------------------------
 # Interactive Preview Controls (Keys 1-5, N Day/Night Toggle, Orbit & Zoom)

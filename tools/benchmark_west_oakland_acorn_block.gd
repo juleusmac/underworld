@@ -17,7 +17,7 @@ func _initialize() -> void:
 	root.add_child(inst)
 	var load_ms := float(Time.get_ticks_usec() - t0) / 1000.0
 
-	for _w in range(15):
+	for _w in range(30):
 		await process_frame
 
 	var cam := inst.get_node("Camera3D") as Camera3D
@@ -25,21 +25,23 @@ func _initialize() -> void:
 	var ty := func(x: float, z: float) -> float:
 		return float(inst.call("sample_terrain_y", x, z))
 
+	print("ACORN_FOOTPRINTS_VERIFIED=" + str(inst.get("acorn_footprint_count")))
+	print("LOAD_PROFILE=" + JSON.stringify(inst.get("load_profile")))
 	var inv := _inventory(inst)
 
-	# 1. Daytime Street-Level (Adeline & 8th looking toward Acorn Corner Storefront + Townhouses)
+	# 1. Daytime Street-Level (Adeline & 8th looking toward Acorn Corner Storefront, Trees & Parked Sedans)
 	inst.call("set_time_of_day", "day")
 	cam.fov = 52.0
-	var street_pos := Vector3(-1436.0, ty.call(-1436.0, -24.0) + 2.8, -24.0)
-	var street_look := Vector3(-1348.0, ty.call(-1348.0, -82.0) + 4.8, -82.0)
+	var street_pos := Vector3(-1432.0, ty.call(-1432.0, -24.0) + 2.6, -24.0)
+	var street_look := Vector3(-1360.0, ty.call(-1360.0, -76.0) + 4.2, -76.0)
 	cam.look_at_from_position(street_pos, street_look, Vector3.UP)
-	await _warmup_and_save(out_dir + "prod_acorn_day_street.png", 6)
+	await _warmup_and_save(out_dir + "prod_acorn_day_street.png", 30)
 	await _run_bench("acorn_prod_day_street", load_ms, 120, inv)
 
 	# 2. Nighttime Wet-Road Street-Level (Exact same camera for Day/Night comparison!)
 	inst.call("set_time_of_day", "night")
 	cam.look_at_from_position(street_pos, street_look, Vector3.UP)
-	await _warmup_and_save(out_dir + "prod_acorn_night_street.png", 6)
+	await _warmup_and_save(out_dir + "prod_acorn_night_street.png", 30)
 	await _run_bench("acorn_prod_night_street", load_ms, 120, inv)
 
 	# 3. Third-Person Player Perspective (Daytime, human TPS height ~2.1m on Adeline St sidewalk)
