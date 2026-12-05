@@ -1,22 +1,132 @@
-[gd_scene load_steps=4 format=3]
+[gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://graphics/buildings/downtown_oakland.tscn" id="1"]
-[ext_resource type="PackedScene" path="res://graphics/buildings/west_oakland_residential.tscn" id="2"]
-[ext_resource type="PackedScene" path="res://graphics/buildings/lake_merritt_apartment.tscn" id="3"]
+[ext_resource type="Script" path="res://graphics/buildings/building_preview.gd" id="1_cx8cx"]
+[ext_resource type="PackedScene" path="res://graphics/buildings/downtown_oakland.tscn" id="2_ypolx"]
+[ext_resource type="PackedScene" path="res://graphics/buildings/west_oakland_residential.tscn" id="3_pngkl"]
+[ext_resource type="PackedScene" path="res://graphics/buildings/lake_merritt_apartment.tscn" id="4_qoude"]
 
-[node name="BuildingPreview" type="Node3D"]
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_3upvq"]
+sky_top_color = Color(0.22, 0.42, 0.72, 1)
+sky_horizon_color = Color(0.75, 0.8, 0.86, 1)
+ground_bottom_color = Color(0.18, 0.19, 0.21, 1)
+ground_horizon_color = Color(0.5, 0.52, 0.55, 1)
+sun_angle_max = 28.0
+sun_curve = 0.12
 
-[node name="Downtown" parent="." instance=ExtResource("1")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6, 0, 0)
+[sub_resource type="Sky" id="Sky_1d41h"]
+sky_material = SubResource("ProceduralSkyMaterial_3upvq")
 
-[node name="WestOakland" parent="." instance=ExtResource("2")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+[sub_resource type="Environment" id="Environment_qktly"]
+background_mode = 2
+sky = SubResource("Sky_1d41h")
+ambient_light_source = 3
+ambient_light_sky_contribution = 0.48
+tonemap_mode = 3
+tonemap_exposure = 0.88
+fog_enabled = true
+fog_light_color = Color(0.66, 0.72, 0.8, 1)
+fog_density = 0.0018
 
-[node name="LakeMerritt" parent="." instance=ExtResource("3")]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6, 0, 0)
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_q6wlx"]
+albedo_color = Color(0.18, 0.19, 0.21, 1)
+roughness = 0.95
 
-[node name="Camera3D" type="Camera3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0.9, -0.4, 0, 0.4, 0.9, 0, 8, 12)
+[sub_resource type="BoxMesh" id="BoxMesh_ekh8o"]
+material = SubResource("StandardMaterial3D_q6wlx")
+size = Vector3(220, 0.4, 220)
 
-[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0.7, -0.7, 0, 0.7, 0.7, 0, 10, 0)
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qf4yc"]
+albedo_color = Color(0.38, 0.37, 0.35, 1)
+roughness = 0.9
+
+[sub_resource type="BoxMesh" id="BoxMesh_cb7su"]
+material = SubResource("StandardMaterial3D_qf4yc")
+size = Vector3(72, 0.16, 20)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1fthc"]
+albedo_color = Color(0.45, 0.44, 0.42, 1)
+roughness = 0.86
+
+[sub_resource type="BoxMesh" id="BoxMesh_1a0v5"]
+material = SubResource("StandardMaterial3D_1fthc")
+size = Vector3(72, 0.2, 0.45)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4yoso"]
+albedo_color = Color(0.11, 0.12, 0.13, 1)
+roughness = 0.92
+
+[sub_resource type="BoxMesh" id="BoxMesh_eocld"]
+material = SubResource("StandardMaterial3D_4yoso")
+size = Vector3(90, 0.08, 16)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_71y4v"]
+albedo_color = Color(0.76, 0.62, 0.18, 1)
+roughness = 0.74
+
+[sub_resource type="BoxMesh" id="BoxMesh_ek1ps"]
+material = SubResource("StandardMaterial3D_71y4v")
+size = Vector3(84, 0.02, 0.16)
+
+[sub_resource type="BoxMesh" id="BoxMesh_x0vhe"]
+material = SubResource("StandardMaterial3D_71y4v")
+size = Vector3(84, 0.02, 0.16)
+
+[node name="BuildingPreview" type="Node3D" unique_id=203028823]
+script = ExtResource("1_cx8cx")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="." unique_id=1063930015]
+environment = SubResource("Environment_qktly")
+
+[node name="SunLight" type="DirectionalLight3D" parent="." unique_id=1727431130]
+transform = Transform3D(0.6866236, -0.44260505, 0.57675713, 0, 0.7933243, 0.6087993, -0.7270131, -0.41801593, 0.54471517, 36, 44, 34)
+light_color = Color(1, 0.94, 0.84, 1)
+light_energy = 1.18
+shadow_enabled = true
+directional_shadow_blend_splits = true
+directional_shadow_max_distance = 160.0
+
+[node name="SkyFillLight" type="DirectionalLight3D" parent="." unique_id=2131736800]
+transform = Transform3D(0.4678877, 0.33938542, -0.81602615, 0, 0.923328, 0.38401228, 0.88378793, -0.17967463, 0.4320138, -34, 22, 18)
+light_color = Color(0.68, 0.8, 0.96, 1)
+light_energy = 0.26
+
+[node name="UrbanGround" type="Node3D" parent="." unique_id=618428681]
+
+[node name="GroundBase" type="MeshInstance3D" parent="UrbanGround" unique_id=2120265193]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.22, 0)
+mesh = SubResource("BoxMesh_ekh8o")
+
+[node name="SidewalkLot" type="MeshInstance3D" parent="UrbanGround" unique_id=2089519255]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.06, -1.5)
+mesh = SubResource("BoxMesh_cb7su")
+
+[node name="CurbEdge" type="MeshInstance3D" parent="UrbanGround" unique_id=760078486]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.04, 8.6)
+mesh = SubResource("BoxMesh_1a0v5")
+
+[node name="StreetAsphalt" type="MeshInstance3D" parent="UrbanGround" unique_id=1513732945]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.14, 16.8)
+mesh = SubResource("BoxMesh_eocld")
+
+[node name="CenterLineA" type="MeshInstance3D" parent="UrbanGround" unique_id=1279253517]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.09, 16.6)
+mesh = SubResource("BoxMesh_ek1ps")
+
+[node name="CenterLineB" type="MeshInstance3D" parent="UrbanGround" unique_id=202072500]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.09, 17)
+mesh = SubResource("BoxMesh_x0vhe")
+
+[node name="Downtown" type="Node3D" parent="." unique_id=1714864529 instance=ExtResource("2_ypolx")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.5, 0, 0)
+
+[node name="WestOakland" type="Node3D" parent="." unique_id=324108293 instance=ExtResource("3_pngkl")]
+
+[node name="LakeMerritt" type="Node3D" parent="." unique_id=375563338 instance=ExtResource("4_qoude")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.5, 0, 0)
+
+[node name="Camera3D" type="Camera3D" parent="." unique_id=498933876]
+transform = Transform3D(0.99654573, -0.013606702, 0.081923194, 0, 0.98648584, 0.16384639, -0.08304548, -0.16328041, 0.98307824, 4.5, 16.5, 54)
+current = true
+fov = 44.0
+near = 0.1
+far = 500.0
