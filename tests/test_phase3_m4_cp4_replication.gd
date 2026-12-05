@@ -94,6 +94,97 @@ func _run() -> void:
 	_assert(player.get_reconcile_snap_count() == 1, "Large error > 1.50m must hard-snap to server")
 	_assert(player.global_position.distance_to(auth_target) < 0.05, "Server always wins on large prediction divergence (pos=%s)" % [player.global_position])
 
+	# 2b. Regression: ack_seq older than _pred_history[0] with full 64-entry ring overflow -> MUST snap & clear!
+	var snap_before_overflow := player.get_reconcile_snap_count()
+	var auth_overflow := Vector3(-6.28, 0.0, 0.0)
+	player.global_position = Vector3(-11.93, 0.0, 0.0)
+	player._pred_history.clear()
+	for s_ov: int in range(37, 101):
+		player._pred_history.append({
+			"seq": s_ov,
+			"move_axes": Vector2(-1.0, 0.0),
+			"cam_yaw": 0.0,
+			"sprint": false,
+			"jump": false,
+			"prev_jump_held": false,
+			"post_pos": Vector3(-0.12 * float(s_ov), 0.0, 0.0),
+			"post_vel": Vector3(-4.5, 0.0, 0.0)
+		})
+	player.apply_authoritative_snapshot({
+		"server_tick": 140,
+		"ack_seq": 30,
+		"pos": auth_overflow,
+		"vel": Vector3.ZERO,
+		"flags": SimProtocol.STATE_GROUNDED
+	})
+	_assert(player.global_position.distance_to(auth_overflow) < 0.05, "Ring-overflow stale ack must reconcile to server_pos (pos=%s)" % [player.global_position])
+	_assert(player.get_prediction_history_size() == 0, "Ring-overflow stale ack must clear stale _pred_history")
+	_assert(player.get_reconcile_snap_count() == snap_before_overflow + 1, "Ring-overflow stale ack must trigger controlled snap fallback")
+
+	# 2c. Regression: ack_seq older than _pred_history[0] with 6 idle entries (moderate drift -> replay, severe drift -> snap)
+	var snap_before_idle := player.get_reconcile_snap_count()
+	var auth_idle := Vector3(-6.28, 0.0, 0.0)
+	player.global_position = Vector3(-6.88, 0.0, 0.0) # 0.60m moderate drift <= 1.50m
+	player._pred_history.clear()
+	for s_id: int in range(36, 42):
+		player._pred_history.append({
+			"seq": s_id,
+			"move_axes": Vector2.ZERO,
+			"cam_yaw": 0.0,
+			"sprint": false,
+			"jump": false,
+			"prev_jump_held": false,
+			"post_pos": Vector3(-6.88, 0.0, 0.0),
+			"post_vel": Vector3.ZERO
+		})
+	player.apply_authoritative_snapshot({
+		"server_tick": 145,
+		"ack_seq": 35,
+		"pos": auth_idle,
+		"vel": Vector3.ZERO,
+		"flags": SimProtocol.STATE_GROUNDED
+	})
+	_assert(player.global_position.distance_to(auth_idle) < 0.05, "6-entry idle history with moderate drift must reconcile to server_pos via replay (pos=%s)" % [player.global_position])
+	_assert(player.get_reconcile_snap_count() == snap_before_idle, "6-entry idle history with moderate drift (0.60m) must replay without hard snap")
+
+	player.global_position = Vector3(-11.93, 0.0, 0.0) # 5.65m severe drift > 1.50m
+	player.apply_authoritative_snapshot({
+		"server_tick": 150,
+		"ack_seq": 35,
+		"pos": auth_idle,
+		"vel": Vector3.ZERO,
+		"flags": SimProtocol.STATE_GROUNDED
+	})
+	_assert(player.global_position.distance_to(auth_idle) < 0.05, "6-entry idle history with severe drift (5.65m) must snap to server_pos (pos=%s)" % [player.global_position])
+	_assert(player.get_reconcile_snap_count() == snap_before_idle + 1, "6-entry idle history with severe drift must hard-snap cleanly")
+
+	# 2d. Regression: valid unacknowledged moving inputs preserved & replayed when ack_idx == -1 and drift <= 1.50m
+	var snap_before_replay := player.get_reconcile_snap_count()
+	var auth_move := Vector3(-2.0, 0.0, 0.0)
+	player.global_position = Vector3(-2.35, 0.0, 0.0)
+	player._pred_history.clear()
+	for s_mv: int in range(51, 54):
+		player._pred_history.append({
+			"seq": s_mv,
+			"move_axes": Vector2(-1.0, 0.0),
+			"cam_yaw": 0.0,
+			"sprint": false,
+			"jump": false,
+			"prev_jump_held": false,
+			"post_pos": Vector3(-2.35, 0.0, 0.0),
+			"post_vel": Vector3(-4.5, 0.0, 0.0)
+		})
+	player.apply_authoritative_snapshot({
+		"server_tick": 155,
+		"ack_seq": 50,
+		"pos": auth_move,
+		"vel": Vector3(-4.5, 0.0, 0.0),
+		"flags": SimProtocol.STATE_GROUNDED
+	})
+	_assert(player.get_reconcile_snap_count() == snap_before_replay, "Valid unacked moving inputs within snap threshold must replay without hard snap")
+	_assert(player.get_prediction_history_size() == 3, "Valid unacked moving inputs must remain preserved in _pred_history")
+	_assert(player.global_position.x < auth_move.x - 0.1, "Replaying valid unacked westward inputs must advance past server_pos (pos=%s)" % [player.global_position])
+
 	# 3. RemotePlayerProxy interpolation & visual locomotion
 	var proxy := RemotePlayerProxy.new()
 	proxy.setup(404040, "OaklandPartner", Vector3(0.0, 0.0, 0.0), 0.0)

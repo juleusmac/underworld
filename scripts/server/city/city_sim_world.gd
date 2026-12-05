@@ -313,6 +313,7 @@ func step_simulation(delta: float, udp_reconnecting_entities: Dictionary = {}, n
 		if _simulation_paused:
 			body.velocity = Vector3.ZERO
 			queue.clear()
+			actor["last_received_seq"] = int(actor["last_processed_seq"])
 			updated_positions[int(actor["character_id"])] = body.global_position
 			continue
 

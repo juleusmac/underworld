@@ -237,18 +237,22 @@ func apply_authoritative_snapshot(snap: Dictionary) -> void:
 
 	var err_dist := 0.0
 	var ack_prev_jump := false
+	var force_snap := false
 	if ack_idx >= 0:
 		var pred_at_ack: Vector3 = _pred_history[ack_idx]["post_pos"] as Vector3
 		ack_prev_jump = bool(_pred_history[ack_idx].get("prev_jump_held", false))
 		err_dist = pred_at_ack.distance_to(server_pos)
 		_pred_history = _pred_history.slice(ack_idx + 1)
 	else:
-		# No matching ack (initial snapshot or older than ring): compare directly & trim older
+		# No matching ack (initial snapshot, already-trimmed ack, or ring overflow):
+		# trim acknowledged/older entries, then ALWAYS evaluate divergence against server_pos.
 		while not _pred_history.is_empty() and not SimProtocol.is_seq_newer(int(_pred_history[0]["seq"]), ack_seq):
 			ack_prev_jump = bool(_pred_history[0].get("prev_jump_held", false))
 			_pred_history.pop_front()
-		if _pred_history.is_empty():
-			err_dist = global_position.distance_to(server_pos)
+		err_dist = global_position.distance_to(server_pos)
+		if _pred_history.size() >= MAX_PREDICTION_HISTORY:
+			# Ring overflow: server ack fell past the entire 64-entry history, so replaying stale inputs is unsafe.
+			force_snap = true
 
 	_last_reconcile_error_m = err_dist
 	if err_dist <= reconcile_deadband_m:
@@ -270,7 +274,7 @@ func apply_authoritative_snapshot(snap: Dictionary) -> void:
 		floor_snap_length = floor_snap_m
 		apply_floor_snap()
 
-	if err_dist > reconcile_snap_threshold_m:
+	if force_snap or err_dist > reconcile_snap_threshold_m:
 		_pred_history.clear()
 		_kin_state["coyote_timer"] = coyote_time_s if server_grounded else 0.0
 		_kin_state["prev_jump_held"] = ack_prev_jump

@@ -282,6 +282,27 @@ func _run() -> void:
 	oak.poll(lease_after_renew + 1)
 	_assert(not oak.get_spawn_manager().has_active_player(char_id), "Unconfirmed lease past Gateway expires_at must be evicted immediately")
 
+	# 5b. Regression: _simulation_paused queue clear must resync last_received_seq to last_processed_seq
+	var pause_sim := CitySimWorld.new("oakland")
+	root.add_child(pause_sim)
+	await physics_frame
+	pause_sim.spawn_actor(555001, 9991, "PauseSeqBot", Vector3(0.0, 0.05, 0.0), 0.0, 1000)
+	_assert(pause_sim.queue_input(555001, {"seq": 1, "move_axes": Vector2(-1.0, 0.0), "cam_yaw": 0.0, "buttons": 0}, 1000).get("ok", false), "Pause seq test: queue seq 1 failed")
+	pause_sim.step_simulation(SimProtocol.SIM_TICK_DT, {}, 1034)
+	for qs: int in range(2, 6):
+		_assert(pause_sim.queue_input(555001, {"seq": qs, "move_axes": Vector2(-1.0, 0.0), "cam_yaw": 0.0, "buttons": 0}, 1050 + qs * 10).get("ok", false), "Pause seq test: queue seq %d failed" % qs)
+	pause_sim.set_simulation_paused(true)
+	pause_sim.step_simulation(SimProtocol.SIM_TICK_DT, {}, 1150)
+	var p_actor: Dictionary = pause_sim._actors[555001] as Dictionary
+	_assert((p_actor["input_queue"] as Array).is_empty(), "Paused step must discard queued inputs")
+	_assert(int(p_actor["last_received_seq"]) == int(p_actor["last_processed_seq"]), "Paused queue clear must sync last_received_seq (%d) == last_processed_seq (%d)" % [int(p_actor["last_received_seq"]), int(p_actor["last_processed_seq"])])
+	pause_sim.set_simulation_paused(false)
+	var post_pause_res := pause_sim.queue_input(555001, {"seq": int(p_actor["last_processed_seq"]) + 1, "move_axes": Vector2(-1.0, 0.0), "cam_yaw": 0.0, "buttons": 0}, 1200)
+	_assert(post_pause_res.get("ok", false), "Input seq immediately after pause resync must be accepted cleanly: %s" % post_pause_res.get("code", ""))
+	pause_sim.clear_all_actors()
+	pause_sim.get_parent().remove_child(pause_sim)
+	pause_sim.free()
+
 	city_cli2.disconnect_from_city()
 	lobby.disconnect_from_gateway()
 	oak.shutdown("cp2_done")
