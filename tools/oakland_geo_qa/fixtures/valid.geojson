@@ -1,0 +1,25 @@
+{
+  "type": "FeatureCollection",
+  "name": "synthetic_oakland_neighborhoods",
+  "crs": "EPSG:4326",
+  "source": "synthetic test fixture",
+  "license": "CC0-1.0",
+  "features": [
+    {
+      "type": "Feature",
+      "id": "feat-1",
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [
+          [[-122.27, 37.80], [-122.26, 37.80], [-122.26, 37.81], [-122.27, 37.81], [-122.27, 37.80]]
+        ]
+      },
+      "properties": {
+        "id": "feat-1",
+        "name": "Synthetic Downtown",
+        "neighborhood_id": "downtown",
+        "neighborhood_name": "Downtown Oakland"
+      }
+    }
+  ]
+}
