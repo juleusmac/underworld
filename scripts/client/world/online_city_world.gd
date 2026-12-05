@@ -27,6 +27,13 @@ var _reconnecting_udp: bool = false
 var _next_udp_retry_ms: int = 0
 var _leaving_in_progress: bool = false
 
+var _road_network: OaklandRoadNetwork = null
+var _road_streamer: OaklandRoadStreamer = null
+var _road_visual_builder: OaklandRoadVisualBuilder = null
+var _road_collision_builder: OaklandRoadCollisionBuilder = null
+var _m2_chunks_root: Node3D = null
+var _m2_chunk_nodes: Dictionary = {} # key "bx,bz" -> Node3D
+
 
 func _ready() -> void:
 	theme = UnderworldTheme.build_theme()
@@ -109,6 +116,8 @@ func enter_online_world(spawn_payload: Dictionary) -> void:
 	oak_world.name = "OaklandWorld"
 	_world_container.add_child(oak_world)
 
+	_setup_m2_oakland_chunks(oak_world)
+
 	_remote_root = Node3D.new()
 	_remote_root.name = "RemotePlayers"
 	_world_container.add_child(_remote_root)
@@ -131,8 +140,12 @@ func enter_online_world(spawn_payload: Dictionary) -> void:
 	_local_player = SCENE_PLAYER.instantiate() as PlayerController
 	_local_player.name = "LocalPlayer"
 	_local_player.online_mode = true
+	if _road_network != null and _road_network.is_loaded():
+		var wb := _road_network.get_walkable_world_bounds()
+		_local_player.set_walkable_bounds(wb["min"] as Vector3, wb["max"] as Vector3)
 	_world_container.add_child(_local_player)
 	_local_player.teleport_to_spawn(initial_pos, initial_yaw)
+	_sync_m2_chunks(initial_pos)
 	if sim_cli != null:
 		_local_player.bind_online_sim(sim_cli)
 		_sync_roster_and_states(sim_cli)
@@ -142,6 +155,9 @@ func enter_online_world(spawn_payload: Dictionary) -> void:
 
 func _clear_world_children() -> void:
 	_remote_proxies.clear()
+	_m2_chunk_nodes.clear()
+	_m2_chunks_root = null
+	_road_streamer = null
 	_local_player = null
 	_remote_root = null
 	if _world_container == null:
@@ -166,6 +182,7 @@ func _process(_delta: float) -> void:
 			_local_player.set_online_paused(sim_cli.is_simulation_paused())
 			if sim_cli.has_self_snapshot():
 				_local_player.apply_authoritative_snapshot(sim_cli.get_latest_self_snapshot())
+			_sync_m2_chunks(_local_player.global_position)
 	elif not _spawn_payload.is_empty():
 		_handle_udp_disconnect(sim_cli)
 
@@ -302,6 +319,53 @@ func _on_logout_pressed() -> void:
 	_coordinator.logout_account()
 	_clear_world_children()
 	logged_out.emit("Logged out.")
+
+
+func _setup_m2_oakland_chunks(oak_world: Node3D) -> void:
+	var net := OaklandRoadNetwork.load_default()
+	if not net.is_loaded():
+		return
+	_road_network = net
+	_road_visual_builder = OaklandRoadVisualBuilder.new(_road_network)
+	_road_collision_builder = OaklandRoadCollisionBuilder.new(_road_network)
+	_road_streamer = OaklandRoadStreamer.new(_road_network, 3, true)
+
+	var grid_blocks := oak_world.get_node_or_null("CityGridBlocks") as Node3D
+	if grid_blocks != null:
+		# Open Block_0_0 street portals on client prediction shell to match M2 server world
+		var b0_walls := grid_blocks.get_node_or_null("Block_0_0/SharedCollision/WorldBoundaryWalls")
+		if b0_walls != null:
+			b0_walls.get_parent().remove_child(b0_walls)
+			b0_walls.free()
+		_m2_chunks_root = Node3D.new()
+		_m2_chunks_root.name = "M2StreamedBlocks"
+		grid_blocks.add_child(_m2_chunks_root)
+
+
+func _sync_m2_chunks(focus_pos: Vector3) -> void:
+	if _road_streamer == null or _m2_chunks_root == null:
+		return
+	var diff := _road_streamer.update_active_positions([focus_pos])
+	if not bool(diff.get("changed", false)):
+		return
+	for rm_bc: Vector2i in (diff["removed"] as Array):
+		var rk := OaklandRoadNetwork.block_key(rm_bc)
+		if _m2_chunk_nodes.has(rk):
+			var node := _m2_chunk_nodes[rk] as Node3D
+			_m2_chunk_nodes.erase(rk)
+			if node != null and is_instance_valid(node):
+				node.queue_free()
+	for add_bc: Vector2i in (diff["added"] as Array):
+		if add_bc == Vector2i.ZERO:
+			continue
+		var ak := OaklandRoadNetwork.block_key(add_bc)
+		if not _m2_chunk_nodes.has(ak):
+			var holder := Node3D.new()
+			holder.name = "M2Block_%d_%d" % [add_bc.x, add_bc.y]
+			holder.add_child(_road_visual_builder.build_block_visual_node(add_bc))
+			holder.add_child(_road_collision_builder.build_block_collision_node(add_bc, true))
+			_m2_chunks_root.add_child(holder)
+			_m2_chunk_nodes[ak] = holder
 
 
 func get_local_player() -> PlayerController:

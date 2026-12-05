@@ -18,7 +18,9 @@ static func default_config() -> Dictionary:
 		"max_slope_angle_deg": PlayerMovementSpec.MAX_SLOPE_ANGLE_DEG,
 		"floor_snap_m": PlayerMovementSpec.FLOOR_SNAP_LENGTH_M,
 		"max_step_height_m": PlayerMovementSpec.MAX_STEP_HEIGHT_M,
-		"enforce_block_bounds": true
+		"enforce_block_bounds": true,
+		"bounds_min": OaklandBlockSpec.PLAYER_WORLD_BOUNDS_MIN,
+		"bounds_max": OaklandBlockSpec.PLAYER_WORLD_BOUNDS_MAX
 	}
 
 
@@ -66,6 +68,8 @@ static func step_body(
 	var floor_snap_m := float(cfg.get("floor_snap_m", PlayerMovementSpec.FLOOR_SNAP_LENGTH_M))
 	var max_step_height := float(cfg.get("max_step_height_m", PlayerMovementSpec.MAX_STEP_HEIGHT_M))
 	var enforce_bounds := bool(cfg.get("enforce_block_bounds", true))
+	var bounds_min := cfg.get("bounds_min", OaklandBlockSpec.PLAYER_WORLD_BOUNDS_MIN) as Vector3
+	var bounds_max := cfg.get("bounds_max", OaklandBlockSpec.PLAYER_WORLD_BOUNDS_MAX) as Vector3
 
 	body.floor_max_angle = deg_to_rad(max_slope_deg)
 	var was_on_floor := body.is_on_floor()
@@ -122,7 +126,7 @@ static func step_body(
 		step_delta_y = _try_step_up(body, pre_pos, pre_vel, delta, max_step_height)
 
 	if enforce_bounds:
-		_enforce_block_containment(body)
+		_enforce_block_containment(body, bounds_min, bounds_max)
 
 	var wish_norm: Vector3 = wish_dir.normalized() if has_input else (state.get("last_wish_dir", Vector3.FORWARD) as Vector3)
 	if has_input:
@@ -217,9 +221,11 @@ static func _try_step_up(
 	return delta_y
 
 
-static func _enforce_block_containment(body: CharacterBody3D) -> void:
-	var min_b := OaklandBlockSpec.PLAYER_WORLD_BOUNDS_MIN
-	var max_b := OaklandBlockSpec.PLAYER_WORLD_BOUNDS_MAX
+static func _enforce_block_containment(
+	body: CharacterBody3D,
+	min_b: Vector3 = OaklandBlockSpec.PLAYER_WORLD_BOUNDS_MIN,
+	max_b: Vector3 = OaklandBlockSpec.PLAYER_WORLD_BOUNDS_MAX
+) -> void:
 	if body.global_position.y < min_b.y:
 		body.global_position = OaklandBlockSpec.DEFAULT_SPAWN_POS
 		body.velocity = Vector3.ZERO

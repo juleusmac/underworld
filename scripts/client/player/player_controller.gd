@@ -49,6 +49,8 @@ var _cmd_accum_jump: bool = false
 var _visual_err_offset: Vector3 = Vector3.ZERO
 var _last_reconcile_error_m: float = 0.0
 var _reconcile_snap_count: int = 0
+var _bounds_min: Vector3 = OaklandBlockSpec.PLAYER_WORLD_BOUNDS_MIN
+var _bounds_max: Vector3 = OaklandBlockSpec.PLAYER_WORLD_BOUNDS_MAX
 
 
 func _ready() -> void:
@@ -72,7 +74,9 @@ func _build_kin_config() -> Dictionary:
 		"max_slope_angle_deg": max_slope_angle_deg,
 		"floor_snap_m": floor_snap_m,
 		"max_step_height_m": max_step_height_m,
-		"enforce_block_bounds": enforce_block_bounds
+		"enforce_block_bounds": enforce_block_bounds,
+		"bounds_min": _bounds_min,
+		"bounds_max": _bounds_max
 	}
 
 
@@ -311,6 +315,11 @@ func get_reconcile_snap_count() -> int:
 
 func get_prediction_history_size() -> int:
 	return _pred_history.size()
+
+
+func set_walkable_bounds(min_v: Vector3, max_v: Vector3) -> void:
+	_bounds_min = min_v
+	_bounds_max = max_v
 
 
 func teleport_to_spawn(spawn_pos: Vector3, facing_yaw_rad: float = 0.0) -> void:

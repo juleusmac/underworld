@@ -13,6 +13,18 @@ var _aoi_grid: CityAoiGrid = CityAoiGrid.new()
 var _server_tick: int = 0
 var _simulation_paused: bool = false
 
+# Phase 4 M2 streamed road-network collision subsystems (Oakland)
+var _road_network: OaklandRoadNetwork = null
+var _collision_builder: OaklandRoadCollisionBuilder = null
+var _road_streamer: OaklandRoadStreamer = null
+var _chunk_nodes: Dictionary = {} # key "bx,bz" -> Node3D
+var _walkable_bounds_min: Vector3 = OaklandBlockSpec.PLAYER_WORLD_BOUNDS_MIN
+var _walkable_bounds_max: Vector3 = OaklandBlockSpec.PLAYER_WORLD_BOUNDS_MAX
+var _last_stream_usec: int = 0
+var _last_physics_usec: int = 0
+var _last_aoi_usec: int = 0
+var _last_step_total_usec: int = 0
+
 
 func _init(p_city_id: String = "oakland") -> void:
 	_city_id = p_city_id.strip_edges()
@@ -31,6 +43,19 @@ func _init(p_city_id: String = "oakland") -> void:
 
 func _mount_city_collision() -> void:
 	if _city_id == "oakland":
+		var net := OaklandRoadNetwork.load_default()
+		if net.is_loaded():
+			_road_network = net
+			_collision_builder = OaklandRoadCollisionBuilder.new(_road_network)
+			_road_streamer = OaklandRoadStreamer.new(_road_network, 2, true)
+			var wb := _road_network.get_walkable_world_bounds()
+			_walkable_bounds_min = wb["min"] as Vector3
+			_walkable_bounds_max = wb["max"] as Vector3
+			_collision_root = Node3D.new()
+			_collision_root.name = "OaklandRoadCollisionRoot"
+			add_child(_collision_root)
+			_sync_collision_chunks()
+			return
 		var packed := load(OAKLAND_COLLISION_SCENE_PATH) as PackedScene
 		if packed != null:
 			_collision_root = packed.instantiate() as Node3D
@@ -53,6 +78,59 @@ func _mount_city_collision() -> void:
 
 func get_aoi_grid() -> CityAoiGrid:
 	return _aoi_grid
+
+
+func get_road_network() -> OaklandRoadNetwork:
+	return _road_network
+
+
+func get_road_streamer() -> OaklandRoadStreamer:
+	return _road_streamer
+
+
+func get_active_block_count() -> int:
+	return _chunk_nodes.size()
+
+
+func get_performance_stats() -> Dictionary:
+	return {
+		"actor_count": _actors.size(),
+		"active_block_count": _chunk_nodes.size(),
+		"cached_chunk_count": _collision_builder.get_cached_chunk_count() if _collision_builder != null else 0,
+		"last_stream_usec": _last_stream_usec,
+		"last_physics_usec": _last_physics_usec,
+		"last_aoi_usec": _last_aoi_usec,
+		"last_step_total_usec": _last_step_total_usec
+	}
+
+
+func _sync_collision_chunks() -> void:
+	if _road_streamer == null or _collision_builder == null or _collision_root == null:
+		_last_stream_usec = 0
+		return
+	var t0 := Time.get_ticks_usec()
+	var positions: Array[Vector3] = []
+	for eid_var: Variant in _actors.keys():
+		var body := (_actors[eid_var] as Dictionary)["body"] as CharacterBody3D
+		positions.append(body.global_position if body.is_inside_tree() else body.position)
+	var diff := _road_streamer.update_active_positions(positions)
+	if bool(diff.get("changed", false)):
+		for rm_bc: Vector2i in (diff["removed"] as Array):
+			var rk := OaklandRoadNetwork.block_key(rm_bc)
+			if _chunk_nodes.has(rk):
+				var node := _chunk_nodes[rk] as Node3D
+				_chunk_nodes.erase(rk)
+				if node != null and is_instance_valid(node):
+					if node.get_parent() != null:
+						node.get_parent().remove_child(node)
+					node.free()
+		for add_bc: Vector2i in (diff["added"] as Array):
+			var ak := OaklandRoadNetwork.block_key(add_bc)
+			if not _chunk_nodes.has(ak):
+				var chunk_node := _collision_builder.build_block_collision_node(add_bc, true)
+				_collision_root.add_child(chunk_node)
+				_chunk_nodes[ak] = chunk_node
+	_last_stream_usec = Time.get_ticks_usec() - t0
 
 
 func get_server_tick() -> int:
@@ -130,6 +208,7 @@ func spawn_actor(
 		"last_sprint": false,
 		"last_jump": false
 	}
+	_sync_collision_chunks()
 	_rebuild_aoi_grid()
 	return {"ok": true, "entity_id": entity_id}
 
@@ -144,6 +223,7 @@ func despawn_actor(entity_id: int) -> void:
 		if body.get_parent() != null:
 			body.get_parent().remove_child(body)
 		body.free()
+	_sync_collision_chunks()
 	_rebuild_aoi_grid()
 
 
@@ -195,11 +275,16 @@ func queue_input(entity_id: int, cmd: Dictionary, now_ms: int = -1) -> Dictionar
 
 
 func step_simulation(delta: float, udp_reconnecting_entities: Dictionary = {}, now_ms: int = -1) -> Dictionary:
+	var step_t0 := Time.get_ticks_usec()
 	_server_tick += 1
 	var ms := now_ms if now_ms >= 0 else Time.get_ticks_msec()
 	var step_dt := clampf(delta, 0.005, SimProtocol.SIM_TICK_DT * 1.15)
+	_sync_collision_chunks()
+	var phys_t0 := Time.get_ticks_usec()
 	var kin_cfg := PlayerKinematics.default_config()
 	kin_cfg["enforce_block_bounds"] = (_city_id == "oakland")
+	kin_cfg["bounds_min"] = _walkable_bounds_min
+	kin_cfg["bounds_max"] = _walkable_bounds_max
 
 	var updated_positions: Dictionary = {} # character_id (int) -> Vector3
 
@@ -259,7 +344,11 @@ func step_simulation(delta: float, udp_reconnecting_entities: Dictionary = {}, n
 		PlayerKinematics.step_body(body, kin_state, move_axes, cam_yaw, sprint_held, jump_held, step_dt, kin_cfg)
 		updated_positions[int(actor["character_id"])] = body.global_position
 
+	_last_physics_usec = Time.get_ticks_usec() - phys_t0
+	var aoi_t0 := Time.get_ticks_usec()
 	_rebuild_aoi_grid()
+	_last_aoi_usec = Time.get_ticks_usec() - aoi_t0
+	_last_step_total_usec = Time.get_ticks_usec() - step_t0
 	return {
 		"tick": _server_tick,
 		"positions": updated_positions

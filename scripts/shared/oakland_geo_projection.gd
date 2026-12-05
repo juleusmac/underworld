@@ -86,6 +86,20 @@ static var _lcc_n: float = 0.0
 static var _lcc_F: float = 0.0
 static var _lcc_rho0: float = 0.0
 
+static var _enu_ready: bool = false
+static var _grs80_e2: float = 0.0
+static var _origin_ecef_x: float = 0.0
+static var _origin_ecef_y: float = 0.0
+static var _origin_ecef_z: float = 0.0
+static var _origin_sin_lat: float = 0.0
+static var _origin_cos_lat: float = 0.0
+static var _origin_sin_lon: float = 0.0
+static var _origin_cos_lon: float = 0.0
+static var _origin_epsg26943_e: float = 0.0
+static var _origin_epsg26943_n: float = 0.0
+static var _origin_lcc_k0: float = 1.0
+static var _origin_lcc_gamma_rad: float = 0.0
+
 
 static func _ensure_factors() -> void:
 	if _factors_ready:
@@ -132,6 +146,152 @@ static func _ensure_lcc_2227() -> void:
 	_lcc_F = m1 / (_lcc_n * pow(t1, _lcc_n))
 	_lcc_rho0 = GRS80_SEMI_MAJOR_A * _lcc_F * pow(t0, _lcc_n)
 	_lcc_ready = true
+
+
+static func _ensure_origin_ecef_enu() -> void:
+	if _enu_ready:
+		return
+	_ensure_lcc_2227()
+	var f := 1.0 / GRS80_FLATTENING_INV
+	_grs80_e2 = f * (2.0 - f)
+	var lat0 := deg_to_rad(ORIGIN_LAT_DEG)
+	var lon0 := deg_to_rad(ORIGIN_LON_DEG)
+	_origin_sin_lat = sin(lat0)
+	_origin_cos_lat = cos(lat0)
+	_origin_sin_lon = sin(lon0)
+	_origin_cos_lon = cos(lon0)
+	var n0 := GRS80_SEMI_MAJOR_A / sqrt(1.0 - _grs80_e2 * _origin_sin_lat * _origin_sin_lat)
+	_origin_ecef_x = (n0 + ORIGIN_ELEV_NAVD88_M) * _origin_cos_lat * _origin_cos_lon
+	_origin_ecef_y = (n0 + ORIGIN_ELEV_NAVD88_M) * _origin_cos_lat * _origin_sin_lon
+	_origin_ecef_z = (n0 * (1.0 - _grs80_e2) + ORIGIN_ELEV_NAVD88_M) * _origin_sin_lat
+	var sp0 := wgs84_to_epsg26943_m_exact(ORIGIN_LAT_DEG, ORIGIN_LON_DEG)
+	_origin_epsg26943_e = float(sp0["easting"])
+	_origin_epsg26943_n = float(sp0["northing"])
+	var lcc0 := get_lcc_convergence_and_scale_at_wgs84(ORIGIN_LAT_DEG, ORIGIN_LON_DEG)
+	_origin_lcc_k0 = float(lcc0["point_scale_k"])
+	_origin_lcc_gamma_rad = float(lcc0["convergence_rad"])
+	_enu_ready = true
+
+
+static func wgs84_to_enu_meters_exact(
+	lat_deg: float,
+	lon_deg: float,
+	elev_navd88_m: float = ORIGIN_ELEV_NAVD88_M
+) -> Dictionary:
+	## Exact 64-bit GRS80 3D ECEF -> Local Tangent ENU meters relative to Candidate A Origin.
+	## Eliminates M1 constant-cos(lat0) tangent curvature error (11.788 m max) to < 0.01 m citywide.
+	_ensure_origin_ecef_enu()
+	var phi := deg_to_rad(lat_deg)
+	var lam := deg_to_rad(lon_deg)
+	var s_lat := sin(phi)
+	var c_lat := cos(phi)
+	var s_lon := sin(lam)
+	var c_lon := cos(lam)
+	var n_val := GRS80_SEMI_MAJOR_A / sqrt(1.0 - _grs80_e2 * s_lat * s_lat)
+	var x := (n_val + elev_navd88_m) * c_lat * c_lon
+	var y := (n_val + elev_navd88_m) * c_lat * s_lon
+	var z := (n_val * (1.0 - _grs80_e2) + elev_navd88_m) * s_lat
+	var dx := x - _origin_ecef_x
+	var dy := y - _origin_ecef_y
+	var dz := z - _origin_ecef_z
+	var east_m := -_origin_sin_lon * dx + _origin_cos_lon * dy
+	var north_m := -_origin_sin_lat * _origin_cos_lon * dx - _origin_sin_lat * _origin_sin_lon * dy + _origin_cos_lat * dz
+	var up_m := _origin_cos_lat * _origin_cos_lon * dx + _origin_cos_lat * _origin_sin_lon * dy + _origin_sin_lat * dz
+	return {"east_m": east_m, "north_m": north_m, "up_m": up_m}
+
+
+static func enu_meters_to_wgs84_exact(east_m: float, north_m: float, up_m: float = 0.0) -> Dictionary:
+	## Exact 64-bit Local ENU meters -> 3D ECEF -> GRS80 geodetic degrees + elevation (meters).
+	_ensure_origin_ecef_enu()
+	var dx := -_origin_sin_lon * east_m - _origin_sin_lat * _origin_cos_lon * north_m + _origin_cos_lat * _origin_cos_lon * up_m
+	var dy := _origin_cos_lon * east_m - _origin_sin_lat * _origin_sin_lon * north_m + _origin_cos_lat * _origin_sin_lon * up_m
+	var dz := _origin_cos_lat * north_m + _origin_sin_lat * up_m
+	var x := _origin_ecef_x + dx
+	var y := _origin_ecef_y + dy
+	var z := _origin_ecef_z + dz
+	var p := sqrt(x * x + y * y)
+	var lon_rad := atan2(y, x)
+	var lat_rad := atan2(z, p * (1.0 - _grs80_e2))
+	var n_val := GRS80_SEMI_MAJOR_A
+	for _iter: int in range(8):
+		var s_lat := sin(lat_rad)
+		n_val = GRS80_SEMI_MAJOR_A / sqrt(1.0 - _grs80_e2 * s_lat * s_lat)
+		var next_lat := atan2(z + _grs80_e2 * n_val * s_lat, p)
+		if abs(next_lat - lat_rad) < 1e-13:
+			lat_rad = next_lat
+			break
+		lat_rad = next_lat
+	var s_final := sin(lat_rad)
+	n_val = GRS80_SEMI_MAJOR_A / sqrt(1.0 - _grs80_e2 * s_final * s_final)
+	var elev_m := (p / cos(lat_rad)) - n_val
+	return {"lat": rad_to_deg(lat_rad), "lon": rad_to_deg(lon_rad), "elev_navd88_m": elev_m}
+
+
+static func epsg26943_m_to_enu_meters_exact(
+	easting_m: float,
+	northing_m: float,
+	elev_navd88_m: float = ORIGIN_ELEV_NAVD88_M
+) -> Dictionary:
+	## Canonical M2 conversion: EPSG:26943 (NAD83 / CA Zone 3 meters) -> GRS80 -> Exact Local ENU meters.
+	var ll := epsg26943_m_to_wgs84_exact(easting_m, northing_m)
+	var enu := wgs84_to_enu_meters_exact(float(ll["lat"]), float(ll["lon"]), elev_navd88_m)
+	enu["lat"] = float(ll["lat"])
+	enu["lon"] = float(ll["lon"])
+	return enu
+
+
+static func enu_meters_to_epsg26943_m_exact(east_m: float, north_m: float) -> Dictionary:
+	## Inverse M2 conversion: Exact Local ENU meters -> GRS80 geodetic -> EPSG:26943 meters.
+	## Accounts for Earth horizon drop -(E^2 + N^2)/(2a) so tangent offsets project vertically
+	## back onto the GRS80 datum horizon (< 0.002 m citywide round-trip error).
+	var horiz_sq := east_m * east_m + north_m * north_m
+	var up_horizon := -horiz_sq / (2.0 * GRS80_SEMI_MAJOR_A)
+	var ll := enu_meters_to_wgs84_exact(east_m, north_m, up_horizon)
+	return wgs84_to_epsg26943_m_exact(float(ll["lat"]), float(ll["lon"]))
+
+
+static func epsg26943_m_to_local_en_lcc_corrected(easting_m: float, northing_m: float) -> Dictionary:
+	## Cross-check formula applying Origin LCC meridian convergence gamma0 and Simpson-weighted
+	## point scale factor k(phi). Agrees with 3D GRS80 ECEF-to-ENU to < 0.02 m across 13 km
+	## (< 0.005 m across the Initial Playable Region).
+	_ensure_origin_ecef_enu()
+	var ll_p := epsg26943_m_to_wgs84_exact(easting_m, northing_m)
+	var lat_p := float(ll_p["lat"])
+	var lon_p := float(ll_p["lon"])
+	var lcc_p := get_lcc_convergence_and_scale_at_wgs84(lat_p, lon_p)
+	var lcc_m := get_lcc_convergence_and_scale_at_wgs84((ORIGIN_LAT_DEG + lat_p) * 0.5, (ORIGIN_LON_DEG + lon_p) * 0.5)
+	var k_simpson := (_origin_lcc_k0 + 4.0 * float(lcc_m["point_scale_k"]) + float(lcc_p["point_scale_k"])) / 6.0
+	var de := easting_m - _origin_epsg26943_e
+	var dn := northing_m - _origin_epsg26943_n
+	var cos_g := cos(_origin_lcc_gamma_rad)
+	var sin_g := sin(_origin_lcc_gamma_rad)
+	return {
+		"east_m": (de * cos_g + dn * sin_g) / k_simpson,
+		"north_m": (-de * sin_g + dn * cos_g) / k_simpson,
+		"convergence_deg": float(lcc_p["convergence_deg"]),
+		"point_scale_k": float(lcc_p["point_scale_k"])
+	}
+
+
+static func epsg26943_m_to_world_xz_precise(easting_m: float, northing_m: float) -> Vector2:
+	## M2 canonical road-network projection: EPSG:26943 meters -> exact GRS80 ENU -> Godot world XZ (0.25 macro).
+	var enu := epsg26943_m_to_enu_meters_exact(easting_m, northing_m, ORIGIN_ELEV_NAVD88_M)
+	return Vector2(float(enu["east_m"]) * HORIZONTAL_SCALE, -float(enu["north_m"]) * HORIZONTAL_SCALE)
+
+
+static func epsg26943_m_to_world_precise(
+	easting_m: float,
+	northing_m: float,
+	elev_navd88_m: float = ORIGIN_ELEV_NAVD88_M
+) -> Vector3:
+	var xz := epsg26943_m_to_world_xz_precise(easting_m, northing_m)
+	return Vector3(xz.x, elevation_navd88_to_world_y(elev_navd88_m), xz.y)
+
+
+static func world_xz_to_epsg26943_m_precise(world_x: float, world_z: float) -> Dictionary:
+	var east_m := world_x / HORIZONTAL_SCALE
+	var north_m := -world_z / HORIZONTAL_SCALE
+	return enu_meters_to_epsg26943_m_exact(east_m, north_m)
 
 
 static func us_survey_feet_to_meters(feet_us: float) -> float:
