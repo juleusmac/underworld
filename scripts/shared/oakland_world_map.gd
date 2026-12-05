@@ -295,6 +295,43 @@ func validate_full_map_integrity(grid_resolution: int = 128) -> Dictionary:
 			"unmatched_edge_count": unmatched_edges
 		}
 
+	# 2B. Exact 1D Shared-Edge Dual-Graph Adjacency Verification Across All 20 Districts
+	var derived_adj: Dictionary = {}
+	for nb_id: String in _registry.get_all_neighborhood_ids():
+		derived_adj[nb_id] = {}
+	for ek: Variant in edge_owners.keys():
+		var owners: Array = edge_owners[ek] as Array
+		if owners.size() == 2:
+			var oa := String(owners[0])
+			var ob := String(owners[1])
+			if oa != ob and derived_adj.has(oa) and derived_adj.has(ob):
+				(derived_adj[oa] as Dictionary)[ob] = true
+				(derived_adj[ob] as Dictionary)[oa] = true
+
+	var adj_mismatches := 0
+	for nb_id: String in _registry.get_all_neighborhood_ids():
+		var actual_map: Dictionary = derived_adj[nb_id] as Dictionary
+		var declared_list := _registry.get_adjacent_neighborhoods(nb_id)
+		var declared_map: Dictionary = {}
+		for d_id: String in declared_list:
+			declared_map[d_id] = true
+			if not actual_map.has(d_id):
+				adj_mismatches += 1
+				return {
+					"ok": false,
+					"code": "ERR_ADJACENCY_EDGE_MISMATCH",
+					"error": "Neighborhood '%s' declares non-edge-sharing neighbor '%s'." % [nb_id, d_id]
+				}
+		for act_var: Variant in actual_map.keys():
+			var act_id := String(act_var)
+			if not declared_map.has(act_id):
+				adj_mismatches += 1
+				return {
+					"ok": false,
+					"code": "ERR_ADJACENCY_EDGE_MISMATCH",
+					"error": "Neighborhood '%s' omits 1D edge-sharing neighbor '%s' in adjacent_neighborhood_ids." % [nb_id, act_id]
+				}
+
 	# 3. Exact Area Conservation Check (world m2)
 	var parts_world_m2 := sum_districts_world_m2 + pied_world_m2 + lake_world_m2
 	var area_residual_world_m2 := absf(outer_world_m2 - parts_world_m2)
@@ -368,6 +405,7 @@ func validate_full_map_integrity(grid_resolution: int = 128) -> Dictionary:
 		"initial_playable": _registry.get_initial_playable_neighborhoods().size(),
 		"planning_areas": get_planning_areas().size(),
 		"unmatched_edge_count": unmatched_edges,
+		"adjacency_edge_mismatches": adj_mismatches,
 		"area_outer_world_m2": outer_world_m2,
 		"area_parts_world_m2": parts_world_m2,
 		"area_residual_world_m2": area_residual_world_m2,

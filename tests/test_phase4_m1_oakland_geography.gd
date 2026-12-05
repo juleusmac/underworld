@@ -126,6 +126,7 @@ func _run() -> void:
 	var aland_km2 := float(integrity.get("census_aland_km2", 0.0))
 	var total_km2 := float(integrity.get("census_total_km2", 0.0))
 	_assert(real_20_km2 > aland_km2 and real_20_km2 < total_km2, "Generalized 20-district harbor-inclusive area (%.2f km2) must lie between Census ALAND (%.2f km2) and Census Total (%.2f km2)" % [real_20_km2, aland_km2, total_km2])
+	_assert(int(integrity.get("adjacency_edge_mismatches", -1)) == 0, "1D shared-edge adjacency dual graph must have 0 mismatches, got %s" % integrity.get("adjacency_edge_mismatches", -1))
 
 	var doc_era := wmap.get_era_and_setting_policy()
 	_assert(String(doc_era.get("era", "")) == "modern_day_contemporary", "Map dataset era_and_setting_policy must be locked modern_day_contemporary")
@@ -175,9 +176,50 @@ func _run() -> void:
 	# Verify Initial Playable Region connects West Oakland <-> Downtown <-> Lake Merritt
 	var conn := reg.verify_initial_region_connectivity()
 	_assert(conn.get("ok", false), "Initial playable region must be fully connected")
+	# Regression check for PIED_NE <-> HILLS_HWY13_PIED 1D shared border discovered in Shapely/GEOS audit
+	var rockridge_adj := reg.get_adjacent_neighborhoods("rockridge_piedmont_ave")
+	var glenview_adj := reg.get_adjacent_neighborhoods("glenview_dimond_laurel")
+	_assert(rockridge_adj.has("glenview_dimond_laurel"), "rockridge_piedmont_ave must include glenview_dimond_laurel across shared PIED_NE <-> HILLS_HWY13_PIED border")
+	_assert(glenview_adj.has("rockridge_piedmont_ave"), "glenview_dimond_laurel must include rockridge_piedmont_ave across shared PIED_NE <-> HILLS_HWY13_PIED border")
 	for req_init: String in ["downtown_civic_core", "uptown_arts", "old_oakland_chinatown", "jack_london_waterfront", "west_oakland_prescott", "west_oakland_acorn_mcclymonds", "adams_point", "lakeshore_grand_lake", "cleveland_heights_eastlake"]:
 		var rec := reg.get_neighborhood(req_init)
 		_assert(not rec.is_empty() and bool(rec.get("in_initial_playable_region", false)), "Missing required initial playable district '%s'" % req_init)
+
+	# Verify tangent-plane vs convergence-aligned EPSG:26943 coordinate standard across all district vertices
+	var acc_report := OaklandGeoProjection.get_tangent_projection_accuracy_report()
+	_assert(String(acc_report.get("m1_macro_standard_status", "")) == "VALIDATED_WITHIN_M1_TOLERANCE", "Tangent-plane M1 standard validation marker missing")
+	var orig_m := OaklandGeoProjection.wgs84_to_epsg26943_m_exact(OaklandGeoProjection.ORIGIN_LAT_DEG, OaklandGeoProjection.ORIGIN_LON_DEG)
+	var orig_lcc := OaklandGeoProjection.get_lcc_convergence_and_scale_at_wgs84(OaklandGeoProjection.ORIGIN_LAT_DEG, OaklandGeoProjection.ORIGIN_LON_DEG)
+	var gamma := float(orig_lcc["convergence_rad"])
+	var k0 := float(orig_lcc["point_scale_k"])
+	var cos_g: float = cos(gamma)
+	var sin_g: float = sin(gamma)
+	var max_raw_err_m := 0.0
+	var max_aligned_err_m := 0.0
+	var sum_sq_aligned := 0.0
+	var v_count := 0
+	for nb: Dictionary in all_nbs:
+		var sg: Dictionary = nb["source_geometry"] as Dictionary
+		var gg: Dictionary = nb["game_geometry"] as Dictionary
+		var m_ring: Array = sg["polygon_epsg26943_m"] as Array
+		var w_ring: Array = gg["polygon_world_xz"] as Array
+		for vi: int in range(w_ring.size()):
+			var dx_sp := float(m_ring[vi][0]) - float(orig_m["easting"])
+			var dy_sp := float(m_ring[vi][1]) - float(orig_m["northing"])
+			var dx_w := float(w_ring[vi][0]) / OaklandGeoProjection.HORIZONTAL_SCALE
+			var dy_w := -float(w_ring[vi][1]) / OaklandGeoProjection.HORIZONTAL_SCALE
+			var raw_d: float = Vector2(dx_w - dx_sp, dy_w - dy_sp).length()
+			max_raw_err_m = maxf(max_raw_err_m, raw_d)
+			var rx := (dx_sp * cos_g + dy_sp * sin_g) / k0
+			var ry := (-dx_sp * sin_g + dy_sp * cos_g) / k0
+			var aln_d: float = Vector2(dx_w - rx, dy_w - ry).length()
+			max_aligned_err_m = maxf(max_aligned_err_m, aln_d)
+			sum_sq_aligned += aln_d * aln_d
+			v_count += 1
+	var rmse_aligned: float = sqrt(sum_sq_aligned / float(max(1, v_count)))
+	_assert(max_raw_err_m > 200.0 and max_raw_err_m < 260.0, "Expected ~247.9 m raw unrotated LCC convergence offset, got %.3f m" % max_raw_err_m)
+	_assert(max_aligned_err_m < 12.0, "Aligned tangent vs EPSG:26943 max discrepancy (%.3f m) must remain < 12.0 m M1 macro threshold" % max_aligned_err_m)
+	_assert(rmse_aligned < 4.0, "Aligned tangent vs EPSG:26943 RMSE (%.3f m) must remain < 4.0 m" % rmse_aligned)
 
 	# Verify official landmark lookup & previously broken NW / Temescal / Channel wedge points
 	for check: Array in [

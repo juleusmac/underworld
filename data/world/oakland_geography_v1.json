@@ -4375,7 +4375,8 @@
 				"temescal_north_oakland",
 				"hoover_foster_pill_hill",
 				"adams_point",
-				"montclair_north_hills"
+				"montclair_north_hills",
+				"glenview_dimond_laurel"
 			],
 			"architecture_profile": {
 				"dominant_styles": [
@@ -4919,7 +4920,8 @@
 				"san_antonio_brooklyn_basin",
 				"fruitvale",
 				"montclair_north_hills",
-				"redwood_heights_south_hills"
+				"redwood_heights_south_hills",
+				"rockridge_piedmont_ave"
 			],
 			"architecture_profile": {
 				"dominant_styles": [
@@ -6389,6 +6391,28 @@
 		"municipal_esri_wkid": 102643,
 		"municipal_units": "us_survey_foot",
 		"nad83_geodetic_crs": "EPSG:4269",
+		"tangent_plane_accuracy": {
+			"aligned_tangent_max_discrepancy_real_m": 11.788,
+			"aligned_tangent_max_discrepancy_world_m": 2.947,
+			"aligned_tangent_rmse_real_m": 3.829,
+			"aligned_tangent_worst_vertex_wgs84": [
+				37.743,
+				-122.146
+			],
+			"lcc_convergence_at_origin_deg": -1.08450783263471,
+			"lcc_point_scale_k_at_origin": 0.99992961191939,
+			"m1_macro_standard_status": "VALIDATED_WITHIN_M1_TOLERANCE",
+			"m2_street_precision_gate": "For M2 1:1 curb/parcel/building placement (< 0.5 m tolerance), compute local EN offsets using true vertex latitude cos(phi) or per-vertex convergence-rotated and k-corrected EPSG:26943.",
+			"max_world_fraction_of_120m_block": 0.0245583333333333,
+			"nmas_1_24000_reference_threshold_m": 12.192,
+			"physical_causes": [
+				"Constant cos(37.8045 N) tangent scaling vs cos(lat) parallel curvature across +/-13 km (approx +9.2 m E-W at SE ridge)",
+				"Differential LCC meridian convergence (lam - origin_lon) * n and radial scale k(phi) variation away from origin",
+				"World coordinate 0.001 m quantization (0.004 m real-scale rounding)"
+			],
+			"unrotated_spcs_offset_cause": "Grid North (CM -120.5 W) rotated -1.084508 deg relative to Oakland True North (-122.2714 W)",
+			"unrotated_spcs_offset_max_m": 247.888
+		},
 		"us_survey_foot_to_m": 0.304800609601219,
 		"vertical_datum": "NAVD88",
 		"vertical_scale": 0.2

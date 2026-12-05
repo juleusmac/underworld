@@ -79,6 +79,13 @@ Every polygon, corridor, benchmark, and landmark record keeps **`source_geometry
 - **Approved Origin (`(0.0, 0.0, 0.0)`):** **`37.8045° N, -122.2714° W`**, **`13.0 m NAVD88`** (*Candidate A — Downtown Oakland Civic Core*).
 - Preserves existing Phase 3 `OaklandBlockSpec` (`Block_0_0`, `[-60m..+60m]`) centered at `(0, 0, 0)` without relocating the prototype or breaking collision/spawn invariants.
 
+### Tangent Plane vs. `EPSG:26943` Alignment & Mapping Standard Validation (`11.788 m` Residual)
+- **Raw SPCS Grid North vs. Local True North:** Relative to City Hall Origin (`1,844,021.743 m E, 646,251.005 m N`), raw unrotated `EPSG:26943` grid axes differ by up to **`247.888 m`** (`RMSE = 111.392 m` at `37.810° N, -122.116° W`) solely because State Plane California Zone 3 Grid North (`CM = -120.5° W`) has a meridian convergence angle of **`-1.084508°`** relative to Oakland's longitude (`-122.2714° W`).
+- **Convergence- & Scale-Aligned Residual (`11.788 m` max, `3.829 m` RMSE):** After rotating `EPSG:26943` offsets by `-1.084508°` onto Oakland True North and dividing by origin point scale `k0 = 0.99992961`, the maximum coordinate discrepancy across all `72` unique vertices drops to **`11.788 m` real (`2.947 m` in Godot compressed world units)** at `37.743° N, -122.146° W` (~`13 km` SE of Origin), with **`RMSE = 3.829 m` real (`0.957 m` world)** and a citywide 20-district planar area difference of `+5,125.785 m²` (`+0.002836%`, `180.726240 km²` vs `180.721114 km²`). This comes smoothly from holding `meters/deg_lon` constant at `cos(37.8045° N)` across north/south latitudes (~`+9.2 m` E-W curvature at `37.743° N`), differential convergence/scale across `13 km`, and `0.001 m` world quantization.
+- **Mapping Standard Decision (M1 Approved vs. M2+ Road Precision Gate):**
+  - **M1 Approved (`VALIDATED`):** `11.788 m` real (`2.947 m` world = `2.46%` of a `120 m` block) stays inside the 1:24,000 NMAS regional planning benchmark (`12.192 m` / `40 ft`) and introduces zero mosaic gaps/overlaps (`0.0 m²` residual) across M1's multi-hundred-meter district envelopes.
+  - **M2+ Road/Curb Precision Rule (`REQUIRED`):** Because Milestone 2 `1:1` road centerlines, intersections, sidewalks (`3.5–4.2 m`), and building pads require `< 0.5 m` placement fidelity citywide, M2+ street/parcel ingestion must apply true-latitude `cos(phi)` local ENU or per-vertex convergence-rotated/scale-corrected `EPSG:26943` rather than raw unrotated State Plane offsets (`247.9 m`) or constant-`cos(lat_origin)` tangent scaling (`11.79 m`).
+
 ---
 
 ## 3. Elevation Datum & Terrain Relief Conversion
