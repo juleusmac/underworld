@@ -64,3 +64,38 @@ Measured via `res://tools/benchmark_west_oakland_acorn_block.gd` on AMD Radeon(T
   3. Textured interior window depth (`acorn_window_interior_albedo/emission.png`) with horizontal blinds, side curtains, mullions, and natural warm amber night emission (zero white blowout).
   4. Shadow-casting cull on flat ground/micro-props lifting average FPS from `58.5/58.8` to `67.6/66.7 FPS` and cutting draw calls from `108` to `80`.
 - **Held Pending Owner Approval:** No rollout to Cypress Village, Peralta Villa, or Mandela Parkway has been started yet; awaiting owner review of this polished Acorn representative block.
+
+---
+
+## 5. Realism & Performance Refinement Pass (Current Owner Review Build)
+
+### 5.1 Architectural Variety (All `161` Verified OSM Footprints Preserved)
+- Eliminated identical facade repetition across all `161` Acorn buildings by introducing **4 distinct architectural archetypes** + natural per-building height and parapet variation on untagged OSM footprints while keeping every verified OSM footprint polygon untouched (`ACORN_FOOTPRINTS_VERIFIED=161`):
+  1. **Commercial Adeline / 8th St Storefronts:** Dark basalt commercial podiums, recessed display glazing, varied burgundy/charcoal awnings, balconies, and **4 distinct illuminated business signs** (`ADELINE MARKET`, `ACORN CAFE`, `1929 CUTS`, `WEST END DELI`) using `EMISSION_OP_ADD` over dark sign cabinets.
+  2. **Residential Brick + Stucco Townhomes:** Red brick ground-floor masonry, concrete belt courses, warm stucco upper stories, and framed recessed windows.
+  3. **Residential Coastal Blue-Slate Siding Townhomes:** New `acorn_slate_siding_albedo/normal.png` horizontal clapboard siding over brick bases with stone trim, clearly breaking up the courtyard skyline.
+  4. **Institutional / Large Multi-Family Concrete-Panel Buildings (`area_m2 >= 450` or `h_m >= 12.5`):** New `acorn_concrete_panel_albedo/normal.png` architectural precast concrete panels with taller cornice parapets.
+
+### 5.2 Hero Asset Upgrades & Honest Asset Status Classification
+| Asset | Status | Details & Current Limitations |
+| :--- | :--- | :--- |
+| Street Coupe (`sedan_hero_*.obj` + `sedan_hero_chrome_rims.obj` + `sedan_hero_interior.obj`) | **Generated Parametric `.obj` Placeholder** | Added alloy chrome rims, side mirrors, front grille slats, twin exhausts, and visible bucket-seat/steering-wheel cabin interior behind semi-transparent `car_glass`. Not yet an artist-authored `.glb` with normal-mapped panel seams or riggable doors/wheels. |
+| Human Character (`PlayerHeroCharacterRig` + `player_hero_*.obj`) | **Generated Parametric `.obj` Placeholder (Animation-Ready Hierarchy)** | Rebuilt into an animation-ready `Node3D` bone hierarchy (`Hips -> Spine -> Head` + sculpted `player_hero_hands.obj` & `player_hero_shoes.obj`). Ready to be swapped directly for a skinned artist `.glb` with `Skeleton3D`/`AnimationPlayer` without changing world placement. |
+| Architectural Textures & Signs (`assets/textures/west_oakland/*.png`, 20 textures) | **Procedural PBR PNGs (512×512 smooth noise)** | Crisp tileable brick, stucco, slate siding, precast concrete, asphalt, sidewalk, foliage alpha-cutout, window interiors, and 4 storefront signs. |
+| Batched OSM Architecture & Terrain (`west_oakland_acorn_production_baked.scn`) | **Production-Ready Pre-Baked Binary Scene (`5.32 MB`)** | Built from verified OSM + USGS 3DEP JSON and pre-baked offline via `res://tools/bake_acorn_production_block.gd`. |
+
+### 5.3 Performance Recovery & Pre-Bake Measurements (`1280×720`, AMD Radeon iGPU, Compatibility)
+| Pass | Golden Hour Avg FPS | Rainy Night Avg FPS | Golden Hour p50 / p95 / p99 (ms) | Rainy Night p50 / p95 / p99 (ms) | Draws (Day/Night) | Prims (Day/Night) | VRAM (MB) | Build / Load Time |
+| :--- | ---: | ---: | :---: | :---: | :---: | :---: | ---: | :--- |
+| Visual Reset (Before Refinement) | 54.2 | 51.1 | — / — / 29.3 | — / — / 30.9 | ~100 | ~239,000 | 31.8 | 987.4 ms runtime build |
+| **Refinement Pass (Run 1 — `.tscn` bake)** | **62.4 (+8.2)** | **60.8 (+9.7)** | **15.91 / 19.45 / 25.26** | **16.38 / 19.55 / 26.68** | **90 / 92** | **110,253 / 112,545** | **32.98** | 527.9 ms runtime / 1401.1 ms text `.tscn` |
+| **Refinement Pass (Run 2 — Binary `.scn` bake)** | **61.4 (+7.2)** | **60.4 (+9.3)** | **15.91 / 19.40 / 31.93** | **16.20 / 20.74 / 33.87** | **90 / 92** | **110,253 / 112,545** | **32.98** | **470.7 ms runtime / `29.22 ms` binary `.scn`** |
+
+- **What Recovered `60+ FPS`:**
+  1. **Hero LOD0 / Outer LOD1 Split:** Full 3D extruded pilasters, window sills, lintels, and deep parapets are generated only within `<= 105m` of the hero Adeline/Acorn corridor (`(-1345, -70)`), while outer buildings use batched LOD1 walls + windows (`239k -> 110k` primitives, `-54%`).
+  2. **Shadow-Cast Optimization:** Disabled shadow casting on fine 3D trim/sills/signs/awnings and on alpha-cutout foliage (`MM_TreeCrowns`, `MM_PalmFronds`) while preserving trunk/building shadows (`90–92` draw calls).
+  3. **Offline Binary Pre-Baking (`.scn`):** `res://tools/bake_acorn_production_block.gd` bakes the static geometry into `res://scenes/world/oakland/west_oakland_acorn_production_baked.scn` (`5.32 MB`), cutting scene load from `987.4 ms` (previous runtime build) and `1401.1 ms` (ASCII `.tscn`) down to **`29.22 ms`** (`33.8×` faster).
+- **Honest Visual Compromises Noted:**
+  - Disabling shadow casting on alpha-cutout tree crowns/palm fronds removes dappled canopy ground shadows in favor of `60+ FPS` on integrated GPU; tree trunks and buildings continue to cast crisp directional shadows.
+  - Hero coupe and player character remain parametric `.obj` placeholders until artist-authored `.glb` models are integrated.
+  - No rollout to Cypress Village or Peralta Villa has been started; awaiting owner sign-off.

@@ -141,9 +141,12 @@ func _pbr_mat(albedo: Color, rough: float, metal: float = 0.0, albedo_tex: Strin
 
 func _setup_materials() -> void:
 	var tdir := "res://assets/textures/west_oakland/"
-	_mats["brick"] = _pbr_mat(Color(0.95, 0.90, 0.86), 0.88, 0.0, tdir + "acorn_brick_albedo.png", tdir + "acorn_brick_normal.png", 1.15)
-	_mats["stucco"] = _pbr_mat(Color(0.96, 0.94, 0.90), 0.86, 0.0, tdir + "acorn_stucco_albedo.png", tdir + "acorn_stucco_normal.png", 0.75)
-	_mats["context_wall"] = _pbr_mat(Color(0.76, 0.75, 0.72), 0.88, 0.0, tdir + "acorn_stucco_albedo.png", tdir + "acorn_stucco_normal.png", 0.6)
+	_mats["brick"] = _pbr_mat(Color(0.95, 0.90, 0.86), 0.88, 0.0, tdir + "acorn_brick_albedo.png", tdir + "acorn_brick_normal.png", 1.10)
+	_mats["stucco"] = _pbr_mat(Color(0.96, 0.94, 0.90), 0.86, 0.0, tdir + "acorn_stucco_albedo.png", tdir + "acorn_stucco_normal.png", 0.70)
+	_mats["slate_siding"] = _pbr_mat(Color(0.92, 0.95, 0.98), 0.84, 0.0, tdir + "acorn_slate_siding_albedo.png", tdir + "acorn_slate_siding_normal.png", 0.90)
+	_mats["concrete_panel"] = _pbr_mat(Color(0.90, 0.90, 0.88), 0.84, 0.0, tdir + "acorn_concrete_panel_albedo.png", tdir + "acorn_concrete_panel_normal.png", 0.85)
+	_mats["basalt_podium"] = _pbr_mat(Color(0.18, 0.19, 0.21), 0.72, 0.12)
+	_mats["context_wall"] = _pbr_mat(Color(0.76, 0.75, 0.72), 0.88, 0.0, tdir + "acorn_stucco_albedo.png", tdir + "acorn_stucco_normal.png", 0.55)
 	_mats["asphalt"] = _pbr_mat(Color(0.75, 0.78, 0.82), 0.52, 0.18, tdir + "west_asphalt_albedo.png", tdir + "west_asphalt_normal.png", 0.42)
 	if ResourceLoader.exists(tdir + "west_asphalt_roughness.png"):
 		_mats["asphalt"].roughness_texture = load(tdir + "west_asphalt_roughness.png")
@@ -176,6 +179,12 @@ func _setup_materials() -> void:
 
 	_mats["car_paint"] = _pbr_mat(Color(0.03, 0.035, 0.045), 0.08, 0.86)
 	_mats["car_trim"] = _pbr_mat(Color(0.08, 0.09, 0.11), 0.68, 0.25)
+	_mats["car_chrome"] = _pbr_mat(Color(0.78, 0.80, 0.84), 0.16, 0.92)
+	_mats["car_interior"] = _pbr_mat(Color(0.14, 0.13, 0.12), 0.82, 0.0)
+	var cglass := _pbr_mat(Color(0.08, 0.13, 0.18, 0.62), 0.06, 0.35)
+	cglass.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	_mats["car_glass"] = cglass
+	_mats["shoe_white"] = _pbr_mat(Color(0.84, 0.84, 0.82), 0.72, 0.0)
 	_mats["hvac_metal"] = _pbr_mat(Color(0.46, 0.48, 0.50), 0.52, 0.58)
 	_mats["recycle_blue"] = _pbr_mat(Color(0.14, 0.34, 0.62), 0.60, 0.05)
 
@@ -216,31 +225,10 @@ func _setup_materials() -> void:
 	car_light.emission_energy_multiplier = 0.45
 	_mats["car_light"] = car_light
 
-	var sign_m := StandardMaterial3D.new()
-	sign_m.albedo_color = Color(1.0, 1.0, 1.0)
-	sign_m.roughness = 0.28
-	if ResourceLoader.exists(tdir + "sign_adeline_market.png"):
-		var stex: Texture2D = load(tdir + "sign_adeline_market.png")
-		sign_m.albedo_texture = stex
-		sign_m.emission_texture = stex
-	sign_m.emission_enabled = true
-	sign_m.emission = Color(0.0, 0.0, 0.0) # Use emission_texture directly so dark backing stays jet black!
-	sign_m.emission_operator = BaseMaterial3D.EMISSION_OP_ADD
-	sign_m.emission_energy_multiplier = 0.95
-	_mats["gold_sign"] = sign_m
-
-	var sign_c := StandardMaterial3D.new()
-	sign_c.albedo_color = Color(1.0, 1.0, 1.0)
-	sign_c.roughness = 0.28
-	if ResourceLoader.exists(tdir + "sign_acorn_cafe.png"):
-		var ctex: Texture2D = load(tdir + "sign_acorn_cafe.png")
-		sign_c.albedo_texture = ctex
-		sign_c.emission_texture = ctex
-	sign_c.emission_enabled = true
-	sign_c.emission = Color(0.0, 0.0, 0.0) # Use emission_texture directly so dark backing stays jet black!
-	sign_c.emission_operator = BaseMaterial3D.EMISSION_OP_ADD
-	sign_c.emission_energy_multiplier = 1.05
-	_mats["cyan_sign"] = sign_c
+	_mats["gold_sign"] = _make_sign_mat(tdir + "sign_adeline_market.png", 0.95)
+	_mats["cyan_sign"] = _make_sign_mat(tdir + "sign_acorn_cafe.png", 1.05)
+	_mats["amber_sign"] = _make_sign_mat(tdir + "sign_1929_cuts.png", 1.0)
+	_mats["green_sign"] = _make_sign_mat(tdir + "sign_west_deli.png", 1.0)
 
 	var lamp_m := StandardMaterial3D.new()
 	lamp_m.albedo_color = Color(1.0, 0.90, 0.68)
@@ -248,6 +236,20 @@ func _setup_materials() -> void:
 	lamp_m.emission = Color(1.0, 0.82, 0.48)
 	lamp_m.emission_energy_multiplier = 0.35
 	_mats["lamp_head"] = lamp_m
+
+func _make_sign_mat(tex_path: String, energy: float) -> StandardMaterial3D:
+	var m := StandardMaterial3D.new()
+	m.albedo_color = Color(1.0, 1.0, 1.0)
+	m.roughness = 0.28
+	if ResourceLoader.exists(tex_path):
+		var t: Texture2D = load(tex_path)
+		m.albedo_texture = t
+		m.emission_texture = t
+	m.emission_enabled = true
+	m.emission = Color(0.0, 0.0, 0.0)
+	m.emission_operator = BaseMaterial3D.EMISSION_OP_ADD
+	m.emission_energy_multiplier = energy
+	return m
 
 # ------------------------------------------------------------------------------
 # 2. Compatibility Environment & Budgeted Lighting (1 Key + 6 Shadowless Night Lamps)
@@ -331,6 +333,8 @@ func set_time_of_day(mode: String) -> void:
 		wlit.emission_energy_multiplier = 0.85
 		gsign.emission_energy_multiplier = 1.35
 		csign.emission_energy_multiplier = 1.45
+		(_mats["amber_sign"] as StandardMaterial3D).emission_energy_multiplier = 1.35
+		(_mats["green_sign"] as StandardMaterial3D).emission_energy_multiplier = 1.35
 		lhead.emission_energy_multiplier = 3.2
 		(_mats["car_light"] as StandardMaterial3D).emission_energy_multiplier = 2.2
 		if _rain_mm != null:
@@ -359,6 +363,8 @@ func set_time_of_day(mode: String) -> void:
 		wlit.emission_energy_multiplier = 0.35
 		gsign.emission_energy_multiplier = 0.95
 		csign.emission_energy_multiplier = 1.05
+		(_mats["amber_sign"] as StandardMaterial3D).emission_energy_multiplier = 0.95
+		(_mats["green_sign"] as StandardMaterial3D).emission_energy_multiplier = 0.95
 		lhead.emission_energy_multiplier = 0.85
 		(_mats["car_light"] as StandardMaterial3D).emission_energy_multiplier = 0.65
 		if _rain_mm != null:
@@ -559,6 +565,9 @@ func _build_ground_surfaces_and_roads() -> void:
 func _build_architectural_buildings() -> void:
 	var st_brick := SurfaceTool.new(); st_brick.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var st_stucco := SurfaceTool.new(); st_stucco.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var st_slate := SurfaceTool.new(); st_slate.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var st_inst := SurfaceTool.new(); st_inst.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var st_basalt := SurfaceTool.new(); st_basalt.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var st_ctx := SurfaceTool.new(); st_ctx.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var st_roof := SurfaceTool.new(); st_roof.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var st_trim := SurfaceTool.new(); st_trim.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -567,11 +576,16 @@ func _build_architectural_buildings() -> void:
 	var st_glit := SurfaceTool.new(); st_glit.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var st_door := SurfaceTool.new(); st_door.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var st_awn := SurfaceTool.new(); st_awn.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var st_sign := SurfaceTool.new(); st_sign.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var st_csign := SurfaceTool.new(); st_csign.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var st_signs := [
+		SurfaceTool.new(), SurfaceTool.new(), SurfaceTool.new(), SurfaceTool.new()
+	]
+	for s in st_signs:
+		s.begin(Mesh.PRIMITIVE_TRIANGLES)
 
 	var b_idx := 0
+	var store_sign_cursor := 0
 	acorn_footprint_count = 0
+	var hero_center := Vector2(-1345.0, -70.0)
 	for b in _data.get("buildings", []):
 		var cen: Array = b["center_enu"]
 		var cx := float(cen[0]); var cz := float(cen[1])
@@ -580,37 +594,66 @@ func _build_architectural_buildings() -> void:
 		var zone: String = str(b["zone"])
 		var poly: Array = b["footprint_enu"]
 		var h_m := float(b["height_m"])
+		var area_m2 := float(b.get("area_m2", 120.0))
+		var h_src := str(b.get("height_source", ""))
+		var osm_id := int(b.get("osm_id", b_idx))
 		var base_y := sample_terrain_y(cx, cz)
 		var is_acorn := (zone == "acorn")
 		if is_acorn:
 			acorn_footprint_count += 1
-		# Fictional Adeline Corner Market & Acorn Cafe storefronts on real SW Acorn frontage
+			# Natural 2-to-3 story residential height variation on untagged OSM footprints
+			if h_src.begins_with("inferred_"):
+				var h_var := float(osm_id % 5) * 0.65 - 1.2
+				h_m = clampf(h_m + h_var, 7.2, 10.4)
+
+		# Classify distinct architectural archetypes (never repeating 1 identical facade across all 161!)
 		var is_corner_store := is_acorn and cx < -1345.0 and cz > -110.0
+		var is_institutional := (area_m2 >= 450.0) or (h_m >= 12.5)
+		var archetype := "stucco_brick"
+		if is_institutional:
+			archetype = "institutional_concrete"
+		elif is_corner_store:
+			archetype = "commercial_adeline"
+		elif is_acorn and (osm_id % 3 == 0):
+			archetype = "slate_townhouse"
+
+		# Hero LOD0 3D relief ONLY within 105m of representative street & courtyard (major perf win!)
+		var is_hero_lod0 := Vector2(cx, cz).distance_to(hero_center) <= 105.0
+		var sign_idx := store_sign_cursor % 4
+		if is_corner_store:
+			store_sign_cursor += 1
 
 		_extrude_architectural_footprint(
-			poly, base_y, h_m, is_acorn, is_corner_store, b_idx,
-			st_brick, st_stucco, st_ctx, st_roof, st_trim, st_sill, st_gdark, st_glit, st_door, st_awn, st_sign, st_csign
+			poly, base_y, h_m, is_acorn, is_corner_store, is_hero_lod0, archetype, sign_idx, b_idx,
+			st_brick, st_stucco, st_slate, st_inst, st_basalt, st_ctx, st_roof, st_trim, st_sill, st_gdark, st_glit, st_door, st_awn, st_signs
 		)
 		b_idx += 1
 
-	_commit("Acorn_GroundBrick", st_brick, _mats["brick"], 0.0, true)
-	_commit("Acorn_UpperStucco", st_stucco, _mats["stucco"], 0.0, true)
-	_commit("Context_Buildings", st_ctx, _mats["context_wall"], 0.0, true)
-	_commit("Buildings_Roofs", st_roof, _mats["roof"])
-	_commit("Buildings_DarkTrimAndParapets", st_trim, _mats["trim_dark"])
-	_commit("Buildings_ConcreteSillsAndBands", st_sill, _mats["sill_concrete"], 160.0)
-	_commit("Buildings_WindowsDark", st_gdark, _mats["glass_dark"], 180.0)
-	_commit("Buildings_WindowsWarmLit", st_glit, _mats["window_lit"], 220.0)
-	_commit("Buildings_ResidentialDoors", st_door, _mats["door_wood"], 110.0)
-	_commit("Storefront_Awnings", st_awn, _mats["awning"], 140.0)
-	_commit("Storefront_AdelineMarketSign", st_sign, _mats["gold_sign"], 170.0, false, false)
-	_commit("Storefront_AcornCafeSign", st_csign, _mats["cyan_sign"], 170.0, false, false)
+	_commit("Acorn_GroundBrick", st_brick, _mats["brick"], 0.0, true, true)
+	_commit("Acorn_UpperStucco", st_stucco, _mats["stucco"], 0.0, true, true)
+	_commit("Acorn_SlateTownhouses", st_slate, _mats["slate_siding"], 0.0, true, true)
+	_commit("Institutional_ConcretePanels", st_inst, _mats["concrete_panel"], 0.0, true, true)
+	_commit("Commercial_BasaltPodiums", st_basalt, _mats["basalt_podium"], 0.0, false, true)
+	_commit("Context_Buildings", st_ctx, _mats["context_wall"], 0.0, true, true)
+	_commit("Buildings_Roofs", st_roof, _mats["roof"], 0.0, false, true)
+	# Fine 3D architectural relief (parapets, sills, lintels, mullions, signs): shadow-off + distance-culled!
+	_commit("Buildings_DarkTrimAndParapets", st_trim, _mats["trim_dark"], 145.0, false, false)
+	_commit("Buildings_ConcreteSillsAndBands", st_sill, _mats["sill_concrete"], 125.0, false, false)
+	_commit("Buildings_WindowsDark", st_gdark, _mats["glass_dark"], 175.0, false, false)
+	_commit("Buildings_WindowsWarmLit", st_glit, _mats["window_lit"], 220.0, false, false)
+	_commit("Buildings_ResidentialDoors", st_door, _mats["door_wood"], 105.0, false, false)
+	_commit("Storefront_Awnings", st_awn, _mats["awning"], 130.0, false, false)
+	var sign_keys := ["gold_sign", "cyan_sign", "amber_sign", "green_sign"]
+	for si in range(4):
+		_commit("Storefront_Sign_%d" % si, st_signs[si], _mats[sign_keys[si]], 165.0, false, false)
 
 func _extrude_architectural_footprint(
-	poly_enu: Array, base_y: float, h_m: float, is_acorn: bool, is_corner_store: bool, b_idx: int,
-	st_brick: SurfaceTool, st_stucco: SurfaceTool, st_ctx: SurfaceTool, st_roof: SurfaceTool,
+	poly_enu: Array, base_y: float, h_m: float, is_acorn: bool, is_corner_store: bool, is_hero_lod0: bool,
+	archetype: String, sign_idx: int, b_idx: int,
+	st_brick: SurfaceTool, st_stucco: SurfaceTool, st_slate: SurfaceTool, st_inst: SurfaceTool,
+	st_basalt: SurfaceTool, st_ctx: SurfaceTool, st_roof: SurfaceTool,
 	st_trim: SurfaceTool, st_sill: SurfaceTool, st_gdark: SurfaceTool, st_glit: SurfaceTool,
-	st_door: SurfaceTool, st_awn: SurfaceTool, st_sign: SurfaceTool, st_csign: SurfaceTool
+	st_door: SurfaceTool, st_awn: SurfaceTool, st_signs: Array
 ) -> void:
 	var pts2d := PackedVector2Array()
 	for p in poly_enu:
@@ -660,25 +703,33 @@ func _extrude_architectural_footprint(
 		var u_len := elen * 0.35
 
 		if is_acorn:
-			# Ground floor brick masonry (skirt -> podium) + upper warm stucco (podium -> top)
+			# Distinct ground & upper facade materials per architectural archetype!
+			var st_ground := st_basalt if archetype == "commercial_adeline" else (st_inst if archetype == "institutional_concrete" else st_brick)
+			var st_upper := st_slate if archetype == "slate_townhouse" else (st_inst if archetype == "institutional_concrete" else st_stucco)
+
 			var g0 := Vector3(a.x, skirt_y, a.y); var g1 := Vector3(b.x, skirt_y, b.y)
 			var g2 := Vector3(b.x, podium_y, b.y); var g3 := Vector3(a.x, podium_y, a.y)
-			_add_quad_flat(st_brick, g0, g1, g2, g3, out_n, u_len, (podium_y - skirt_y) * 0.35)
+			_add_quad_flat(st_ground, g0, g1, g2, g3, out_n, u_len, (podium_y - skirt_y) * 0.35)
 
 			var u0 := Vector3(a.x, podium_y, a.y); var u1 := Vector3(b.x, podium_y, b.y)
 			var u2 := Vector3(b.x, top_y, b.y); var u3 := Vector3(a.x, top_y, a.y)
-			_add_quad_flat(st_stucco, u0, u1, u2, u3, out_n, u_len, (top_y - podium_y) * 0.30)
+			_add_quad_flat(st_upper, u0, u1, u2, u3, out_n, u_len, (top_y - podium_y) * 0.30)
 
-			# True 3D architectural relief: overhanging cornice crown, belt course & corner pilasters!
 			var mid2 := (a + b) * 0.5
-			_add_3d_box_oriented(st_sill, mid2, dir2, out_n, podium_y - 0.12, podium_y + 0.16, elen * 0.5 + 0.06, 0.22)
-			_add_3d_box_oriented(st_trim, mid2, dir2, out_n, top_y - 0.16, top_y + 0.44, elen * 0.5 + 0.10, 0.34)
-			# Protruding 3D structural pilasters at corners
-			if elen >= 3.2:
-				_add_3d_box_oriented(st_sill, a + dir2 * 0.22, dir2, out_n, podium_y, top_y - 0.16, 0.22, 0.22)
-				_add_3d_box_oriented(st_sill, b - dir2 * 0.22, dir2, out_n, podium_y, top_y - 0.16, 0.22, 0.22)
+			var para_h := 0.52 if (b_idx % 2 == 0) else 0.32
+			if is_hero_lod0:
+				# Full 3D architectural relief ONLY in Hero LOD0 zone!
+				_add_3d_box_oriented(st_sill, mid2, dir2, out_n, podium_y - 0.12, podium_y + 0.16, elen * 0.5 + 0.06, 0.22)
+				_add_3d_box_oriented(st_trim, mid2, dir2, out_n, top_y - 0.16, top_y + para_h, elen * 0.5 + 0.10, 0.34)
+				if elen >= 3.2:
+					_add_3d_box_oriented(st_sill, a + dir2 * 0.22, dir2, out_n, podium_y, top_y - 0.16, 0.22, 0.22)
+					_add_3d_box_oriented(st_sill, b - dir2 * 0.22, dir2, out_n, podium_y, top_y - 0.16, 0.22, 0.22)
+			else:
+				# Lightweight LOD1 fascia trim for distant Acorn buildings
+				var off_b := out_n * 0.06
+				_add_quad_flat(st_trim, Vector3(a.x, top_y - 0.14, a.y) + off_b, Vector3(b.x, top_y - 0.14, b.y) + off_b, Vector3(b.x, top_y + para_h, b.y) + off_b, Vector3(a.x, top_y + para_h, a.y) + off_b, out_n, u_len, 0.3)
 
-			# Procedural architectural windows, 3D sills/lintels, balconies, doors, and 3D storefront bays
+			# Procedural architectural windows, 3D sills/lintels (LOD0), balconies, doors, and unique storefronts
 			if elen >= 3.6:
 				var bay_step := 3.4
 				var bays := int(floor((elen - 1.2) / bay_step))
@@ -692,7 +743,6 @@ func _extrude_architectural_footprint(
 					var w_half := dir2 * 0.72
 					var f_half := dir2 * 0.84
 
-					# Upper floor windows with real 3D lintels, sills, and recessed frames
 					var upper_floors := 2 if h_m >= 8.2 else 1
 					for uf in range(upper_floors):
 						var wy := podium_y + 1.55 + float(uf) * 2.75
@@ -703,29 +753,24 @@ func _extrude_architectural_footprint(
 						_add_quad_flat(st_trim, Vector3(fa.x, wy - 0.82, fa.y) + off_f, Vector3(fb.x, wy - 0.82, fb.y) + off_f, Vector3(fb.x, wy + 0.82, fb.y) + off_f, Vector3(fa.x, wy + 0.82, fa.y) + off_f, out_n, 1.0, 1.0)
 						var use_lit := ((b_idx + k + bi + uf) % 3 == 0)
 						_add_quad_flat(st_glit if use_lit else st_gdark, Vector3(wa.x, wy - 0.70, wa.y) + off_g, Vector3(wb.x, wy - 0.70, wb.y) + off_g, Vector3(wb.x, wy + 0.70, wb.y) + off_g, Vector3(wa.x, wy + 0.70, wa.y) + off_g, out_n, 1.0, 1.0)
-						# Real 3D protruding bottom sill + top header lintel
-						_add_3d_box_oriented(st_sill, c2, dir2, out_n, wy - 0.96, wy - 0.80, 0.92, 0.24)
-						_add_3d_box_oriented(st_sill, c2, dir2, out_n, wy + 0.80, wy + 0.94, 0.90, 0.18)
-						# Real 3D cantilevered balcony on select 2nd-floor hero bays
-						if is_corner_store and uf == 0 and bi == 1:
-							_add_3d_box_oriented(st_sill, c2, dir2, out_n, wy - 1.15, wy - 0.98, 1.15, 1.05)
-							_add_3d_box_oriented(st_trim, c2, dir2, out_n, wy - 0.18, wy - 0.10, 1.15, 0.08, 0.96)
-							_add_3d_box_oriented(st_trim, c2 - dir2 * 1.08, dir2, out_n, wy - 0.98, wy - 0.14, 0.05, 0.08, 0.96)
-							_add_3d_box_oriented(st_trim, c2 + dir2 * 1.08, dir2, out_n, wy - 0.98, wy - 0.14, 0.05, 0.08, 0.96)
+						if is_hero_lod0:
+							_add_3d_box_oriented(st_sill, c2, dir2, out_n, wy - 0.96, wy - 0.80, 0.92, 0.24)
+							_add_3d_box_oriented(st_sill, c2, dir2, out_n, wy + 0.80, wy + 0.94, 0.90, 0.18)
+							if is_corner_store and uf == 0 and bi == 1:
+								_add_3d_box_oriented(st_sill, c2, dir2, out_n, wy - 1.15, wy - 0.98, 1.15, 1.05)
+								_add_3d_box_oriented(st_trim, c2, dir2, out_n, wy - 0.18, wy - 0.10, 1.15, 0.08, 0.96)
+								_add_3d_box_oriented(st_trim, c2 - dir2 * 1.08, dir2, out_n, wy - 0.98, wy - 0.14, 0.05, 0.08, 0.96)
+								_add_3d_box_oriented(st_trim, c2 + dir2 * 1.08, dir2, out_n, wy - 0.98, wy - 0.14, 0.05, 0.08, 0.96)
 
-					# Ground floor: 3D Commercial Storefront Bay vs. Residential Door/Window
 					if is_corner_store:
 						var sa := c2 - dir2 * 1.25; var sb := c2 + dir2 * 1.25
 						_add_quad_flat(st_glit, Vector3(sa.x, base_y + 0.55, sa.y) + off_g, Vector3(sb.x, base_y + 0.55, sb.y) + off_g, Vector3(sb.x, base_y + 2.65, sb.y) + off_g, Vector3(sa.x, base_y + 2.65, sa.y) + off_g, out_n, 1.0, 1.0)
-						# 3D storefront vertical bronze mullions + kickplate
 						_add_3d_box_oriented(st_trim, c2, dir2, out_n, base_y + 0.50, base_y + 2.70, 0.06, 0.16)
 						_add_3d_box_oriented(st_trim, c2, dir2, out_n, base_y + 0.08, base_y + 0.52, 1.32, 0.18)
-						# 3D cantilevered steel-and-fabric awning canopy
 						_add_3d_box_oriented(st_awn, c2, dir2, out_n, base_y + 2.68, base_y + 2.96, 1.38, 1.15)
 						if bi == 0:
-							# 3D matte-black sign cabinet holding crisp ADELINE MARKET / ACORN CAFE lettering
 							_add_3d_box_oriented(st_trim, c2, dir2, out_n, base_y + 3.12, base_y + 3.88, 1.48, 0.30)
-							var target_sign := st_csign if ((b_idx + k) % 2 == 0) else st_sign
+							var target_sign: SurfaceTool = st_signs[(sign_idx + k) % 4]
 							_add_quad_flat(target_sign, Vector3(c2.x - dir2.x * 1.42, base_y + 3.16, c2.y - dir2.y * 1.42) + off_s, Vector3(c2.x + dir2.x * 1.42, base_y + 3.16, c2.y + dir2.y * 1.42) + off_s, Vector3(c2.x + dir2.x * 1.42, base_y + 3.84, c2.y + dir2.y * 1.42) + off_s, Vector3(c2.x - dir2.x * 1.42, base_y + 3.84, c2.y - dir2.y * 1.42) + off_s, out_n, 1.0, 1.0)
 					elif bi == 0 and elen >= 5.2:
 						# Recessed residential entry door + rain canopy
@@ -887,10 +932,11 @@ func _build_multimesh_streetscape() -> void:
 		tr_xf.append(Transform3D(Basis.IDENTITY, Vector3(p.x, y + 0.08, p.y)))
 	var tr_m: Mesh = load(mdir + "tree_hero_trunk.obj") if ResourceLoader.exists(mdir + "tree_hero_trunk.obj") else CylinderMesh.new()
 	var cr_m: Mesh = load(mdir + "tree_hero_canopy.obj") if ResourceLoader.exists(mdir + "tree_hero_canopy.obj") else _make_leafy_canopy_mesh()
-	_add_mm("MM_TreeTrunks", tr_m, _mats["wood_pole"], tr_xf, 220.0)
-	_add_mm("MM_TreeCrowns", cr_m, _mats["tree_foliage"], tr_xf, 220.0)
+	# Alpha-cutout foliage shadows OFF in Compatibility (major GPU perf recovery; trunks still cast shadows!)
+	_add_mm("MM_TreeTrunks", tr_m, _mats["wood_pole"], tr_xf, 200.0, true)
+	_add_mm("MM_TreeCrowns", cr_m, _mats["tree_foliage"], tr_xf, 180.0, false)
 
-	# 4. Sculpted Lofted Modern Street Coupe Models (OBJ MultiMesh!)
+	# 4. Sculpted Lofted Modern Street Coupe Models with Alloy Rims, Mirrors, Grille & Visible Cabin Interior!
 	var car_xf: Array[Transform3D] = []
 	var road_yaw := deg_to_rad(-16.0)
 	for sp in [
@@ -905,10 +951,14 @@ func _build_multimesh_streetscape() -> void:
 	var c_body_m: Mesh = load(mdir + "sedan_hero_body.obj") if ResourceLoader.exists(mdir + "sedan_hero_body.obj") else _make_sedan_body_mesh()
 	var c_wheel_m: Mesh = load(mdir + "sedan_hero_wheels.obj") if ResourceLoader.exists(mdir + "sedan_hero_wheels.obj") else _make_sedan_trim_wheels_mesh()
 	var c_glass_m: Mesh = load(mdir + "sedan_hero_glass.obj") if ResourceLoader.exists(mdir + "sedan_hero_glass.obj") else _make_sedan_trim_wheels_mesh()
-	_add_mm("MM_ParkedCarsBody", c_body_m, _mats["car_paint"], car_xf, 160.0)
-	_add_mm("MM_ParkedCarsWheels", c_wheel_m, _mats["car_trim"], car_xf, 140.0)
-	_add_mm("MM_ParkedCarsGlass", c_glass_m, _mats["glass_dark"], car_xf, 140.0)
-	_add_mm("MM_ParkedCarsLights", _make_sedan_lights_mesh(), _mats["car_light"], car_xf, 120.0, false)
+	_add_mm("MM_ParkedCarsBody", c_body_m, _mats["car_paint"], car_xf, 150.0, true)
+	_add_mm("MM_ParkedCarsWheels", c_wheel_m, _mats["car_trim"], car_xf, 120.0, false)
+	if ResourceLoader.exists(mdir + "sedan_hero_chrome_rims.obj"):
+		_add_mm("MM_ParkedCarsChromeRims", load(mdir + "sedan_hero_chrome_rims.obj"), _mats["car_chrome"], car_xf, 95.0, false)
+	if ResourceLoader.exists(mdir + "sedan_hero_interior.obj"):
+		_add_mm("MM_ParkedCarsInterior", load(mdir + "sedan_hero_interior.obj"), _mats["car_interior"], car_xf, 65.0, false)
+	_add_mm("MM_ParkedCarsGlass", c_glass_m, _mats["car_glass"], car_xf, 130.0, false)
+	_add_mm("MM_ParkedCarsLights", _make_sedan_lights_mesh(), _mats["car_light"], car_xf, 110.0, false)
 
 	# 5. Courtyard Benches & Sidewalk Recycling Bins (micro-props culled at 90m, no shadow cast!)
 	var bn_xf: Array[Transform3D] = []; var bin_xf: Array[Transform3D] = []
@@ -934,8 +984,8 @@ func _build_multimesh_streetscape() -> void:
 		palm_fr_xf.append(Transform3D(Basis.IDENTITY, Vector3(p.x, y + 9.4, p.y)))
 	var ptr_m := CylinderMesh.new(); ptr_m.top_radius = 0.14; ptr_m.bottom_radius = 0.24; ptr_m.height = 9.6; ptr_m.radial_segments = 8
 	var pfr_m: Mesh = load(mdir + "palm_hero_fronds.obj") if ResourceLoader.exists(mdir + "palm_hero_fronds.obj") else BoxMesh.new()
-	_add_mm("MM_PalmTrunks", ptr_m, _mats["wood_pole"], palm_tr_xf, 220.0)
-	_add_mm("MM_PalmFronds", pfr_m, _mats["palm_frond"], palm_fr_xf, 220.0)
+	_add_mm("MM_PalmTrunks", ptr_m, _mats["wood_pole"], palm_tr_xf, 200.0, true)
+	_add_mm("MM_PalmFronds", pfr_m, _mats["palm_frond"], palm_fr_xf, 180.0, false)
 
 	# 7. Traffic Signal Mast Arms at Adeline St & 8th St (Both Reference Images!)
 	var sig_pos := Vector2(-1428, -22)
@@ -977,16 +1027,24 @@ func _build_multimesh_streetscape() -> void:
 	_rain_mm.visible = false
 	add_child(_rain_mm)
 
-	# 9. Sculpted Anatomically Proportioned 1.78m Human Character Model (OBJ!)
+	# 9. Animation-Ready Hierarchical 1.78m Human Character Structure (Placeholder Parametric Rig!)
 	var ppos := Vector2(-1416.0, -34.0)
 	var py := sample_terrain_y(ppos.x, ppos.y)
-	var proot := Node3D.new(); proot.name = "PlayerHeroCharacter"
+	var proot := Node3D.new(); proot.name = "PlayerHeroCharacterRig"
+	proot.set_meta("asset_status", "parametric_placeholder_rig_animation_ready")
 	proot.position = Vector3(ppos.x, py + 0.14, ppos.y)
 	proot.rotation.y = deg_to_rad(-16.0)
 	add_child(proot)
-	var pj := MeshInstance3D.new(); pj.mesh = load(mdir + "player_hero_jacket.obj"); pj.material_override = _mats["player_jacket"]; proot.add_child(pj)
-	var pp := MeshInstance3D.new(); pp.mesh = load(mdir + "player_hero_pants.obj"); pp.material_override = _mats["player_pants"]; proot.add_child(pp)
-	var ph := MeshInstance3D.new(); ph.mesh = load(mdir + "player_hero_head.obj"); ph.material_override = _mats["door_wood"]; proot.add_child(ph)
+	var hips := Node3D.new(); hips.name = "Hips"; proot.add_child(hips)
+	var spine := Node3D.new(); spine.name = "Spine"; hips.add_child(spine)
+	var head_node := Node3D.new(); head_node.name = "Head"; spine.add_child(head_node)
+	var pj := MeshInstance3D.new(); pj.name = "TorsoJacket"; pj.mesh = load(mdir + "player_hero_jacket.obj"); pj.material_override = _mats["player_jacket"]; spine.add_child(pj)
+	if ResourceLoader.exists(mdir + "player_hero_hands.obj"):
+		var phands := MeshInstance3D.new(); phands.name = "Hands"; phands.mesh = load(mdir + "player_hero_hands.obj"); phands.material_override = _mats["door_wood"]; spine.add_child(phands)
+	var pp := MeshInstance3D.new(); pp.name = "LegsCargoPants"; pp.mesh = load(mdir + "player_hero_pants.obj"); pp.material_override = _mats["player_pants"]; hips.add_child(pp)
+	if ResourceLoader.exists(mdir + "player_hero_shoes.obj"):
+		var pshoes := MeshInstance3D.new(); pshoes.name = "Sneakers"; pshoes.mesh = load(mdir + "player_hero_shoes.obj"); pshoes.material_override = _mats["shoe_white"]; hips.add_child(pshoes)
+	var ph := MeshInstance3D.new(); ph.name = "HeadMesh"; ph.mesh = load(mdir + "player_hero_head.obj"); ph.material_override = _mats["door_wood"]; head_node.add_child(ph)
 
 # ------------------------------------------------------------------------------
 # Interactive Preview Controls (Keys 1-5, N Day/Night Toggle, Orbit & Zoom)
