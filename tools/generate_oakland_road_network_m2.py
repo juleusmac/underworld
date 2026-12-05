@@ -294,15 +294,15 @@ def build_network(repo_root: Path) -> Dict:
         "ix_7th_market":          {"name": "7th St & Market St", "wx": -212.0, "wz": 122.0, "y": 0.0, "level": 0, "type": "signalized_4way", "district": "west_oakland_acorn_mcclymonds"},
         "ix_14th_mandela":        {"name": "14th St & Mandela Pkwy", "wx": -345.0, "wz": 0.0, "y": 0.0, "level": 0, "type": "signalized_4way", "district": "west_oakland_acorn_mcclymonds"},
         "ix_wgrand_mandela_east": {"name": "West Grand Ave & Filbert / Acorn", "wx": -315.0, "wz": -212.0, "y": 0.0, "level": 0, "type": "signalized_3way", "district": "west_oakland_acorn_mcclymonds"},
-        "ix_mandela_32nd":        {"name": "Mandela Pkwy & 32nd St", "wx": -315.0, "wz": -420.0, "y": 0.0, "level": 0, "type": "signalized_3way", "district": "west_oakland_acorn_mcclymonds"},
+        "ix_mandela_32nd":        {"name": "Mandela Pkwy & 32nd St", "wx": -318.0, "wz": -412.0, "y": 0.0, "level": 0, "type": "signalized_3way", "district": "west_oakland_acorn_mcclymonds"},
 
         # --- West Oakland Prescott / BART ---
         "ix_wgrand_mandela":      {"name": "West Grand Ave & Mandela Pkwy", "wx": -415.0, "wz": -212.0, "y": 0.0, "level": 0, "type": "signalized_4way", "district": "west_oakland_prescott"},
         "ix_7th_mandela":         {"name": "7th St & Mandela Pkwy (West Oakland BART)", "wx": -435.0, "wz": 115.0, "y": 0.0, "level": 0, "type": "signalized_4way", "district": "west_oakland_prescott"},
-        "ix_14th_wood_prescott":  {"name": "14th St & Wood St (Prescott)", "wx": -450.0, "wz": 0.0, "y": 0.0, "level": 0, "type": "signalized_4way", "district": "west_oakland_prescott"},
+        "ix_14th_wood_prescott":  {"name": "14th St & Wood St (Prescott)", "wx": -555.0, "wz": 0.0, "y": 0.0, "level": 0, "type": "signalized_4way", "district": "west_oakland_prescott"},
         "ix_7th_pine":            {"name": "7th St & Pine / Maritime", "wx": -595.0, "wz": 112.0, "y": 0.0, "level": 0, "type": "signalized_3way", "district": "west_oakland_prescott"},
         "ix_wgrand_maritime":     {"name": "West Grand Ave & Maritime St", "wx": -580.0, "wz": -215.0, "y": 0.0, "level": 0, "type": "signalized_3way", "district": "west_oakland_prescott"},
-        "ix_adeline_prescott":    {"name": "Mandela Pkwy & 3rd St (Prescott South)", "wx": -420.0, "wz": 225.0, "y": 0.0, "level": 0, "type": "ramp_terminal", "district": "west_oakland_prescott"},
+        "ix_adeline_prescott":    {"name": "Mandela Pkwy & 3rd St (Prescott South)", "wx": -412.0, "wz": 225.0, "y": 0.0, "level": 0, "type": "ramp_terminal", "district": "west_oakland_prescott"},
 
         # --- Adams Point (North of Lake Merritt, West/South of Piedmont) ---
         "ix_harrison_grand":      {"name": "Grand Ave & Harrison St (Lakeside Park)", "wx": 228.0, "wz": -188.0, "y": 0.0, "level": 0, "type": "signalized_4way", "district": "adams_point"},
@@ -317,6 +317,7 @@ def build_network(repo_root: Path) -> Dict:
         # --- Cleveland Heights / Eastlake & 12th St Dam Bridge ---
         "ix_channel_12th_east":   {"name": "12th St Dam Bridge & E 18th St", "wx": 302.0, "wz": 184.0, "y": 0.0, "level": 0, "type": "signalized_4way", "district": "cleveland_heights_eastlake"},
         "ix_lakeshore_e18th":     {"name": "Lakeshore Ave & E 18th St", "wx": 438.0, "wz": 105.0, "y": 0.0, "level": 0, "type": "signalized_3way", "district": "cleveland_heights_eastlake"},
+        "ix_park_eastlake":       {"name": "Park Blvd & E 21st St (Cleveland Heights)", "wx": 605.0, "wz": 185.0, "y": 0.0, "level": 0, "type": "signalized_3way", "district": "cleveland_heights_eastlake"},
         "ix_intl_14th_ave":       {"name": "International Blvd & 14th Ave (Eastlake)", "wx": 525.0, "wz": 325.0, "y": 0.0, "level": 0, "type": "signalized_4way", "district": "cleveland_heights_eastlake"},
 
         # --- Grade-Separated Viaduct Freeway Interchanges (level = 1, y = +6.0m) ---
@@ -447,6 +448,8 @@ def build_network(repo_root: Path) -> Dict:
         ("seg_lsh_bea_mac",   "corridor_lakeshore", "ix_lakeshore_beacon", "ix_lakeshore_macarthur", "major_arterial", 16.0, 2, 4.0),
         ("seg_lsh_mac_gr",    "corridor_lakeshore", "ix_lakeshore_macarthur","ix_grand_lakeshore",   "major_arterial", 16.0, 2, 4.0),
         ("seg_intl_e12_14",   "corridor_international", "ix_channel_12th_east", "ix_intl_14th_ave",  "major_arterial", 18.0, 2, 4.0),
+        ("seg_eastlake_park_intl", "corridor_international", "ix_intl_14th_ave", "ix_park_eastlake",  "major_arterial", 14.0, 2, 4.0),
+        ("seg_eastlake_park_e18",  "corridor_international", "ix_park_eastlake", "ix_lakeshore_e18th","major_arterial", 14.0, 2, 4.0),
 
         # --- Freeways (Grade-Separated Viaducts y=+6.0m, has_sidewalks=False) ---
         ("seg_i880_1", "corridor_i880", "ix_i880_7th_viaduct",      "ix_i880_adeline_viaduct",  "freeway", 24.0, 3, 0.0),
@@ -463,7 +466,7 @@ def build_network(repo_root: Path) -> Dict:
         ("seg_i580_3", "corridor_i580", "ix_i580_harrison_viaduct", "ix_i580_lakeshore_viaduct", "freeway", 24.0, 3, 0.0),
 
         # --- Freeway Ramps Connecting Viaduct Interchanges <-> Surface Arterials ---
-        ("seg_ramp_i880_7th_west", "corridor_ramps", "ix_i880_7th_viaduct",      "ix_7th_pine",           "ramp", 10.0, 1, 0.0),
+        ("seg_ramp_i880_7th_west", "corridor_ramps", "ix_i880_7th_viaduct",      "ix_14th_wood_prescott", "ramp", 10.0, 1, 0.0),
         ("seg_ramp_i880_west",     "corridor_ramps", "ix_i880_adeline_viaduct",  "ix_adeline_prescott",   "ramp", 10.0, 1, 0.0),
         ("seg_ramp_i880_east",     "corridor_ramps", "ix_i880_broadway_viaduct", "ix_oak_12th",           "ramp", 10.0, 1, 0.0),
         ("seg_ramp_i880_eastlake", "corridor_ramps", "ix_i880_eastlake_viaduct", "ix_intl_14th_ave",      "ramp", 10.0, 1, 0.0),
@@ -705,18 +708,29 @@ def build_network(repo_root: Path) -> Dict:
                 "bidirectional": True,
             })
 
-    # Connect Block_0_0 interior vehicle traffic paths between its 4 boundary portals
+    # Connect Block_0_0 interior vehicle traffic paths between its 4 boundary portals with genuine geometric turns
     for in_lane in [l for p in ("ix_block0_north", "ix_block0_south", "ix_block0_west", "ix_block0_east") for l in lanes_entering_ix[p]]:
+        il_pts = in_lane["world_waypoints"]
+        v_in = (il_pts[1][0] - il_pts[0][0], il_pts[1][2] - il_pts[0][2])
+        ang_in = math.atan2(v_in[1], v_in[0])
         for out_lane in [l for p in ("ix_block0_north", "ix_block0_south", "ix_block0_west", "ix_block0_east") for l in lanes_leaving_ix[p]]:
             if in_lane["segment_id"] != out_lane["segment_id"]:
+                ol_pts = out_lane["world_waypoints"]
+                v_out = (ol_pts[1][0] - ol_pts[0][0], ol_pts[1][2] - ol_pts[0][2])
+                ang_out = math.atan2(v_out[1], v_out[0])
+                diff = math.atan2(math.sin(ang_out - ang_in), math.cos(ang_out - ang_in))
+                if abs(diff) > math.radians(122.0):
+                    continue
+                maneuver = "straight" if abs(diff) < math.radians(35.0) else ("right_turn" if diff > 0.0 else "left_turn")
+                phase_group = 0 if abs(math.cos(ang_in)) >= abs(math.sin(ang_in)) else 1
                 lane_links.append({
                     "id": f"link_{in_lane['id']}_to_{out_lane['id']}_via_block0",
                     "intersection_id": "block_0_0_civic_hub",
                     "from_lane_id": in_lane["id"],
                     "to_lane_id": out_lane["id"],
-                    "maneuver": "through_or_turn",
-                    "phase_group": 0,
-                    "yield_required": False,
+                    "maneuver": maneuver,
+                    "phase_group": phase_group,
+                    "yield_required": maneuver == "left_turn",
                 })
 
     # Build Intersection Turn Movements, Signal Phases & Crosswalk Edges
@@ -729,14 +743,14 @@ def build_network(repo_root: Path) -> Dict:
             v_in = (il_pts[1][0] - il_pts[0][0], il_pts[1][2] - il_pts[0][2])
             ang_in = math.atan2(v_in[1], v_in[0])
             for ol in out_lanes:
-                # Allow non-U-turn connections (different segments, or portal transitions)
+                # Allow non-U-turn connections (different segments, valid turn geometry <= 122 deg)
                 if il["segment_id"] == ol["segment_id"]:
                     continue
                 ol_pts = ol["world_waypoints"]
                 v_out = (ol_pts[1][0] - ol_pts[0][0], ol_pts[1][2] - ol_pts[0][2])
                 ang_out = math.atan2(v_out[1], v_out[0])
                 diff = math.atan2(math.sin(ang_out - ang_in), math.cos(ang_out - ang_in))
-                if abs(diff) > math.radians(150.0):
+                if abs(diff) > math.radians(122.0):
                     continue
                 maneuver = "straight" if abs(diff) < math.radians(35.0) else ("right_turn" if diff > 0.0 else "left_turn")
                 phase_group = 0 if abs(math.cos(ang_in)) >= abs(math.sin(ang_in)) else 1
@@ -895,12 +909,12 @@ def build_network(repo_root: Path) -> Dict:
                 clipped = sutherland_hodgman_clip_rect(quad, b_min_x, b_max_x, b_min_z, b_max_z)
                 if not clipped:
                     continue
-                # Require non-degenerate positive area (> 0.05 m^2)
+                # Keep any non-zero positive area clipped polygon so corner triangles stay exact across seams
                 area2 = sum(
                     clipped[i][0] * clipped[(i + 1) % len(clipped)][1] - clipped[(i + 1) % len(clipped)][0] * clipped[i][1]
                     for i in range(len(clipped))
                 )
-                if abs(area2) * 0.5 < 0.05:
+                if abs(area2) * 0.5 < 1e-4:
                     continue
                 rec = dict(meta)
                 rec["polygon_xz"] = [[p[0], p[1]] for p in clipped]
@@ -1146,7 +1160,7 @@ def main() -> None:
     repo_root = Path(__file__).resolve().parent.parent
     doc = build_network(repo_root)
     out_path = repo_root / "data" / "world" / "oakland_road_network_m2_v1.json"
-    out_path.write_text(json.dumps(doc, indent=2), encoding="utf-8")
+    out_path.write_text(json.dumps(doc, separators=(",", ":")), encoding="utf-8")
     print(f"Wrote {out_path}")
     print(json.dumps(doc["summary"], indent=2))
 

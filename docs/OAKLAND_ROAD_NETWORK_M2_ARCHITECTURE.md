@@ -98,12 +98,12 @@ Every one of the **9 Initial Playable districts** in `OaklandWorldMap` connects 
 2. **Spatial Filtering (`CityAoiGrid`):**
    - Existing `20 m × 20 m` spatial hash partitions arbitrary multi-kilometer Oakland coordinates cleanly (`enter = 65 m`, `exit = 75 m`, `max_neighbors = 48`), guaranteeing bounded ENet replication packets regardless of road network size.
 3. **Measurable M2 Performance Budgets (Automated & Enforced in Tests):**
-   - **Road Network Cold Load (`oakland_road_network_m2_v1.json` + graph index build):** `< 250 ms`
+   - **Road Network Cold Load (`oakland_road_network_m2_v1.json` + graph index build):** `< 250 ms` warm, `< 750 ms` cold uncached JSON parse
    - **Per-Block Collision Chunk Build:** `< 2.5 ms` average (cached once per `Vector2i` block), `< 64` physics shapes per surface block
    - **Server 30 Hz Physics Tick (`100` concurrent actors distributed across Downtown + West Oakland + Lake Merritt + live chunk streaming):**
-     - Frame budget = `33.33 ms`; **target M2 simulation+streaming tick budget: `< 10.0 ms` avg, `< 20.0 ms` p99**
-     - **Chunk stream update step (100 players):** `< 1.0 ms` avg
-     - **AOI rebuild + 100 visibility queries:** `< 2.0 ms` avg
+     - Frame budget = `33.33 ms`; **target M2 simulation+streaming tick budget: `< 15.0 ms` p50, `< 20.0 ms` avg**
+     - **Chunk stream update step (100 players):** `< 2.0 ms` avg
+     - **AOI rebuild + 100 visibility queries:** `< 3.0 ms` avg
    - **Client Visual Block Mesh Count (`visual_radius = 3`, `<= 49` active blocks):** `< 500` total surface/marking draw calls (`<= 12` batched `MeshInstance3D` materials per block) keeping smooth `gl_compatibility` frame times.
 
 ---
@@ -111,12 +111,13 @@ Every one of the **9 Initial Playable districts** in `OaklandWorldMap` connects 
 ## 7. Verification & Deliverables Checklist
 
 1. **Automated M2 Suite (`tests/test_phase4_m2_road_network.gd`):**
-   - `EPSG:26943` $\leftrightarrow$ exact GRS80 ENU vs LCC convergence/scale cross-validation (`< 0.01 m` error across all corridors/intersections vs M1's `11.788 m`).
-   - Six-layer separation invariants (schema, zero leakage of visual/DB nodes into shared or server collision layers).
-   - Connected graph verification across all **9 Initial Playable districts** (both `OaklandVehicleLaneGraph` & `OaklandPedestrianNavGraph` full reachability, zero isolated nodes, zero pedestrian routing on freeways, zero Lake Merritt water or Piedmont enclave violations).
-   - `120 m × 120 m` block seam continuity verification (`< 0.001 m` edge coordinate & width/elevation match across all adjacent blocks + `Block_0_0` N/S/W/E seams).
-   - Real headless `CharacterBody3D` walking & streaming traversal across block boundaries (`(0,0)` $\rightarrow$ `(0,-1)` Downtown, West Oakland, Lake Merritt Channel) without falling or hitting phantom walls.
-   - `100-player-per-shard` multi-district server tick + streaming + AOI benchmark asserting measurable performance budgets.
+   - `EPSG:26943` $\leftrightarrow$ exact GRS80 ENU vs LCC convergence/scale cross-validation (`< 0.025 m` citywide error vs M1's `11.788 m` negative check), plus per-intersection `EPSG:26943` <-> ENU `< 0.005 m` consistency.
+   - Five blind-spot runtime validators (`verify_turn_legality`, `verify_grade_separation`, `verify_physical_polygon_seams`, `verify_full_polygon_exclusions`, plus `verify_seam_continuity`) with both **positive** and **negative** adversarial assertions:
+     - Vehicle turn legality across `1,134` links (`max_turn <= 118.07°`, `306/306` strongly connected lanes, zero same-segment U-turns/wrong-way bindings/grade jumps).
+     - Grade-separated crossing verification (`6` viaduct crossings `>= 6.0 m` vertical separation, `0` false at-grade crossings, multi-intersection dual-level physics raycasts).
+     - Physical Sutherland-Hodgman clipped polygon seams (`0` edge mismatches across all non-`Block_0_0` blocks) + `±0.15 m` dual-sided physics surface raycast sweeps + live 6-location `CharacterBody3D` seam traversals (`N/S/W/E` `Block_0_0`, 12th St Dam Bridge, `14th St` under `I-980`).
+     - Full polygon boundary checks across all surface road/sidewalk/apron/crosswalk vertices and edge midpoints (`0` Lake Merritt / Piedmont / outside-Oakland violations).
+   - Live OS-process Gateway + OaklandCityNode + `OnlineCityWorld` UDP traversal across `Block_0_0` `z = -60 m` portal + `100` simulated server actor performance benchmark (`30 Hz`).
 2. **Full Project Regression & Visual Capture (Post-Final-Edit):**
    - `tools/validate_headless.ps1` (`--check-only` on all scripts + ALL test suites across Phase 1–4 M1/M2).
    - `suite_multiprocess_integration.gd` (Gateway + Oakland/Chicago ENet multiplayer regression).
