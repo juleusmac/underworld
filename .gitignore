@@ -31,3 +31,5 @@ desktop.ini
 *~
 .vscode/
 .idea/
+
+tools/art_pipeline/.venv/

@@ -1,0 +1,16 @@
+{
+  "asset": "oakland_coupe_v2.glb",
+  "blender_version": "4.5.17 LTS",
+  "lod0_triangles": 5328,
+  "lod0_vertices": 2730,
+  "mesh_objects": 5,
+  "wheels_separate_pivots": [
+    "Wheel_FL",
+    "Wheel_FR",
+    "Wheel_RL",
+    "Wheel_RR"
+  ],
+  "has_lod1": true,
+  "has_collision_hull": true,
+  "glb_bytes": 198784
+}

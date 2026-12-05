@@ -1,0 +1,112 @@
+{
+  "assets": [
+    {
+      "animations": [],
+      "bones": 0,
+      "meshes": 36,
+      "path": "res://assets/models/glb/vehicles/oakland_coupe_v2.glb",
+      "skeletons": 0,
+      "wheels_4_pivots_ok": true
+    },
+    {
+      "animations": [
+        "Idle",
+        "Walk"
+      ],
+      "bones": 19,
+      "meshes": 1,
+      "path": "res://assets/models/glb/characters/oakland_player_rigged_v2.glb",
+      "rig_and_anim_ok": true,
+      "skeletons": 1
+    },
+    {
+      "animations": [],
+      "bones": 0,
+      "meshes": 9,
+      "path": "res://assets/models/glb/architecture/oakland_window_bay_v2.glb",
+      "skeletons": 0
+    },
+    {
+      "animations": [],
+      "bones": 0,
+      "meshes": 22,
+      "path": "res://assets/models/glb/architecture/oakland_balcony_unit_v2.glb",
+      "skeletons": 0
+    },
+    {
+      "animations": [],
+      "bones": 0,
+      "meshes": 6,
+      "path": "res://assets/models/glb/architecture/oakland_rooftop_hvac_v2.glb",
+      "skeletons": 0
+    },
+    {
+      "animations": [],
+      "bones": 0,
+      "meshes": 59,
+      "path": "res://assets/models/glb/foliage/oakland_palm_hero_v2.glb",
+      "skeletons": 0
+    },
+    {
+      "animations": [],
+      "bones": 0,
+      "meshes": 20,
+      "path": "res://assets/models/glb/foliage/oakland_street_tree_v2.glb",
+      "skeletons": 0
+    },
+    {
+      "animations": [],
+      "bones": 0,
+      "meshes": 1,
+      "path": "res://assets/models/glb/props/ph_street_lamp_opt.glb",
+      "skeletons": 0
+    },
+    {
+      "animations": [],
+      "bones": 0,
+      "meshes": 10,
+      "path": "res://assets/models/glb/props/ph_fire_hydrant_opt.glb",
+      "skeletons": 0
+    },
+    {
+      "animations": [],
+      "bones": 0,
+      "meshes": 8,
+      "path": "res://assets/models/glb/props/ph_metal_trash_can_opt.glb",
+      "skeletons": 0
+    },
+    {
+      "animations": [],
+      "bones": 0,
+      "meshes": 16,
+      "path": "res://assets/models/glb/props/ph_street_bench_opt.glb",
+      "skeletons": 0
+    },
+    {
+      "animations": [],
+      "bones": 0,
+      "meshes": 1,
+      "path": "res://assets/models/glb/props/ph_utility_box_opt.glb",
+      "skeletons": 0
+    },
+    {
+      "animations": [],
+      "bones": 0,
+      "meshes": 2,
+      "path": "res://assets/models/glb/props/ph_aircon_unit_opt.glb",
+      "skeletons": 0
+    },
+    {
+      "animations": [],
+      "bones": 0,
+      "meshes": 1,
+      "path": "res://assets/models/glb/props/ph_shrub_opt.glb",
+      "skeletons": 0
+    }
+  ],
+  "failures": 0,
+  "godot_version": "4.7.2-stable (official)",
+  "renderer": "gl_compatibility",
+  "sky3d_script_found": true,
+  "terrain3d_gdextension_loaded": true
+}

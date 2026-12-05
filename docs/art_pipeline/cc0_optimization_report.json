@@ -1,0 +1,65 @@
+{
+  "optimized_cc0_props": [
+    {
+      "polyhaven_id": "street_lamp_01",
+      "out_glb": "assets/models/glb/props/ph_street_lamp_opt.glb",
+      "raw_tris": 30610,
+      "opt_tris": 3200,
+      "reduction_pct": 89.5,
+      "glb_kb": 2260.0
+    },
+    {
+      "polyhaven_id": "fire_hydrant",
+      "out_glb": "assets/models/glb/props/ph_fire_hydrant_opt.glb",
+      "raw_tris": 86316,
+      "opt_tris": 2190,
+      "reduction_pct": 97.5,
+      "glb_kb": 3601.7
+    },
+    {
+      "polyhaven_id": "metal_trash_can",
+      "out_glb": "assets/models/glb/props/ph_metal_trash_can_opt.glb",
+      "raw_tris": 13960,
+      "opt_tris": 1792,
+      "reduction_pct": 87.2,
+      "glb_kb": 4573.5
+    },
+    {
+      "polyhaven_id": "modular_street_seating",
+      "out_glb": "assets/models/glb/props/ph_street_bench_opt.glb",
+      "raw_tris": 25156,
+      "opt_tris": 2591,
+      "reduction_pct": 89.7,
+      "glb_kb": 6637.0
+    },
+    {
+      "polyhaven_id": "utility_box_01",
+      "out_glb": "assets/models/glb/props/ph_utility_box_opt.glb",
+      "raw_tris": 4404,
+      "opt_tris": 1600,
+      "reduction_pct": 63.7,
+      "glb_kb": 1857.0
+    },
+    {
+      "polyhaven_id": "exterior_aircon_unit",
+      "out_glb": "assets/models/glb/props/ph_aircon_unit_opt.glb",
+      "raw_tris": 18986,
+      "opt_tris": 2400,
+      "reduction_pct": 87.4,
+      "glb_kb": 6761.7
+    },
+    {
+      "polyhaven_id": "shrub_01",
+      "out_glb": "assets/models/glb/props/ph_shrub_opt.glb",
+      "raw_tris": 156012,
+      "opt_tris": 3500,
+      "reduction_pct": 97.8,
+      "glb_kb": 2576.0
+    }
+  ],
+  "game_ready_tree": {
+    "asset": "oakland_street_tree_v2.glb",
+    "tris": 1296,
+    "glb_kb": 51.0
+  }
+}

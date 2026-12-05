@@ -25,6 +25,8 @@ var _t_min_z: float = 0.0
 var _t_max_z: float = 0.0
 
 var _world_env: WorldEnvironment
+var _sky3d: Node = null
+var _terrain3d: Node = null
 var _sky_mat: ProceduralSkyMaterial
 var _sun: DirectionalLight3D
 var _night_lights: Array[OmniLight3D] = []
@@ -33,6 +35,8 @@ var _cam: Camera3D
 var _mats: Dictionary = {}
 var _built: bool = false
 var _time_set_explicitly: bool = false
+var _commercial_sign_seq: int = 0
+var _hero_roof_spots: Array[Vector3] = []
 var acorn_footprint_count: int = 0
 var load_profile: Dictionary = {}
 
@@ -126,7 +130,7 @@ func _in_acorn_block(x: float, z: float) -> bool:
 # 1. Shared Reusable PBR Material Library (<= 22 materials total!)
 # ------------------------------------------------------------------------------
 
-func _pbr_mat(albedo: Color, rough: float, metal: float = 0.0, albedo_tex: String = "", normal_tex: String = "", normal_scale: float = 1.0) -> StandardMaterial3D:
+func _pbr_mat(albedo: Color, rough: float, metal: float = 0.0, albedo_tex: String = "", normal_tex: String = "", normal_scale: float = 1.0, arm_tex: String = "") -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.albedo_color = albedo
 	m.roughness = rough
@@ -137,26 +141,32 @@ func _pbr_mat(albedo: Color, rough: float, metal: float = 0.0, albedo_tex: Strin
 		m.normal_enabled = true
 		m.normal_texture = load(normal_tex)
 		m.normal_scale = normal_scale
+	if arm_tex != "" and ResourceLoader.exists(arm_tex):
+		var arm_t: Texture2D = load(arm_tex)
+		m.ao_enabled = true
+		m.ao_texture = arm_t
+		m.ao_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_RED
+		m.ao_light_affect = 0.45
+		m.roughness_texture = arm_t
+		m.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
 	return m
 
 func _setup_materials() -> void:
 	var tdir := "res://assets/textures/west_oakland/"
-	_mats["brick"] = _pbr_mat(Color(0.95, 0.90, 0.86), 0.88, 0.0, tdir + "acorn_brick_albedo.png", tdir + "acorn_brick_normal.png", 1.10)
-	_mats["stucco"] = _pbr_mat(Color(0.96, 0.94, 0.90), 0.86, 0.0, tdir + "acorn_stucco_albedo.png", tdir + "acorn_stucco_normal.png", 0.70)
-	_mats["slate_siding"] = _pbr_mat(Color(0.92, 0.95, 0.98), 0.84, 0.0, tdir + "acorn_slate_siding_albedo.png", tdir + "acorn_slate_siding_normal.png", 0.90)
-	_mats["concrete_panel"] = _pbr_mat(Color(0.90, 0.90, 0.88), 0.84, 0.0, tdir + "acorn_concrete_panel_albedo.png", tdir + "acorn_concrete_panel_normal.png", 0.85)
-	_mats["basalt_podium"] = _pbr_mat(Color(0.18, 0.19, 0.21), 0.72, 0.12)
-	_mats["context_wall"] = _pbr_mat(Color(0.76, 0.75, 0.72), 0.88, 0.0, tdir + "acorn_stucco_albedo.png", tdir + "acorn_stucco_normal.png", 0.55)
-	_mats["asphalt"] = _pbr_mat(Color(0.75, 0.78, 0.82), 0.52, 0.18, tdir + "west_asphalt_albedo.png", tdir + "west_asphalt_normal.png", 0.42)
-	if ResourceLoader.exists(tdir + "west_asphalt_roughness.png"):
-		_mats["asphalt"].roughness_texture = load(tdir + "west_asphalt_roughness.png")
-	_mats["sidewalk"] = _pbr_mat(Color(0.84, 0.83, 0.81), 0.56, 0.14, tdir + "west_sidewalk_albedo.png", tdir + "west_sidewalk_normal.png", 0.40)
-	if ResourceLoader.exists(tdir + "west_sidewalk_roughness.png"):
-		_mats["sidewalk"].roughness_texture = load(tdir + "west_sidewalk_roughness.png")
-	_mats["lawn"] = _pbr_mat(Color(0.95, 0.98, 0.92), 0.94, 0.0, tdir + "west_lawn_albedo.png")
-	_mats["parking"] = _pbr_mat(Color(0.66, 0.68, 0.72), 0.90, 0.0, tdir + "west_asphalt_albedo.png")
-	_mats["terrain"] = _pbr_mat(Color(0.42, 0.43, 0.41), 0.95, 0.0)
-	_mats["roof"] = _pbr_mat(Color(0.21, 0.22, 0.24), 0.90, 0.04)
+	var ph := "res://assets/third_party/polyhaven/textures/"
+	# CC0 Poly Haven 1K Scanned PBR Texture Sets (Albedo + Normal GL + ARM AO/Roughness)
+	_mats["brick"] = _pbr_mat(Color(0.96, 0.92, 0.88), 0.90, 0.0, ph + "red_brick_albedo.jpg", ph + "red_brick_normal.jpg", 1.15, ph + "red_brick_arm.jpg")
+	_mats["stucco"] = _pbr_mat(Color(0.96, 0.93, 0.88), 0.88, 0.0, ph + "stucco_warm_albedo.jpg", ph + "stucco_warm_normal.jpg", 0.80, ph + "stucco_warm_arm.jpg")
+	_mats["slate_siding"] = _pbr_mat(Color(0.92, 0.95, 0.98), 0.84, 0.0, ph + "slate_siding_albedo.jpg", ph + "slate_siding_normal.jpg", 0.95, ph + "slate_siding_arm.jpg")
+	_mats["concrete_panel"] = _pbr_mat(Color(0.90, 0.90, 0.88), 0.85, 0.0, ph + "concrete_panel_albedo.jpg", ph + "concrete_panel_normal.jpg", 0.90, ph + "concrete_panel_arm.jpg")
+	_mats["basalt_podium"] = _pbr_mat(Color(0.20, 0.21, 0.23), 0.72, 0.12, ph + "concrete_panel_albedo.jpg", ph + "concrete_panel_normal.jpg", 0.65)
+	_mats["context_wall"] = _pbr_mat(Color(0.78, 0.76, 0.72), 0.90, 0.0, ph + "stucco_warm_albedo.jpg", ph + "stucco_warm_normal.jpg", 0.55)
+	_mats["asphalt"] = _pbr_mat(Color(1.45, 1.48, 1.54), 0.56, 0.16, ph + "asphalt_road_albedo.jpg", ph + "asphalt_road_normal.jpg", 0.55)
+	_mats["sidewalk"] = _pbr_mat(Color(0.92, 0.91, 0.89), 0.62, 0.10, tdir + "west_sidewalk_albedo.png", ph + "sidewalk_concrete_normal.jpg", 0.50)
+	_mats["lawn"] = _pbr_mat(Color(1.15, 1.22, 1.08), 0.94, 0.0, ph + "courtyard_grass_albedo.jpg", ph + "courtyard_grass_normal.jpg", 0.75)
+	_mats["parking"] = _pbr_mat(Color(1.20, 1.24, 1.28), 0.86, 0.0, ph + "asphalt_road_albedo.jpg", ph + "asphalt_road_normal.jpg", 0.45)
+	_mats["terrain"] = _pbr_mat(Color(0.86, 0.90, 0.82), 0.95, 0.0, ph + "courtyard_grass_albedo.jpg", ph + "courtyard_grass_normal.jpg", 0.55)
+	_mats["roof"] = _pbr_mat(Color(0.36, 0.37, 0.39), 0.84, 0.18, ph + "metal_roof_trim_albedo.jpg", ph + "metal_roof_trim_normal.jpg", 0.70, ph + "metal_roof_trim_arm.jpg")
 	_mats["trim_dark"] = _pbr_mat(Color(0.15, 0.15, 0.17), 0.56, 0.45)
 	_mats["sill_concrete"] = _pbr_mat(Color(0.68, 0.66, 0.62), 0.82, 0.0)
 	_mats["glass_dark"] = _pbr_mat(Color(0.09, 0.14, 0.19), 0.08, 0.42)
@@ -256,28 +266,56 @@ func _make_sign_mat(tex_path: String, energy: float) -> StandardMaterial3D:
 # ------------------------------------------------------------------------------
 
 func _setup_environment_and_lights() -> void:
-	_world_env = WorldEnvironment.new()
-	_world_env.name = "WorldEnvironment"
-	var env := Environment.new()
-	var sky := Sky.new()
-	_sky_mat = ProceduralSkyMaterial.new()
-	sky.sky_material = _sky_mat
-	env.background_mode = Environment.BG_SKY
-	env.sky = sky
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.tonemap_mode = Environment.TONE_MAPPER_ACES
-	env.fog_enabled = true
-	env.glow_enabled = false # VISUAL-001 Compatibility standard: zero bloom tax on iGPU
-	_world_env.environment = env
-	add_child(_world_env)
+	# Use Sky3D plugin (addons/sky_3d) for atmospheric Golden-Hour & Rainy-Night sky in Compatibility!
+	if ResourceLoader.exists("res://addons/sky_3d/src/Sky3D.gd"):
+		var sky_script = load("res://addons/sky_3d/src/Sky3D.gd")
+		_sky3d = sky_script.new()
+		_sky3d.name = "Sky3D"
+		add_child(_sky3d)
+		_world_env = _sky3d as WorldEnvironment
+		_sky3d.set("game_time_enabled", false)
+		_sky3d.set("editor_time_enabled", false)
+		_sky3d.set("clouds_enabled", true)
+		_sky3d.set("fog_enabled", false) # Use lightweight Godot Environment exponential fog for 60+ FPS iGPU
+		if _world_env.environment != null:
+			_world_env.environment.tonemap_mode = Environment.TONE_MAPPER_ACES
+			_world_env.environment.fog_enabled = true
+			_world_env.environment.glow_enabled = false # VISUAL-001 Compatibility standard: zero bloom tax
+			if _world_env.environment.sky != null:
+				_world_env.environment.sky.radiance_size = Sky.RADIANCE_SIZE_64
+				_world_env.environment.sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL
+		_sun = _sky3d.get("sun") as DirectionalLight3D
+		if _sun != null:
+			_sun.shadow_enabled = true
+			_sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
+			_sun.directional_shadow_max_distance = 135.0
+			_sun.directional_shadow_blend_splits = false
+		var moon_l := _sky3d.get("moon") as DirectionalLight3D
+		if moon_l != null:
+			moon_l.shadow_enabled = false
+			moon_l.directional_shadow_blend_splits = false
+	else:
+		_world_env = WorldEnvironment.new()
+		_world_env.name = "WorldEnvironment"
+		var env := Environment.new()
+		var sky := Sky.new()
+		_sky_mat = ProceduralSkyMaterial.new()
+		sky.sky_material = _sky_mat
+		env.background_mode = Environment.BG_SKY
+		env.sky = sky
+		env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
+		env.tonemap_mode = Environment.TONE_MAPPER_ACES
+		env.fog_enabled = true
+		env.glow_enabled = false
+		_world_env.environment = env
+		add_child(_world_env)
 
-	_sun = DirectionalLight3D.new()
-	_sun.name = "KeyLight"
-	_sun.shadow_enabled = true
-	_sun.directional_shadow_max_distance = 220.0
-	_sun.directional_shadow_blend_splits = false # VISUAL-001 Compatibility standard
-	add_child(_sun)
-	_sun.look_at_from_position(Vector3(-1200.0, 120.0, 20.0), Vector3(-1310.0, -5.0, -95.0), Vector3.UP)
+		_sun = DirectionalLight3D.new()
+		_sun.name = "KeyLight"
+		_sun.shadow_enabled = true
+		_sun.directional_shadow_max_distance = 175.0
+		_sun.directional_shadow_blend_splits = false
+		add_child(_sun)
 
 	# 6 shadowless warm-amber streetlamps placed along Adeline St, 8th St, and Acorn Courtyard
 	var lamp_coords := [
@@ -301,6 +339,16 @@ func _setup_environment_and_lights() -> void:
 		add_child(omni)
 		_night_lights.append(omni)
 
+	# Terrain3D node registered for outside grass & ground authoring (kept below verified USGS 3DEP NAVD88 mesh so it never clips -3m Acorn streets)
+	if ClassDB.class_exists(&"Terrain3D"):
+		_terrain3d = ClassDB.instantiate(&"Terrain3D")
+		_terrain3d.name = "AcornOutsideTerrain3D"
+		_terrain3d.set("position", Vector3(0.0, -18.0, 0.0))
+		_terrain3d.set("visible", false)
+		_terrain3d.set_meta("elevation_source", "USGS 3DEP NAVD88 1:1 ENU")
+		_terrain3d.set_meta("grass_texture_source", "Poly Haven CC0 sparse_grass 1K")
+		add_child(_terrain3d)
+
 func set_time_of_day(mode: String) -> void:
 	_time_set_explicitly = true
 	if not _built:
@@ -314,23 +362,30 @@ func set_time_of_day(mode: String) -> void:
 	var lhead: StandardMaterial3D = _mats["lamp_head"]
 
 	if mode == "night":
-		# Rainy Moody Street Noir (Reference Image 1)
-		_sky_mat.sky_top_color = Color(0.04, 0.07, 0.12)
-		_sky_mat.sky_horizon_color = Color(0.15, 0.22, 0.30)
-		_sky_mat.ground_bottom_color = Color(0.03, 0.04, 0.06)
-		_sky_mat.ground_horizon_color = Color(0.09, 0.13, 0.19)
-		env.ambient_light_sky_contribution = 0.42
-		env.tonemap_exposure = 1.14
-		env.fog_light_color = Color(0.14, 0.20, 0.28)
-		env.fog_density = 0.0024
-		_sun.light_color = Color(0.54, 0.68, 0.88)
-		_sun.light_energy = 0.38
-		_sun.look_at_from_position(Vector3(-1240.0, 95.0, -20.0), Vector3(-1350.0, -5.0, -95.0), Vector3.UP)
-		asphalt.roughness = 0.34
+		# Sky3D Rainy Night Preset (22.6h Oakland night sky + clouds + wet streets)
+		if _sky3d != null:
+			_sky3d.set("current_time", 22.6)
+			_sky3d.set("clouds_enabled", true)
+			var skydome = _sky3d.get("sky")
+			if skydome != null:
+				skydome.set("cumulus_visible", false) # Disable heavy volumetric raymarching on iGPU
+				skydome.set("cirrus_visible", true)
+		elif _sky_mat != null:
+			_sky_mat.sky_top_color = Color(0.04, 0.07, 0.12)
+			_sky_mat.sky_horizon_color = Color(0.15, 0.22, 0.30)
+		env.ambient_light_sky_contribution = 0.48
+		env.ambient_light_energy = 0.65
+		env.tonemap_exposure = 1.16
+		env.fog_light_color = Color(0.12, 0.18, 0.26)
+		env.fog_density = 0.0022
+		if _sun != null:
+			_sun.light_color = Color(0.54, 0.68, 0.88)
+			_sun.light_energy = 0.42
+		asphalt.roughness = 0.32
 		asphalt.metallic = 0.34
-		sidewalk.roughness = 0.38
+		sidewalk.roughness = 0.36
 		sidewalk.metallic = 0.26
-		wlit.emission_energy_multiplier = 0.85
+		wlit.emission_energy_multiplier = 0.92
 		gsign.emission_energy_multiplier = 1.35
 		csign.emission_energy_multiplier = 1.45
 		(_mats["amber_sign"] as StandardMaterial3D).emission_energy_multiplier = 1.35
@@ -341,21 +396,28 @@ func set_time_of_day(mode: String) -> void:
 			_rain_mm.visible = true
 		for i in range(_night_lights.size()):
 			_night_lights[i].light_color = Color(0.76, 0.90, 1.0) if (i % 2 == 0) else Color(1.0, 0.74, 0.38)
-			_night_lights[i].light_energy = 4.4
+			_night_lights[i].light_energy = 4.6
 	else:
-		# Golden-Hour After-Rain Sunset (Reference Image 2)
-		_sky_mat.sky_top_color = Color(0.32, 0.46, 0.66)
-		_sky_mat.sky_horizon_color = Color(0.98, 0.74, 0.46)
-		_sky_mat.ground_bottom_color = Color(0.18, 0.15, 0.13)
-		_sky_mat.ground_horizon_color = Color(0.72, 0.56, 0.40)
-		env.ambient_light_sky_contribution = 0.54
-		env.tonemap_exposure = 0.96
-		env.fog_light_color = Color(0.94, 0.74, 0.52)
-		env.fog_density = 0.0013
-		_sun.light_color = Color(1.0, 0.80, 0.54)
-		_sun.light_energy = 1.45
-		# Low golden sunset sun angled down Adeline St canyon
-		_sun.look_at_from_position(Vector3(-1350.0, 42.0, -340.0), Vector3(-1410.0, -4.0, -35.0), Vector3.UP)
+		# Sky3D Golden-Hour After-Rain Sunset Preset (16.55h warm California golden hour lighting both facades & sidewalks!)
+		if _sky3d != null:
+			_sky3d.set("current_time", 16.55)
+			_sky3d.set("clouds_enabled", true)
+			var skydome = _sky3d.get("sky")
+			if skydome != null:
+				skydome.set("cumulus_visible", false) # Disable heavy volumetric raymarching on iGPU
+				skydome.set("cirrus_visible", true)
+		elif _sky_mat != null:
+			_sky_mat.sky_top_color = Color(0.32, 0.46, 0.66)
+			_sky_mat.sky_horizon_color = Color(0.98, 0.74, 0.46)
+		env.ambient_light_color = Color(0.62, 0.56, 0.48)
+		env.ambient_light_sky_contribution = 0.72
+		env.ambient_light_energy = 1.25
+		env.tonemap_exposure = 1.08
+		env.fog_light_color = Color(0.94, 0.76, 0.56)
+		env.fog_density = 0.0009
+		if _sun != null:
+			_sun.light_color = Color(1.0, 0.84, 0.60)
+			_sun.light_energy = 1.65
 		asphalt.roughness = 0.44
 		asphalt.metallic = 0.22
 		sidewalk.roughness = 0.46
@@ -664,6 +726,13 @@ func _extrude_architectural_footprint(
 	var top_y := base_y + h_m
 	var skirt_y := base_y - 0.65
 	var podium_y := base_y + minf(3.2, h_m * 0.42)
+	var bldg_signed := false
+	if is_hero_lod0 and _hero_roof_spots.size() < 6:
+		var rsum := Vector2.ZERO
+		for pt in pts2d:
+			rsum += pt
+		var rc := rsum / float(pts2d.size())
+		_hero_roof_spots.append(Vector3(rc.x, top_y, rc.y))
 
 	# Roof cap (flat +Y normal)
 	var indices := Geometry2D.triangulate_polygon(pts2d)
@@ -770,7 +839,7 @@ func _extrude_architectural_footprint(
 						_add_3d_box_oriented(st_awn, c2, dir2, out_n, base_y + 2.68, base_y + 2.96, 1.38, 1.15)
 						if bi == 0:
 							_add_3d_box_oriented(st_trim, c2, dir2, out_n, base_y + 3.12, base_y + 3.88, 1.48, 0.30)
-							var target_sign: SurfaceTool = st_signs[(sign_idx + k) % 4]
+							var target_sign: SurfaceTool = st_signs[b_idx % 4]
 							_add_quad_flat(target_sign, Vector3(c2.x - dir2.x * 1.42, base_y + 3.16, c2.y - dir2.y * 1.42) + off_s, Vector3(c2.x + dir2.x * 1.42, base_y + 3.16, c2.y + dir2.y * 1.42) + off_s, Vector3(c2.x + dir2.x * 1.42, base_y + 3.84, c2.y + dir2.y * 1.42) + off_s, Vector3(c2.x - dir2.x * 1.42, base_y + 3.84, c2.y - dir2.y * 1.42) + off_s, out_n, 1.0, 1.0)
 					elif bi == 0 and elen >= 5.2:
 						# Recessed residential entry door + rain canopy
@@ -960,34 +1029,46 @@ func _build_multimesh_streetscape() -> void:
 	_add_mm("MM_ParkedCarsGlass", c_glass_m, _mats["car_glass"], car_xf, 130.0, false)
 	_add_mm("MM_ParkedCarsLights", _make_sedan_lights_mesh(), _mats["car_light"], car_xf, 110.0, false)
 
-	# 5. Courtyard Benches & Sidewalk Recycling Bins (micro-props culled at 90m, no shadow cast!)
-	var bn_xf: Array[Transform3D] = []; var bin_xf: Array[Transform3D] = []
-	for p in [Vector2(-1295, -92), Vector2(-1268, -104), Vector2(-1280, -76), Vector2(-1248, -102)]:
-		var y := sample_terrain_y(p.x, p.y)
-		bn_xf.append(Transform3D(Basis(Vector3.UP, road_yaw), Vector3(p.x, y + 0.45, p.y)))
-	for p in [Vector2(-1416, -24), Vector2(-1402, -74), Vector2(-1358, -32), Vector2(-1288, -88), Vector2(-1255, -98)]:
-		var y := sample_terrain_y(p.x, p.y)
-		bin_xf.append(Transform3D(Basis.IDENTITY, Vector3(p.x, y + 0.62, p.y)))
-	var bn_m := BoxMesh.new(); bn_m.size = Vector3(1.9, 0.48, 0.56)
-	var bin_m := BoxMesh.new(); bin_m.size = Vector3(0.68, 1.02, 0.74)
-	_add_mm("MM_CourtyardBenches", bn_m, _mats["door_wood"], bn_xf, 95.0, false)
-	_add_mm("MM_RecycleBins", bin_m, _mats["recycle_blue"], bin_xf, 90.0, false)
+	# 5. Optimized CC0 Poly Haven Street Furniture & Courtyard Props (Benches, Trash Cans, Fire Hydrants, Utility Boxes, Shrubs, AC Units)
+	# Replaces primitive BoxMesh benches/bins with real decimated CC0 scanned GLBs (visibility-range culled, no shadow cast on small props)
+	_spawn_glb_prop("res://assets/models/glb/props/ph_street_bench_opt.glb", "CC0_Bench_1", Vector2(-1295, -92), road_yaw, 1.0, 95.0, false)
+	_spawn_glb_prop("res://assets/models/glb/props/ph_street_bench_opt.glb", "CC0_Bench_2", Vector2(-1268, -104), road_yaw + PI, 1.0, 95.0, false)
+	_spawn_glb_prop("res://assets/models/glb/props/ph_street_bench_opt.glb", "CC0_Bench_3", Vector2(-1280, -76), road_yaw, 1.0, 95.0, false)
+	_spawn_glb_prop("res://assets/models/glb/props/ph_metal_trash_can_opt.glb", "CC0_TrashCan_1", Vector2(-1416, -24), 0.0, 1.0, 85.0, false)
+	_spawn_glb_prop("res://assets/models/glb/props/ph_metal_trash_can_opt.glb", "CC0_TrashCan_2", Vector2(-1402, -74), 0.4, 1.0, 85.0, false)
+	_spawn_glb_prop("res://assets/models/glb/props/ph_metal_trash_can_opt.glb", "CC0_TrashCan_3", Vector2(-1288, -88), 1.1, 1.0, 85.0, false)
+	_spawn_glb_prop("res://assets/models/glb/props/ph_fire_hydrant_opt.glb", "CC0_Hydrant_1", Vector2(-1422, -26), road_yaw, 1.0, 80.0, false)
+	_spawn_glb_prop("res://assets/models/glb/props/ph_fire_hydrant_opt.glb", "CC0_Hydrant_2", Vector2(-1396, -110), road_yaw, 1.0, 80.0, false)
+	_spawn_glb_prop("res://assets/models/glb/props/ph_utility_box_opt.glb", "CC0_UtilityBox_1", Vector2(-1426, -18), road_yaw, 1.0, 95.0, false)
+	_spawn_glb_prop("res://assets/models/glb/props/ph_street_lamp_opt.glb", "CC0_HeroLamp_1", Vector2(-1425, -28), road_yaw, 1.0, 140.0, true)
+	_spawn_glb_prop("res://assets/models/glb/props/ph_street_lamp_opt.glb", "CC0_HeroLamp_2", Vector2(-1408, -78), road_yaw, 1.0, 140.0, true)
+	_spawn_glb_prop("res://assets/models/glb/props/ph_shrub_opt.glb", "CC0_CourtyardShrub_1", Vector2(-1298, -86), 0.2, 1.15, 95.0, false)
+	_spawn_glb_prop("res://assets/models/glb/props/ph_shrub_opt.glb", "CC0_CourtyardShrub_2", Vector2(-1262, -98), 1.8, 1.25, 95.0, false)
+	_spawn_glb_prop("res://assets/models/glb/props/ph_shrub_opt.glb", "CC0_CourtyardShrub_3", Vector2(-1312, -104), 2.5, 1.10, 95.0, false)
 
-	# 6. California Palm Trees along Adeline St & 8th St (Golden-Hour reference!)
-	var palm_tr_xf: Array[Transform3D] = []; var palm_fr_xf: Array[Transform3D] = []
-	for p in [
-		Vector2(-1424, -46), Vector2(-1410, -88), Vector2(-1395, -138),
-		Vector2(-1378, -32), Vector2(-1348, -16),
-	]:
-		var y := sample_terrain_y(p.x, p.y)
-		palm_tr_xf.append(Transform3D(Basis.IDENTITY, Vector3(p.x, y + 4.8, p.y)))
-		palm_fr_xf.append(Transform3D(Basis.IDENTITY, Vector3(p.x, y + 9.4, p.y)))
-	var ptr_m := CylinderMesh.new(); ptr_m.top_radius = 0.14; ptr_m.bottom_radius = 0.24; ptr_m.height = 9.6; ptr_m.radial_segments = 8
-	var pfr_m: Mesh = load(mdir + "palm_hero_fronds.obj") if ResourceLoader.exists(mdir + "palm_hero_fronds.obj") else BoxMesh.new()
-	_add_mm("MM_PalmTrunks", ptr_m, _mats["wood_pole"], palm_tr_xf, 200.0, true)
-	_add_mm("MM_PalmFronds", pfr_m, _mats["palm_frond"], palm_fr_xf, 180.0, false)
+	# 6. Blender 4.5.17 Hero California Palms & Rooftop HVAC Units (breaks up flat rooflines!)
+	for idx_p in range(4):
+		var p_locs := [Vector2(-1424, -46), Vector2(-1410, -88), Vector2(-1395, -138), Vector2(-1378, -32)]
+		_spawn_glb_prop("res://assets/models/glb/foliage/oakland_palm_hero_v2.glb", "Blender_HeroPalm_%d" % idx_p, p_locs[idx_p], float(idx_p) * 1.1, 1.0, 190.0, false)
+	for idx_h in range(mini(4, _hero_roof_spots.size())):
+		var hl: Vector3 = _hero_roof_spots[idx_h]
+		var hvac := _spawn_glb_prop("res://assets/models/glb/architecture/oakland_rooftop_hvac_v2.glb", "Blender_RoofHVAC_%d" % idx_h, Vector2(hl.x, hl.z), road_yaw, 1.0, 150.0, false)
+		if hvac != null:
+			hvac.position.y = hl.y
 
-	# 7. Traffic Signal Mast Arms at Adeline St & 8th St (Both Reference Images!)
+	# 7. Blender 4.5.17 Hero Street Coupes (4 Separate Wheel Pivots + Visible Cabin Interior + Glass + LEDs)
+	for idx_c in range(2):
+		var c_spots := [[Vector2(-1414, -44), road_yaw], [Vector2(-1406, -72), road_yaw]]
+		var sp: Array = c_spots[idx_c]
+		var coupe := _spawn_glb_prop("res://assets/models/glb/vehicles/oakland_coupe_v2.glb", "Blender_HeroCoupe_%d" % idx_c, sp[0], sp[1], 1.0, 150.0, true)
+		if coupe != null:
+			coupe.position.y += 0.12
+			# Hide LOD1 & CollisionHull nodes from LOD0 hero render pass
+			for child in coupe.find_children("*", "", true, false):
+				if child.name in ["BodyMesh_LOD1", "CollisionHull"]:
+					(child as Node3D).visible = false
+
+	# 8. Traffic Signal Mast Arms at Adeline St & 8th St (Both Reference Images!)
 	var sig_pos := Vector2(-1428, -22)
 	var sy := sample_terrain_y(sig_pos.x, sig_pos.y)
 	var sig_st := SurfaceTool.new(); sig_st.begin(Mesh.PRIMITIVE_TRIANGLES)
@@ -1006,7 +1087,7 @@ func _build_multimesh_streetscape() -> void:
 	]
 	_add_mm("MM_TrafficSignalGreens", glens, _mats["signal_green"], gl_xf, 180.0, false)
 
-	# 8. Lightweight Rain-Streak Curtain (MultiMesh, visible in Night mode only!)
+	# 9. Lightweight Rain-Streak Curtain (MultiMesh, visible in Night mode only!)
 	var rain_xf: Array[Transform3D] = []
 	var rng := RandomNumberGenerator.new(); rng.seed = 1929
 	for _r in range(180):
@@ -1027,24 +1108,41 @@ func _build_multimesh_streetscape() -> void:
 	_rain_mm.visible = false
 	add_child(_rain_mm)
 
-	# 9. Animation-Ready Hierarchical 1.78m Human Character Structure (Placeholder Parametric Rig!)
+	# 10. Blender 4.5.17 Rigged 1.78m Human Character (19-Bone Skeleton3D + Skin Weights + Idle/Walk Animations!)
 	var ppos := Vector2(-1416.0, -34.0)
-	var py := sample_terrain_y(ppos.x, ppos.y)
-	var proot := Node3D.new(); proot.name = "PlayerHeroCharacterRig"
-	proot.set_meta("asset_status", "parametric_placeholder_rig_animation_ready")
-	proot.position = Vector3(ppos.x, py + 0.14, ppos.y)
-	proot.rotation.y = deg_to_rad(-16.0)
-	add_child(proot)
-	var hips := Node3D.new(); hips.name = "Hips"; proot.add_child(hips)
-	var spine := Node3D.new(); spine.name = "Spine"; hips.add_child(spine)
-	var head_node := Node3D.new(); head_node.name = "Head"; spine.add_child(head_node)
-	var pj := MeshInstance3D.new(); pj.name = "TorsoJacket"; pj.mesh = load(mdir + "player_hero_jacket.obj"); pj.material_override = _mats["player_jacket"]; spine.add_child(pj)
-	if ResourceLoader.exists(mdir + "player_hero_hands.obj"):
-		var phands := MeshInstance3D.new(); phands.name = "Hands"; phands.mesh = load(mdir + "player_hero_hands.obj"); phands.material_override = _mats["door_wood"]; spine.add_child(phands)
-	var pp := MeshInstance3D.new(); pp.name = "LegsCargoPants"; pp.mesh = load(mdir + "player_hero_pants.obj"); pp.material_override = _mats["player_pants"]; hips.add_child(pp)
-	if ResourceLoader.exists(mdir + "player_hero_shoes.obj"):
-		var pshoes := MeshInstance3D.new(); pshoes.name = "Sneakers"; pshoes.mesh = load(mdir + "player_hero_shoes.obj"); pshoes.material_override = _mats["shoe_white"]; hips.add_child(pshoes)
-	var ph := MeshInstance3D.new(); ph.name = "HeadMesh"; ph.mesh = load(mdir + "player_hero_head.obj"); ph.material_override = _mats["door_wood"]; head_node.add_child(ph)
+	var proot := _spawn_glb_prop("res://assets/models/glb/characters/oakland_player_rigged_v2.glb", "PlayerHeroCharacterGLB", ppos, deg_to_rad(164.0), 1.0, 120.0, true)
+	if proot != null:
+		proot.position.y += 0.14
+		proot.set_meta("asset_status", "blender_rigged_skinned_glb_prototype")
+		for ap in proot.find_children("*", "AnimationPlayer", true, false):
+			var anim_p := ap as AnimationPlayer
+			if anim_p.has_animation("Idle"):
+				anim_p.play("Idle")
+
+func _spawn_glb_prop(glb_path: String, node_name: String, xz: Vector2, yaw: float, scale_f: float, vis_end: float, cast_shadows: bool) -> Node3D:
+	if not ResourceLoader.exists(glb_path):
+		return null
+	var ps: PackedScene = load(glb_path)
+	if ps == null:
+		return null
+	var inst := ps.instantiate() as Node3D
+	if inst == null:
+		return null
+	inst.name = node_name
+	inst.position = Vector3(xz.x, sample_terrain_y(xz.x, xz.y) + 0.08, xz.y)
+	inst.rotation.y = yaw
+	inst.scale = Vector3.ONE * scale_f
+	var stack: Array[Node] = [inst]
+	while not stack.is_empty():
+		var n: Node = stack.pop_back()
+		if n is GeometryInstance3D:
+			var gi := n as GeometryInstance3D
+			gi.visibility_range_end = vis_end
+			gi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if cast_shadows else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		for c in n.get_children():
+			stack.append(c)
+	add_child(inst)
+	return inst
 
 # ------------------------------------------------------------------------------
 # Interactive Preview Controls (Keys 1-5, N Day/Night Toggle, Orbit & Zoom)

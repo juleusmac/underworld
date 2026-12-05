@@ -1,0 +1,22 @@
+[
+  {
+    "path": "assets/models/glb/architecture/oakland_window_bay_v2.glb",
+    "triangles": 364,
+    "bytes": 43724
+  },
+  {
+    "path": "assets/models/glb/architecture/oakland_balcony_unit_v2.glb",
+    "triangles": 392,
+    "bytes": 43956
+  },
+  {
+    "path": "assets/models/glb/architecture/oakland_rooftop_hvac_v2.glb",
+    "triangles": 192,
+    "bytes": 15232
+  },
+  {
+    "path": "assets/models/glb/foliage/oakland_palm_hero_v2.glb",
+    "triangles": 972,
+    "bytes": 61764
+  }
+]

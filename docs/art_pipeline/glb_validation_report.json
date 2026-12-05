@@ -1,0 +1,271 @@
+[
+  {
+    "file": "assets/models/glb/architecture/oakland_balcony_unit_v2.glb",
+    "gltf_version": "2.0",
+    "size_kb": 42.9,
+    "meshes": 1,
+    "triangles": 392,
+    "vertices": 816,
+    "materials": 2,
+    "skins": 0,
+    "animations": [],
+    "missing_normals": 0,
+    "missing_uvs": 0,
+    "bounds_m": [
+      2.8,
+      1.145,
+      1.16
+    ],
+    "pass": true
+  },
+  {
+    "file": "assets/models/glb/architecture/oakland_rooftop_hvac_v2.glb",
+    "gltf_version": "2.0",
+    "size_kb": 14.9,
+    "meshes": 1,
+    "triangles": 192,
+    "vertices": 372,
+    "materials": 2,
+    "skins": 0,
+    "animations": [],
+    "missing_normals": 0,
+    "missing_uvs": 0,
+    "bounds_m": [
+      2.45,
+      1.19,
+      1.35
+    ],
+    "pass": true
+  },
+  {
+    "file": "assets/models/glb/architecture/oakland_window_bay_v2.glb",
+    "gltf_version": "2.0",
+    "size_kb": 42.7,
+    "meshes": 1,
+    "triangles": 364,
+    "vertices": 792,
+    "materials": 3,
+    "skins": 0,
+    "animations": [],
+    "missing_normals": 0,
+    "missing_uvs": 0,
+    "bounds_m": [
+      1.58,
+      1.86,
+      0.27
+    ],
+    "pass": true
+  },
+  {
+    "file": "assets/models/glb/characters/oakland_player_rigged_v2.glb",
+    "gltf_version": "2.0",
+    "size_kb": 933.9,
+    "meshes": 1,
+    "triangles": 19168,
+    "vertices": 11800,
+    "materials": 7,
+    "skins": 1,
+    "animations": [
+      "Idle",
+      "Walk"
+    ],
+    "missing_normals": 0,
+    "missing_uvs": 0,
+    "bounds_m": [
+      0.593,
+      1.791,
+      0.298
+    ],
+    "pass": true
+  },
+  {
+    "file": "assets/models/glb/foliage/oakland_palm_hero_v2.glb",
+    "gltf_version": "2.0",
+    "size_kb": 60.3,
+    "meshes": 1,
+    "triangles": 972,
+    "vertices": 1680,
+    "materials": 2,
+    "skins": 0,
+    "animations": [],
+    "missing_normals": 0,
+    "missing_uvs": 0,
+    "bounds_m": [
+      5.444,
+      9.567,
+      5.444
+    ],
+    "pass": true
+  },
+  {
+    "file": "assets/models/glb/foliage/oakland_street_tree_v2.glb",
+    "gltf_version": "2.0",
+    "size_kb": 51.0,
+    "meshes": 20,
+    "triangles": 1296,
+    "vertices": 1094,
+    "materials": 2,
+    "skins": 0,
+    "animations": [],
+    "missing_normals": 0,
+    "missing_uvs": 0,
+    "bounds_m": [
+      3.252,
+      3.2,
+      3.065
+    ],
+    "pass": true
+  },
+  {
+    "file": "assets/models/glb/props/ph_aircon_unit_opt.glb",
+    "gltf_version": "2.0",
+    "size_kb": 6761.7,
+    "meshes": 2,
+    "triangles": 2400,
+    "vertices": 2728,
+    "materials": 4,
+    "skins": 0,
+    "animations": [],
+    "missing_normals": 0,
+    "missing_uvs": 0,
+    "bounds_m": [
+      0.799,
+      0.926,
+      0.375
+    ],
+    "pass": true
+  },
+  {
+    "file": "assets/models/glb/props/ph_fire_hydrant_opt.glb",
+    "gltf_version": "2.0",
+    "size_kb": 3601.7,
+    "meshes": 10,
+    "triangles": 2190,
+    "vertices": 3130,
+    "materials": 2,
+    "skins": 0,
+    "animations": [],
+    "missing_normals": 0,
+    "missing_uvs": 0,
+    "bounds_m": [
+      0.278,
+      0.801,
+      0.317
+    ],
+    "pass": true
+  },
+  {
+    "file": "assets/models/glb/props/ph_metal_trash_can_opt.glb",
+    "gltf_version": "2.0",
+    "size_kb": 4573.5,
+    "meshes": 8,
+    "triangles": 1792,
+    "vertices": 1933,
+    "materials": 3,
+    "skins": 0,
+    "animations": [],
+    "missing_normals": 0,
+    "missing_uvs": 0,
+    "bounds_m": [
+      0.62,
+      0.978,
+      0.57
+    ],
+    "pass": true
+  },
+  {
+    "file": "assets/models/glb/props/ph_shrub_opt.glb",
+    "gltf_version": "2.0",
+    "size_kb": 2576.0,
+    "meshes": 1,
+    "triangles": 3500,
+    "vertices": 5676,
+    "materials": 1,
+    "skins": 0,
+    "animations": [],
+    "missing_normals": 0,
+    "missing_uvs": 0,
+    "bounds_m": [
+      2.588,
+      0.399,
+      0.222
+    ],
+    "pass": true
+  },
+  {
+    "file": "assets/models/glb/props/ph_street_bench_opt.glb",
+    "gltf_version": "2.0",
+    "size_kb": 6637.0,
+    "meshes": 16,
+    "triangles": 2591,
+    "vertices": 4691,
+    "materials": 5,
+    "skins": 0,
+    "animations": [],
+    "missing_normals": 0,
+    "missing_uvs": 0,
+    "bounds_m": [
+      1.862,
+      0.733,
+      1.167
+    ],
+    "pass": true
+  },
+  {
+    "file": "assets/models/glb/props/ph_street_lamp_opt.glb",
+    "gltf_version": "2.0",
+    "size_kb": 2260.0,
+    "meshes": 1,
+    "triangles": 3200,
+    "vertices": 2630,
+    "materials": 3,
+    "skins": 0,
+    "animations": [],
+    "missing_normals": 0,
+    "missing_uvs": 0,
+    "bounds_m": [
+      0.705,
+      3.87,
+      0.384
+    ],
+    "pass": true
+  },
+  {
+    "file": "assets/models/glb/props/ph_utility_box_opt.glb",
+    "gltf_version": "2.0",
+    "size_kb": 1857.0,
+    "meshes": 1,
+    "triangles": 1600,
+    "vertices": 1826,
+    "materials": 1,
+    "skins": 0,
+    "animations": [],
+    "missing_normals": 0,
+    "missing_uvs": 0,
+    "bounds_m": [
+      0.518,
+      1.119,
+      0.432
+    ],
+    "pass": true
+  },
+  {
+    "file": "assets/models/glb/vehicles/oakland_coupe_v2.glb",
+    "gltf_version": "2.0",
+    "size_kb": 194.1,
+    "meshes": 7,
+    "triangles": 5910,
+    "vertices": 4644,
+    "materials": 8,
+    "skins": 0,
+    "animations": [],
+    "missing_normals": 0,
+    "missing_uvs": 0,
+    "bounds_m": [
+      2.1,
+      1.507,
+      4.64
+    ],
+    "pass": true
+  }
+]

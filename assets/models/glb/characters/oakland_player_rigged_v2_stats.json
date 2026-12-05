@@ -1,0 +1,13 @@
+{
+  "asset": "oakland_player_rigged_v2.glb",
+  "blender_version": "4.5.17 LTS",
+  "height_m": 1.78,
+  "triangles": 19168,
+  "vertices": 9640,
+  "bones": 19,
+  "animations": [
+    "Idle",
+    "Walk"
+  ],
+  "glb_bytes": 956272
+}
