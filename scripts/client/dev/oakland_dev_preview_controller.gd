@@ -70,7 +70,7 @@ func _apply_camera_preset(cam_mode: String) -> void:
 			_freecam.position = Vector3(-5.0, 3.0, 31.5)
 			_freecam.look_at(Vector3(-12.5, 4.2, 35.5), Vector3.UP)
 		"closeup_intersection":
-			_freecam.position = Vector3(-8.5, 2.6, 13.5)
+			_freecam.position = Vector3(-6.8, 2.5, 11.4)
 			_freecam.look_at(Vector3(2.0, 1.2, -4.0), Vector3.UP)
 		"aerial_north":
 			_freecam.position = Vector3(38.0, 26.0, -48.0)

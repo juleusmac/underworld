@@ -44,9 +44,9 @@ _surfaces = [{
 "vertex_data": PackedByteArray("kWKaPq5HYT/aYSU/bsiZP65HYT9q1Og+bsiZPyhcDz5q1Og+kWKaPq5HYT/aYSU/bsiZPyhcDz5q1Og+kWKaPihcDz7aYSU/H12CP65HYT9s4s++WNXyPa5HYT9E5lu+WNXyPShcDz5E5lu+H12CP65HYT9s4s++WNXyPShcDz5E5lu+H12CPyhcDz5s4s++bsiZP65HYT9q1Og+H12CP65HYT9s4s++H12CPyhcDz5s4s++bsiZP65HYT9q1Og+H12CPyhcDz5s4s++bsiZPyhcDz5q1Og+WNXyPa5HYT9E5lu+kWKaPq5HYT/aYSU/kWKaPihcDz7aYSU/WNXyPa5HYT9E5lu+kWKaPihcDz7aYSU/WNXyPShcDz5E5lu+WNXyPa5HYT9E5lu+H12CP65HYT9s4s++bsiZP65HYT9q1Og+WNXyPa5HYT9E5lu+bsiZP65HYT9q1Og+kWKaPq5HYT/aYSU/kWKaPihcDz7aYSU/bsiZPyhcDz5q1Og+H12CPyhcDz5s4s++kWKaPihcDz7aYSU/H12CPyhcDz5s4s++WNXyPShcDz5E5lu+b5b/f11qHI1vlv9/XWocjW+W/39dahyNb5b/f11qHI1vlv9/XWocjW+W/39dahyNAACO6V1qHI0AAI7pXWocjQAAjuldahyNAACO6V1qHI0AAI7pXWocjQAAjuldahyN//9vlqGVsr3//2+WoZWyvf//b5ahlbK9//9vlqGVsr3//2+WoZWyvf//b5ahlbK9cBb/f6GVsr1wFv9/oZWyvXAW/3+hlbK9cBb/f6GVsr1wFv9/oZWyvXAW/3+hlbK9/3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+/")
 }]
 
-[node name="OaklandCrateCluster" type="Node3D" unique_id=180313348]
+[node name="OaklandCrateCluster" type="Node3D" unique_id=995735500]
 
-[node name="CrateClusterMesh" type="MeshInstance3D" parent="." unique_id=421620933]
+[node name="CrateClusterMesh" type="MeshInstance3D" parent="." unique_id=270314381]
 cast_shadow = 0
 visibility_range_end = 95.0
 mesh = SubResource("ArrayMesh_ubym3")

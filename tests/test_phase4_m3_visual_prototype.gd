@@ -84,10 +84,27 @@ func _run() -> void:
 			fn = da.get_next()
 		da.list_dir_end()
 	var tex_rgba_mip_mb := float(tex_rgba_bytes) * 1.3333 / (1024.0 * 1024.0)
-	print("INFO: M3 Textures = %d PNG files, disk=%.2f MiB, uncompressed RGBA+mips=~%.2f MiB" % [
-		tex_count, float(tex_disk_bytes) / (1024.0 * 1024.0), tex_rgba_mip_mb
+	var vram_import_ok := 0
+	var mipmap_import_ok := 0
+	var da_imp := DirAccess.open(tex_dir)
+	if da_imp != null:
+		da_imp.list_dir_begin()
+		var ifn := da_imp.get_next()
+		while not ifn.is_empty():
+			if not da_imp.current_is_dir() and ifn.ends_with(".png.import"):
+				var imp_txt := FileAccess.get_file_as_string(tex_dir.path_join(ifn))
+				if imp_txt.find("compress/mode=2") != -1 and imp_txt.find("\"vram_texture\": true") != -1:
+					vram_import_ok += 1
+				if imp_txt.find("mipmaps/generate=true") != -1:
+					mipmap_import_ok += 1
+			ifn = da_imp.get_next()
+		da_imp.list_dir_end()
+	print("INFO: M3 Textures = %d PNG files, disk=%.2f MiB, uncompressed RGBA+mips=~%.2f MiB, vram_compressed=%d/%d, mipmaps=%d/%d" % [
+		tex_count, float(tex_disk_bytes) / (1024.0 * 1024.0), tex_rgba_mip_mb, vram_import_ok, tex_count, mipmap_import_ok, tex_count
 	])
 	_assert(tex_count >= 30, "Expected >= 30 PBR textures in assets/textures/oakland_m3 (got %d)" % tex_count)
+	_assert(vram_import_ok == tex_count, "All M3 textures must be VRAM-compressed (.s3tc.ctex, got %d/%d)" % [vram_import_ok, tex_count])
+	_assert(mipmap_import_ok == tex_count, "All M3 textures must generate GPU mipmaps (got %d/%d)" % [mipmap_import_ok, tex_count])
 
 	# 3. Verify Upgraded Modern M3 Modules Load & Measure Block Load / Unload Performance
 	for mod_name: String in [
@@ -126,11 +143,24 @@ func _run() -> void:
 					unique_mats[mat.get_rid()] = true
 	var omni_nodes := world_inst.find_children("*", "OmniLight3D", true, false)
 	var dir_nodes := world_inst.find_children("*", "DirectionalLight3D", true, false)
-	print("INFO: Block_0_0 Inventory: load_ms=%.2f ms, MeshInstances=%d, UniqueMeshes=%d, SurfaceDraws=%d, UniqueMaterials=%d, OmniLights=%d, DirLights=%d" % [
-		world_load_ms, mesh_nodes.size(), unique_meshes.size(), surface_count, unique_mats.size(), omni_nodes.size(), dir_nodes.size()
+	var occ_nodes := world_inst.find_children("*", "OccluderInstance3D", true, false)
+	var struct_shadow_cnt := 0
+	var detail_noshadow_cnt := 0
+	for mn_c: Node in mesh_nodes:
+		var mi_c := mn_c as MeshInstance3D
+		if mi_c == null:
+			continue
+		if mi_c.name == "StructureMesh" and mi_c.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_ON:
+			struct_shadow_cnt += 1
+		elif mi_c.name == "FacadeDetailMesh" and mi_c.cast_shadow == GeometryInstance3D.SHADOW_CASTING_SETTING_OFF:
+			detail_noshadow_cnt += 1
+	print("INFO: Block_0_0 Inventory: load_ms=%.2f ms, MeshInstances=%d, UniqueMeshes=%d, SurfaceDraws=%d, UniqueMaterials=%d, OmniLights=%d, DirLights=%d, Occluders=%d, StructureShadow=%d, DetailNoShadow=%d" % [
+		world_load_ms, mesh_nodes.size(), unique_meshes.size(), surface_count, unique_mats.size(), omni_nodes.size(), dir_nodes.size(), occ_nodes.size(), struct_shadow_cnt, detail_noshadow_cnt
 	])
 	_assert(unique_mats.size() >= 18 and unique_mats.size() <= 64, "Expected shared PBR material pool 18..64 (got %d)" % unique_mats.size())
 	_assert(omni_nodes.size() <= 16, "Keep OmniLight3D budget <= 16 per block for Compatibility FPS (got %d)" % omni_nodes.size())
+	_assert(occ_nodes.size() >= 11, "Expected >= 11 BuildingOccluder BoxOccluder3D volumes in Block_0_0 (got %d)" % occ_nodes.size())
+	_assert(struct_shadow_cnt == 11 and detail_noshadow_cnt == 11, "Expected 11 split StructureMesh (shadow) + 11 FacadeDetailMesh (no shadow)")
 
 	# 4. Verify Day <-> Night Lighting & Window Illumination Switching
 	var vctrl := world_inst.get_node_or_null("M3VisualController") as OaklandBlockVisualController
@@ -202,8 +232,9 @@ func _run() -> void:
 	var primitives := int(Performance.get_monitor(Performance.RENDER_TOTAL_PRIMITIVES_IN_FRAME))
 	var vram_mb := Performance.get_monitor(Performance.RENDER_VIDEO_MEM_USED) / (1024.0 * 1024.0)
 	var objs_in_frame := int(Performance.get_monitor(Performance.RENDER_TOTAL_OBJECTS_IN_FRAME))
-	print("RENDER_BENCHMARK DAY (driver=%s, 60 steady frames): p50=%.2f ms, avg=%.2f ms (est=%.1f FPS), max=%.2f ms, draw_calls=%d, primitives=%d, visible_objects=%d, vram=%.2f MiB" % [
-		DisplayServer.get_name(), p50_frame_ms, avg_frame_ms, fps_est, max_frame_ms, draw_calls, primitives, objs_in_frame, vram_mb
+	var vp := root.get_viewport()
+	print("RENDER_BENCHMARK DAY (driver=%s, occ=%s, 60 steady frames): p50=%.2f ms, avg=%.2f ms (est=%.1f FPS), max=%.2f ms, draw_calls=%d, primitives=%d, visible_objects=%d, vram=%.2f MiB" % [
+		DisplayServer.get_name(), str(vp.use_occlusion_culling) if vp != null else "false", p50_frame_ms, avg_frame_ms, fps_est, max_frame_ms, draw_calls, primitives, objs_in_frame, vram_mb
 	])
 
 	var prev_vctrl := prev_inst.get_node_or_null("OaklandWorld/M3VisualController") as OaklandBlockVisualController

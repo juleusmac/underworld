@@ -93,25 +93,27 @@ func _init_materials() -> void:
 	_save_mat("road_arrow_straight_right", Color(0.92, 0.93, 0.94), 0.58, 0.0, "road_arrow_straight_right.png", "", "", Color.BLACK, 0.0, "", BaseMaterial3D.TRANSPARENCY_ALPHA)
 	_save_mat("line_white", Color(0.88, 0.89, 0.88), 0.58, 0.0)
 	_save_mat("line_gold", Color(0.86, 0.64, 0.16), 0.55, 0.04)
+	_save_mat("curb_red", Color(0.64, 0.12, 0.10), 0.76, 0.0)
+	_save_mat("curb_yellow", Color(0.78, 0.58, 0.10), 0.74, 0.0)
 
-	# Architectural Masonry, Limestone, Metal & Roof Membranes
-	_save_mat("brick_warm", Color(0.98, 0.96, 0.94), 0.86, 0.0, "brick_oakland_red_albedo.png", "brick_oakland_red_normal.png", "brick_oakland_red_roughness.png", Color.BLACK, 0.0, "", BaseMaterial3D.TRANSPARENCY_DISABLED, Vector3.ONE, BaseMaterial3D.CULL_BACK, 1.25)
-	_save_mat("brick_dark", Color(0.98, 0.98, 1.0), 0.84, 0.02, "brick_charcoal_albedo.png", "brick_charcoal_normal.png", "brick_charcoal_roughness.png", Color.BLACK, 0.0, "", BaseMaterial3D.TRANSPARENCY_DISABLED, Vector3.ONE, BaseMaterial3D.CULL_BACK, 1.2)
+	# Architectural Masonry, Limestone, Metal & Roof Membranes (lean GPU samplers without redundant brick/metal rough maps)
+	_save_mat("brick_warm", Color(0.98, 0.96, 0.94), 0.86, 0.0, "brick_oakland_red_albedo.png", "brick_oakland_red_normal.png", "", Color.BLACK, 0.0, "", BaseMaterial3D.TRANSPARENCY_DISABLED, Vector3.ONE, BaseMaterial3D.CULL_BACK, 1.25)
+	_save_mat("brick_dark", Color(0.98, 0.98, 1.0), 0.84, 0.02, "brick_charcoal_albedo.png", "brick_charcoal_normal.png", "", Color.BLACK, 0.0, "", BaseMaterial3D.TRANSPARENCY_DISABLED, Vector3.ONE, BaseMaterial3D.CULL_BACK, 1.2)
 	_save_mat("limestone", Color(0.98, 0.97, 0.94), 0.78, 0.0, "limestone_panel_albedo.png", "limestone_panel_normal.png", "", Color.BLACK, 0.0, "", BaseMaterial3D.TRANSPARENCY_DISABLED, Vector3.ONE, BaseMaterial3D.CULL_BACK, 1.1)
 	_save_mat("charcoal_facade", Color(0.145, 0.155, 0.18), 0.58, 0.22)
 	_save_mat("slate_siding", Color(0.24, 0.28, 0.34), 0.74, 0.08, "limestone_panel_albedo.png", "limestone_panel_normal.png", "", Color.BLACK, 0.0, "", BaseMaterial3D.TRANSPARENCY_DISABLED, Vector3.ONE, BaseMaterial3D.CULL_BACK, 0.45)
-	_save_mat("metal_cladding", Color(0.96, 0.98, 1.0), 0.42, 0.65, "metal_cladding_albedo.png", "metal_cladding_normal.png", "metal_cladding_roughness.png", Color.BLACK, 0.0, "", BaseMaterial3D.TRANSPARENCY_DISABLED, Vector3.ONE, BaseMaterial3D.CULL_BACK, 1.25)
+	_save_mat("metal_cladding", Color(0.96, 0.98, 1.0), 0.42, 0.65, "metal_cladding_albedo.png", "metal_cladding_normal.png", "", Color.BLACK, 0.0, "", BaseMaterial3D.TRANSPARENCY_DISABLED, Vector3.ONE, BaseMaterial3D.CULL_BACK, 1.25)
 	_save_mat("roof_tpo", Color(0.94, 0.95, 0.96), 0.90, 0.0, "roof_tpo_albedo.png", "roof_tpo_normal.png")
 	_save_mat("trim_black", Color(0.085, 0.092, 0.105), 0.36, 0.74)
 	_save_mat("wood_door", Color(0.36, 0.22, 0.13), 0.62, 0.02)
 	_save_mat("chrome", Color(0.76, 0.79, 0.82), 0.22, 0.88)
 	_save_mat("hvac_galvanized", Color(0.58, 0.61, 0.64), 0.40, 0.75)
 
-	# Glazing, Interior Room Atlas, Lighting & Branding Accents (modulated Day/Night by OaklandBlockVisualController)
+	# Glazing, Interior Room Atlas, Lighting & Branding Accents (upper-floor single-pass sky-reflective panes avoid alpha overdraw!)
 	_save_mat("glass_dark", Color(0.18, 0.26, 0.34, 0.38), 0.05, 0.32, "", "", "", Color.BLACK, 0.0, "", BaseMaterial3D.TRANSPARENCY_ALPHA)
 	_save_mat("glass_balcony", Color(0.50, 0.68, 0.76, 0.28), 0.08, 0.24, "", "", "", Color.BLACK, 0.0, "", BaseMaterial3D.TRANSPARENCY_ALPHA, Vector3.ONE, BaseMaterial3D.CULL_DISABLED)
-	_save_mat("interior_dark", Color(1.0, 1.0, 1.0), 0.88, 0.0, "window_interior_dark_albedo.png")
-	_save_mat("window_warm", Color(0.95, 0.95, 0.95), 0.80, 0.0, "window_interior_lit_albedo.png", "", "", Color(1.0, 0.90, 0.70), 0.0, "window_interior_lit_emission.png")
+	_save_mat("interior_dark", Color(0.56, 0.64, 0.74), 0.10, 0.36, "window_interior_dark_albedo.png")
+	_save_mat("window_warm", Color(0.68, 0.74, 0.82), 0.09, 0.32, "window_interior_lit_albedo.png", "", "", Color(1.0, 0.90, 0.70), 0.0, "window_interior_lit_emission.png")
 	_save_mat("storefront_lit", Color(1.0, 0.96, 0.90), 0.65, 0.0, "window_interior_lit_albedo.png", "", "", Color(1.0, 0.84, 0.56), 0.22, "window_interior_lit_emission.png")
 	_save_mat("lamp_bulb", Color(0.98, 0.95, 0.88), 0.18, 0.0, "", "", "", Color(1.0, 0.88, 0.66), 0.12)
 	# Champagne-gold brushed bronze architectural accent (non-emissive metallic trim!)
@@ -139,7 +141,10 @@ func _init_materials() -> void:
 	_save_mat("car_headlight_led", Color(0.95, 0.97, 1.0), 0.12, 0.10, "", "", "", Color(0.92, 0.96, 1.0), 0.35)
 	_save_mat("car_taillight_red", Color(0.85, 0.09, 0.10), 0.15, 0.10, "", "", "", Color(0.92, 0.12, 0.12), 0.20)
 	_save_mat("tree_bark", Color(0.94, 0.92, 0.88), 0.92, 0.0, "tree_bark_albedo.png", "tree_bark_normal.png")
-	_save_mat("tree_foliage", Color(0.95, 0.98, 0.94), 0.74, 0.0, "tree_foliage_albedo.png", "", "", Color.BLACK, 0.0, "", BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR, Vector3.ONE, BaseMaterial3D.CULL_DISABLED, 1.0, 0.42)
+	var leaf_mat := _save_mat("tree_foliage", Color(0.96, 0.99, 0.94), 0.72, 0.0, "tree_foliage_albedo.png", "", "", Color.BLACK, 0.0, "", BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR, Vector3.ONE, BaseMaterial3D.CULL_DISABLED, 1.0, 0.42)
+	leaf_mat.backlight_enabled = true
+	leaf_mat.backlight = Color(0.32, 0.50, 0.22)
+	ResourceSaver.save(leaf_mat, "%s/tree_foliage.tres" % MATS_DIR)
 
 
 func _mat(key: String) -> StandardMaterial3D:
@@ -602,26 +607,33 @@ func _build_modules() -> void:
 	mb_sig.commit_to_mesh_instance(sig, "TrafficSignalMesh", Vector3.ZERO, true)
 	_save_scene(sig, "%s/oakland_traffic_signal.tscn" % MODULES_DIR)
 
-	# 9. NEW M3 Module: Urban Street Tree (Single Trunk+Canopy ArrayMesh!)
+	# 9. Upgraded M3 Module: Urban Street Tree (Flared Root Bark + Concrete Tree Well Curb + Layered Canopy)
 	var tree := Node3D.new()
 	tree.name = "OaklandStreetTree"
 	var tmb := _MeshBatcher.new(_mats)
-	tmb.add_box(Vector3(1.55, 0.03, 1.55), Vector3(0, 0.015, 0), "trim_black")
-	tmb.add_cylinder(0.14, 0.19, 2.75, Vector3(0, 1.38, 0), "tree_bark", Vector3.ZERO, 8)
+	# Concrete tree-pit border curb & recessed steel soil grate
+	tmb.add_box(Vector3(1.86, 0.09, 1.86), Vector3(0, 0.045, 0), "concrete_curb")
+	tmb.add_box(Vector3(1.50, 0.02, 1.50), Vector3(0, 0.025, 0), "trim_black")
+	# Flared lower collar -> main trunk -> sculptural limb forks
+	tmb.add_cylinder(0.20, 0.27, 0.65, Vector3(0, 0.32, 0), "tree_bark", Vector3.ZERO, 8)
+	tmb.add_cylinder(0.14, 0.20, 2.35, Vector3(0, 1.65, 0), "tree_bark", Vector3.ZERO, 8)
 	for br: Array in [
-		[Vector3(-0.35, 3.1, 0.25), Vector3(22, 0, 26), 1.4],
-		[Vector3(0.38, 3.2, -0.22), Vector3(-20, 0, -28), 1.35],
-		[Vector3(0.12, 3.0, 0.42), Vector3(28, 0, -10), 1.25],
-		[Vector3(-0.18, 3.25, -0.36), Vector3(-26, 0, 14), 1.3]
+		[Vector3(20, 0, 24), 1.45],
+		[Vector3(-18, 0, -25), 1.40],
+		[Vector3(24, 0, -8), 1.35],
+		[Vector3(-22, 0, 12), 1.38]
 	]:
-		tmb.add_cylinder(0.055, 0.09, float(br[2]), br[0] as Vector3, "tree_bark", br[1] as Vector3, 6)
+		var br_rot := br[0] as Vector3
+		var br_len := float(br[1])
+		var br_basis := Basis.from_euler(Vector3(deg_to_rad(br_rot.x), deg_to_rad(br_rot.y), deg_to_rad(br_rot.z)))
+		tmb.add_cylinder(0.055, 0.085, br_len, Vector3(0, 2.45, 0) + br_basis * Vector3(0, br_len * 0.5, 0), "tree_bark", br_rot, 6)
 	var canopy_centers := [
-		[Vector3(0.0, 4.35, 0.0), 2.15],
-		[Vector3(-0.95, 3.85, 0.65), 1.65],
-		[Vector3(0.95, 3.95, -0.55), 1.70],
-		[Vector3(0.45, 3.75, 0.85), 1.55],
-		[Vector3(-0.55, 4.05, -0.85), 1.60],
-		[Vector3(0.0, 5.15, 0.10), 1.45]
+		[Vector3(0.0, 4.40, 0.0), 2.35],
+		[Vector3(-1.02, 3.90, 0.68), 1.80],
+		[Vector3(1.02, 4.00, -0.58), 1.82],
+		[Vector3(0.50, 3.80, 0.90), 1.68],
+		[Vector3(-0.58, 4.10, -0.88), 1.72],
+		[Vector3(0.05, 5.25, 0.12), 1.55]
 	]
 	for cc: Array in canopy_centers:
 		var cp := cc[0] as Vector3
@@ -1018,13 +1030,13 @@ func _build_streets_and_sidewalks(parent: Node3D) -> void:
 	# gl_compatibility's 8-OmniLight3D-per-mesh cap never drops streetlamp pools at night!
 	var mb_markings := _MeshBatcher.new(_mats)
 
-	# 1. Subdivided 4-Quadrant Asphalt Patches (30m cells avoid DirectionalLight shadow moire!)
-	for qx: int in range(4):
-		for qz: int in range(4):
+	# 1. Partition Asphalt into 4 Quadrant Tiles (60m x 60m -> cuts 12 draw calls vs 4x4 while respecting gl_compatibility's 8-OmniLight cap!)
+	for qx: int in range(2):
+		for qz: int in range(2):
 			var mb_tile := _MeshBatcher.new(_mats)
-			var cx := -45.0 + float(qx) * 30.0
-			var cz := -45.0 + float(qz) * 30.0
-			mb_tile.add_box(Vector3(30.0, 0.20, 30.0), Vector3(cx, -0.10, cz), "asphalt", 0.125)
+			var cx := -30.0 + float(qx) * 60.0
+			var cz := -30.0 + float(qz) * 60.0
+			mb_tile.add_box(Vector3(60.0, 0.20, 60.0), Vector3(cx, -0.10, cz), "asphalt", 0.095)
 			mb_tile.commit_to_mesh_instance(parent, "AsphaltTile_%d_%d" % [qx, qz], Vector3.ZERO, false)
 
 	# Slightly darker resurfaced East-West Canal/13th St cross-corridor apron
@@ -1125,6 +1137,22 @@ func _build_streets_and_sidewalks(parent: Node3D) -> void:
 			cp + b * Vector3(0.85, 0, 1.7), cp + b * Vector3(-0.85, 0, 1.7),
 			Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1), Vector3.UP)
 
+	# Flush California municipal red fire-hydrant & yellow loading zone curb paint (zero protruding ledge!)
+	for c_paint: Array in [
+		[-6.12, -11.0, 3.6, "curb_red", -1.0],
+		[6.12, 12.0, 3.6, "curb_red", 1.0],
+		[-6.12, 16.0, 4.8, "curb_yellow", -1.0],
+	]:
+		var cx := float(c_paint[0])
+		var cz := float(c_paint[1])
+		var clen := float(c_paint[2])
+		var cmat := String(c_paint[3])
+		var sgn := float(c_paint[4])
+		mb_markings.add_box(Vector3(0.24, 0.010, clen), Vector3(cx, 0.182, cz), cmat)
+		mb_markings.add_box(Vector3(0.025, 0.182, clen), Vector3(sgn * 5.995, 0.091, cz), cmat)
+	mb_markings.add_box(Vector3(6.2, 0.010, 0.24), Vector3(28.5, 0.182, 52.88), "curb_yellow")
+	mb_markings.add_box(Vector3(6.2, 0.182, 0.025), Vector3(28.5, 0.091, 53.005), "curb_yellow")
+
 	mb_markings.commit_to_mesh_instance(parent, "RoadMarkingsAndDrains", Vector3.ZERO, false)
 
 
@@ -1143,7 +1171,8 @@ func _add_recessed_window_bay(
 	sill_mat: String,
 	interior_mat: String,
 	atlas_idx: int,
-	has_balcony: bool = false
+	has_balcony: bool = false,
+	add_outer_glass: bool = false
 ) -> void:
 	# Recess depth inside outer plane = 0.14m so frame/mullions stand proud with genuine shadow relief!
 	var n_out := (basis * Vector3.BACK).normalized()
@@ -1165,7 +1194,7 @@ func _add_recessed_window_bay(
 	mb.add_box(Vector3(0.055, win_h, 0.10), face_origin + ax_u * u_pos + ax_v * v_mid - n_out * 0.02, frame_mat, 0.5, Vector3(0, rad_to_deg(basis.get_euler().y), 0))
 	mb.add_box(Vector3(win_w, 0.05, 0.10), face_origin + ax_u * u_pos + ax_v * (v_bot + win_h * 0.72) - n_out * 0.02, frame_mat, 0.5, Vector3(0, rad_to_deg(basis.get_euler().y), 0))
 
-	# Recessed interior parallax room plane (at -0.10m from facade face) + reflective outer glass (-0.02m)
+	# Recessed interior parallax room plane (at -0.10m from facade face); ground storefronts layer translucent glass over deep rooms
 	var col := atlas_idx % 2
 	var row := (atlas_idx / 2) % 2
 	var u0 := col * 0.5 + 0.02
@@ -1173,17 +1202,19 @@ func _add_recessed_window_bay(
 	var vv0 := row * 0.5 + 0.02
 	var vv1 := row * 0.5 + 0.48
 
-	var p_in_tl := face_origin + ax_u * (u_pos - hw) + ax_v * v_top - n_out * 0.115
-	var p_in_tr := face_origin + ax_u * (u_pos + hw) + ax_v * v_top - n_out * 0.115
-	var p_in_br := face_origin + ax_u * (u_pos + hw) + ax_v * v_bot - n_out * 0.115
-	var p_in_bl := face_origin + ax_u * (u_pos - hw) + ax_v * v_bot - n_out * 0.115
+	var pane_offset := 0.115 if add_outer_glass else 0.075
+	var p_in_tl := face_origin + ax_u * (u_pos - hw) + ax_v * v_top - n_out * pane_offset
+	var p_in_tr := face_origin + ax_u * (u_pos + hw) + ax_v * v_top - n_out * pane_offset
+	var p_in_br := face_origin + ax_u * (u_pos + hw) + ax_v * v_bot - n_out * pane_offset
+	var p_in_bl := face_origin + ax_u * (u_pos - hw) + ax_v * v_bot - n_out * pane_offset
 	mb.add_quad(interior_mat, p_in_tl, p_in_tr, p_in_br, p_in_bl, Vector2(u0, vv0), Vector2(u1, vv0), Vector2(u1, vv1), Vector2(u0, vv1), n_out)
 
-	var p_gl_tl := face_origin + ax_u * (u_pos - hw) + ax_v * v_top - n_out * 0.045
-	var p_gl_tr := face_origin + ax_u * (u_pos + hw) + ax_v * v_top - n_out * 0.045
-	var p_gl_br := face_origin + ax_u * (u_pos + hw) + ax_v * v_bot - n_out * 0.045
-	var p_gl_bl := face_origin + ax_u * (u_pos - hw) + ax_v * v_bot - n_out * 0.045
-	mb.add_quad("glass_dark", p_gl_tl, p_gl_tr, p_gl_br, p_gl_bl, Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1), n_out)
+	if add_outer_glass:
+		var p_gl_tl := face_origin + ax_u * (u_pos - hw) + ax_v * v_top - n_out * 0.045
+		var p_gl_tr := face_origin + ax_u * (u_pos + hw) + ax_v * v_top - n_out * 0.045
+		var p_gl_br := face_origin + ax_u * (u_pos + hw) + ax_v * v_bot - n_out * 0.045
+		var p_gl_bl := face_origin + ax_u * (u_pos - hw) + ax_v * v_bot - n_out * 0.045
+		mb.add_quad("glass_dark", p_gl_tl, p_gl_tr, p_gl_br, p_gl_bl, Vector2(0, 0), Vector2(1, 0), Vector2(1, 1), Vector2(0, 1), n_out)
 
 	if has_balcony:
 		var yaw_deg := rad_to_deg(basis.get_euler().y)
@@ -1210,59 +1241,84 @@ func _populate_building_facade(parent: Node3D, b: Dictionary, b_index: int) -> v
 	var b_lit := bool(b.get("lit_windows", true))
 
 	b_node.position = pos
-	var mb := _MeshBatcher.new(_mats)
+	# Split coarse shadow-casting envelope (StructureMesh) from crisp facade articulation (FacadeDetailMesh, cast_shadow=OFF)
+	var mb_struct := _MeshBatcher.new(_mats)
+	var mb_detail := _MeshBatcher.new(_mats)
 
-	# 1. Core Architectural Volume recessed -0.18m inside collider so 0.12m recessed interiors never clip masonry!
+	# 1. Core Architectural Volume recessed -0.18m inside collider so recessed bays never clip masonry!
 	var core_sz := Vector3(sz.x - 0.36, sz.y - 0.35, sz.z - 0.36)
-	mb.add_box(core_sz, Vector3(0, core_sz.y * 0.5, 0), body_mat, 0.24)
+	mb_struct.add_box(core_sz, Vector3(0, core_sz.y * 0.5, 0), body_mat, 0.24)
 
-	# Architectural water-table base plinth & ground-floor beltline stringcourse (stone/charcoal, NEVER neon orange)
+	# Architectural water-table base plinth & ground-floor beltline stringcourse
 	var base_mat := "limestone" if body_mat != "limestone" else "charcoal_facade"
-	mb.add_box(Vector3(sz.x - 0.08, 0.52, sz.z - 0.08), Vector3(0, 0.26, 0), base_mat, 0.3)
-	mb.add_box(Vector3(sz.x + 0.06, 0.22, sz.z + 0.06), Vector3(0, 3.55, 0), trim_mat, 0.35)
+	mb_struct.add_box(Vector3(sz.x - 0.08, 0.52, sz.z - 0.08), Vector3(0, 0.26, 0), base_mat, 0.3)
+	mb_detail.add_box(Vector3(sz.x + 0.06, 0.22, sz.z + 0.06), Vector3(0, 3.55, 0), trim_mat, 0.35)
 
-	# Parapet walls framing real TPO membrane roof (instead of colored cube lids)
+	# Parapet walls framing real TPO membrane roof
 	var par_h := 0.58
 	var par_y := core_sz.y + par_h * 0.5 - 0.05
-	mb.add_box(Vector3(core_sz.x - 0.3, 0.08, core_sz.z - 0.3), Vector3(0, core_sz.y - 0.02, 0), "roof_tpo", 0.20)
+	mb_struct.add_box(Vector3(core_sz.x - 0.3, 0.08, core_sz.z - 0.3), Vector3(0, core_sz.y - 0.02, 0), "roof_tpo", 0.20)
 	for edge_par: Array in [
 		[Vector3(sz.x + 0.04, par_h, 0.34), Vector3(0, par_y, sz.z * 0.5 - 0.15)],
 		[Vector3(sz.x + 0.04, par_h, 0.34), Vector3(0, par_y, -(sz.z * 0.5 - 0.15))],
 		[Vector3(0.34, par_h, sz.z + 0.04), Vector3(sz.x * 0.5 - 0.15, par_y, 0)],
 		[Vector3(0.34, par_h, sz.z + 0.04), Vector3(-(sz.x * 0.5 - 0.15), par_y, 0)],
 	]:
-		mb.add_box(edge_par[0] as Vector3, edge_par[1] as Vector3, body_mat, 0.24)
+		mb_struct.add_box(edge_par[0] as Vector3, edge_par[1] as Vector3, body_mat, 0.24)
 	# Sheet-metal parapet coping cap
-	mb.add_box(Vector3(sz.x + 0.16, 0.10, 0.42), Vector3(0, core_sz.y + par_h - 0.02, sz.z * 0.5 - 0.15), trim_mat, 0.5)
-	mb.add_box(Vector3(sz.x + 0.16, 0.10, 0.42), Vector3(0, core_sz.y + par_h - 0.02, -(sz.z * 0.5 - 0.15)), trim_mat, 0.5)
-	mb.add_box(Vector3(0.42, 0.10, sz.z + 0.16), Vector3(sz.x * 0.5 - 0.15, core_sz.y + par_h - 0.02, 0), trim_mat, 0.5)
-	mb.add_box(Vector3(0.42, 0.10, sz.z + 0.16), Vector3(-(sz.x * 0.5 - 0.15), core_sz.y + par_h - 0.02, 0), trim_mat, 0.5)
+	mb_struct.add_box(Vector3(sz.x + 0.16, 0.10, 0.42), Vector3(0, core_sz.y + par_h - 0.02, sz.z * 0.5 - 0.15), trim_mat, 0.5)
+	mb_struct.add_box(Vector3(sz.x + 0.16, 0.10, 0.42), Vector3(0, core_sz.y + par_h - 0.02, -(sz.z * 0.5 - 0.15)), trim_mat, 0.5)
+	mb_struct.add_box(Vector3(0.42, 0.10, sz.z + 0.16), Vector3(sz.x * 0.5 - 0.15, core_sz.y + par_h - 0.02, 0), trim_mat, 0.5)
+	mb_struct.add_box(Vector3(0.42, 0.10, sz.z + 0.16), Vector3(-(sz.x * 0.5 - 0.15), core_sz.y + par_h - 0.02, 0), trim_mat, 0.5)
 
-	# Corner structural pilasters on all 4 corners for deep architectural relief
+	# Corner structural pilasters on all 4 corners
 	for cx: float in [-1.0, 1.0]:
 		for cz: float in [-1.0, 1.0]:
-			mb.add_box(Vector3(0.85, core_sz.y, 0.85), Vector3(cx * (sz.x * 0.5 - 0.32), core_sz.y * 0.5, cz * (sz.z * 0.5 - 0.32)), base_mat if style != "underworld_flagship" else "charcoal_facade", 0.28)
+			mb_struct.add_box(Vector3(0.85, core_sz.y, 0.85), Vector3(cx * (sz.x * 0.5 - 0.32), core_sz.y * 0.5, cz * (sz.z * 0.5 - 0.32)), base_mat if style != "underworld_flagship" else "charcoal_facade", 0.28)
 
-	# 2. Articulated Rooftop Mechanical Infrastructure (HVAC chillers, ducts, bulkhead, telecom mast)
+	# 2. Varied Skyline Silhouettes & Articulated Rooftop Infrastructure
 	var ry := core_sz.y
 	var hvac_x := -sz.x * 0.16
 	var hvac_z := -sz.z * 0.12
-	mb.add_box(Vector3(3.4, 1.15, 2.2), Vector3(hvac_x, ry + 0.575, hvac_z), "hvac_galvanized", 0.45)
-	mb.add_box(Vector3(1.1, 0.22, 1.1), Vector3(hvac_x - 0.75, ry + 1.24, hvac_z), "trim_black", 0.5)
-	mb.add_box(Vector3(1.1, 0.22, 1.1), Vector3(hvac_x + 0.75, ry + 1.24, hvac_z), "trim_black", 0.5)
-	mb.add_box(Vector3(0.55, 0.45, 3.8), Vector3(hvac_x + 1.8, ry + 0.35, hvac_z + 1.8), "hvac_galvanized", 0.45)
-	# Roof stair access bulkhead + penthouse trim on flagship buildings
-	mb.add_box(Vector3(2.8, 2.2, 3.2), Vector3(sz.x * 0.20, ry + 1.1, sz.z * 0.18), trim_mat, 0.3)
-	mb.add_box(Vector3(1.05, 1.9, 0.12), Vector3(sz.x * 0.20, ry + 0.95, sz.z * 0.18 + 1.62), "hvac_galvanized", 0.5)
-	if style in ["corner_financial", "underworld_flagship"]:
-		# Stepped architectural crown screen & cellular mast array
-		mb.add_box(Vector3(sz.x * 0.52, 1.65, sz.z * 0.46), Vector3(0, ry + 0.82, 0), "metal_cladding", 0.35)
-		mb.add_box(Vector3(0.12, 3.4, 0.12), Vector3(-sz.x * 0.32, ry + 1.7, sz.z * 0.28), "chrome")
-		mb.add_box(Vector3(0.32, 0.85, 0.18), Vector3(-sz.x * 0.32, ry + 3.0, sz.z * 0.28), "hvac_galvanized")
-	if style == "underworld_flagship":
-		# Vertical champagne-gold architectural facade fins on THE UNDERWORLD lounge
+	mb_detail.add_box(Vector3(3.4, 1.15, 2.2), Vector3(hvac_x, ry + 0.575, hvac_z), "hvac_galvanized", 0.45)
+	mb_detail.add_box(Vector3(1.1, 0.22, 1.1), Vector3(hvac_x - 0.75, ry + 1.24, hvac_z), "trim_black", 0.5)
+	mb_detail.add_box(Vector3(1.1, 0.22, 1.1), Vector3(hvac_x + 0.75, ry + 1.24, hvac_z), "trim_black", 0.5)
+	mb_detail.add_box(Vector3(0.55, 0.45, 3.8), Vector3(hvac_x + 1.8, ry + 0.35, hvac_z + 1.8), "hvac_galvanized", 0.45)
+	# Roof stair access bulkhead
+	mb_struct.add_box(Vector3(2.8, 2.2, 3.2), Vector3(sz.x * 0.20, ry + 1.1, sz.z * 0.18), trim_mat, 0.3)
+	mb_detail.add_box(Vector3(1.05, 1.9, 0.12), Vector3(sz.x * 0.20, ry + 0.95, sz.z * 0.18 + 1.62), "hvac_galvanized", 0.5)
+
+	if style == "corner_financial":
+		# Stepped classical-modern limestone & recessed glass penthouse tier
+		mb_struct.add_box(Vector3(sz.x * 0.56, 2.1, sz.z * 0.50), Vector3(0.2, ry + 1.05, -0.2), "limestone", 0.30)
+		mb_struct.add_box(Vector3(sz.x * 0.60, 0.20, sz.z * 0.54), Vector3(0.2, ry + 2.15, -0.2), "charcoal_facade", 0.4)
+		mb_detail.add_box(Vector3(sz.x * 0.58, 1.15, sz.z * 0.46), Vector3(0.2, ry + 1.20, -0.2), "interior_dark", 0.5)
+		mb_detail.add_box(Vector3(0.12, 3.6, 0.12), Vector3(-sz.x * 0.32, ry + 1.8, sz.z * 0.28), "chrome")
+	elif style == "underworld_flagship":
+		# Rooftop VIP terrace pergola & brushed gold crown accents
+		mb_struct.add_box(Vector3(sz.x * 0.54, 1.55, sz.z * 0.48), Vector3(-0.6, ry + 0.78, 0.0), "charcoal_facade", 0.35)
+		for p_z: float in [-4.0, 0.0, 4.0]:
+			mb_detail.add_box(Vector3(6.4, 0.16, 0.18), Vector3(0.6, ry + 2.45, p_z), "trim_black", 0.5)
+		for c_px: float in [-2.2, 3.4]:
+			mb_detail.add_box(Vector3(0.20, 2.45, 0.20), Vector3(c_px, ry + 1.22, -4.0), "trim_black", 0.5)
+			mb_detail.add_box(Vector3(0.20, 2.45, 0.20), Vector3(c_px, ry + 1.22, 4.0), "trim_black", 0.5)
+		mb_detail.add_box(Vector3(0.08, 0.08, 8.6), Vector3(3.8, ry + 2.48, 0.0), "gold_sign_emissive", 0.5)
+		# Vertical champagne-gold architectural facade fins
 		for fin_z: float in [-7.2, -3.6, 3.6, 7.2]:
-			mb.add_box(Vector3(0.24, core_sz.y - 1.2, 0.12), Vector3(sz.x * 0.5 - 0.04, core_sz.y * 0.5, fin_z), "gold_accent", 0.5)
+			mb_detail.add_box(Vector3(0.24, core_sz.y - 1.2, 0.12), Vector3(sz.x * 0.5 - 0.04, core_sz.y * 0.5, fin_z), "gold_accent", 0.5)
+	elif style == "industrial_loft":
+		# Three sawtooth clerestory skylight monitors + cylindrical galvanized roof water tank
+		for sk_x: float in [-9.2, 0.0, 9.2]:
+			mb_struct.add_box(Vector3(5.6, 1.35, 8.4), Vector3(sk_x, ry + 0.68, 0.0), "metal_cladding", 0.35, Vector3(0, 0, -14.0))
+			mb_detail.add_box(Vector3(0.16, 1.15, 7.9), Vector3(sk_x - 2.65, ry + 0.72, 0.0), "storefront_lit", 0.5)
+		mb_struct.add_cylinder(1.55, 1.65, 2.8, Vector3(sz.x * 0.34, ry + 3.0, -sz.z * 0.22), "hvac_galvanized", Vector3.ZERO, 10)
+		mb_detail.add_box(Vector3(2.2, 1.7, 2.2), Vector3(sz.x * 0.34, ry + 0.85, -sz.z * 0.22), "trim_black", 0.5)
+	elif is_res:
+		# Stepped residential brick cornice breaks & masonry chimney flues for organic silhouette
+		mb_struct.add_box(Vector3(1.1, 1.4, 1.4), Vector3(-sz.x * 0.28, ry + 0.7, sz.z * 0.24), body_mat, 0.35)
+		mb_struct.add_box(Vector3(1.25, 0.16, 1.55), Vector3(-sz.x * 0.28, ry + 1.44, sz.z * 0.24), "limestone", 0.5)
+		if sz.z >= 20.0:
+			mb_struct.add_box(Vector3(3.6, 1.1, sz.z * 0.36), Vector3(-sz.x * 0.20, ry + 0.55, -sz.z * 0.14), body_mat, 0.30)
 
 	# 3. Four-Sided Facade Bay Grid (Street + Secondary + Side/Alley Elevations)
 	var dirs := [
@@ -1291,42 +1347,42 @@ func _populate_building_facade(parent: Node3D, b: Dictionary, b_index: int) -> v
 				var seed_idx := b_index * 17 + c_idx * 3 + d_name.length()
 				if is_res and is_primary and c_idx < door_cnt:
 					# Modern Brownstone / Townhouse Stoop with Handrails
-					mb.add_box(Vector3(2.2, 0.42, 1.48), d_pos + d_basis * Vector3(ux, 0.21, 0.74), "limestone", 0.4, Vector3(0, d_rot, 0))
-					mb.add_box(Vector3(1.5, 2.5, 0.14), d_pos + d_basis * Vector3(ux, 1.65, 0.02), "wood_door", 0.5, Vector3(0, d_rot, 0))
-					mb.add_box(Vector3(1.8, 0.12, 0.95), d_pos + d_basis * Vector3(ux, 3.05, 0.48), trim_mat, 0.5, Vector3(0, d_rot, 0))
-					mb.add_box(Vector3(0.05, 0.85, 1.35), d_pos + d_basis * Vector3(ux - 0.95, 0.82, 0.72), "chrome", 0.5, Vector3(0, d_rot, 0))
-					mb.add_box(Vector3(0.05, 0.85, 1.35), d_pos + d_basis * Vector3(ux + 0.95, 0.82, 0.72), "chrome", 0.5, Vector3(0, d_rot, 0))
+					mb_detail.add_box(Vector3(2.2, 0.42, 1.48), d_pos + d_basis * Vector3(ux, 0.21, 0.74), "limestone", 0.4, Vector3(0, d_rot, 0))
+					mb_detail.add_box(Vector3(1.5, 2.5, 0.14), d_pos + d_basis * Vector3(ux, 1.65, 0.02), "wood_door", 0.5, Vector3(0, d_rot, 0))
+					mb_detail.add_box(Vector3(1.8, 0.12, 0.95), d_pos + d_basis * Vector3(ux, 3.05, 0.48), trim_mat, 0.5, Vector3(0, d_rot, 0))
+					mb_detail.add_box(Vector3(0.05, 0.85, 1.35), d_pos + d_basis * Vector3(ux - 0.95, 0.82, 0.72), "chrome", 0.5, Vector3(0, d_rot, 0))
+					mb_detail.add_box(Vector3(0.05, 0.85, 1.35), d_pos + d_basis * Vector3(ux + 0.95, 0.82, 0.72), "chrome", 0.5, Vector3(0, d_rot, 0))
 				elif style == "ev_garage" and is_primary:
-					# Translucent Sectional Roll-Up EV Bay Doors
-					_add_recessed_window_bay(mb, d_pos, d_basis, ux, 0.15, 2.75, 2.95, "trim_black", "charcoal_facade", "interior_dark", seed_idx, false)
+					_add_recessed_window_bay(mb_detail, d_pos, d_basis, ux, 0.15, 2.75, 2.95, "trim_black", "charcoal_facade", "interior_dark", seed_idx, false, true)
 				else:
-					# Commercial Storefront Floor-to-Ceiling Glazing + Doors
 					var is_door_bay := (c_idx == col_cnt / 2) or (door_cnt > 1 and c_idx == 0)
 					if is_door_bay and is_primary:
-						_add_recessed_window_bay(mb, d_pos, d_basis, ux, 0.08, 2.10, 3.15, "chrome" if style == "underworld_flagship" else trim_mat, "charcoal_facade", "storefront_lit", seed_idx, false)
+						_add_recessed_window_bay(mb_detail, d_pos, d_basis, ux, 0.08, 2.10, 3.15, "chrome" if style == "underworld_flagship" else trim_mat, "charcoal_facade", "storefront_lit", seed_idx, false, true)
 					else:
 						var smat := "storefront_lit" if b_lit else "interior_dark"
-						_add_recessed_window_bay(mb, d_pos, d_basis, ux, 0.55, 2.60, 2.65, trim_mat, base_mat, smat, seed_idx, false)
+						_add_recessed_window_bay(mb_detail, d_pos, d_basis, ux, 0.55, 2.60, 2.65, trim_mat, base_mat, smat, seed_idx, false, true)
 					if style == "hospitality_bistro" and is_primary and absf(ux) > 1.2:
-						# Bistro steel & glass outdoor patio railing along facade curb
-						mb.add_box(Vector3(2.8, 0.92, 0.06), d_pos + d_basis * Vector3(ux, 0.46, 1.45), "glass_balcony", 0.5, Vector3(0, d_rot, 0))
-						mb.add_box(Vector3(2.85, 0.06, 0.08), d_pos + d_basis * Vector3(ux, 0.94, 1.45), "trim_black", 0.5, Vector3(0, d_rot, 0))
+						# Bistro steel & glass outdoor patio railing + small cafe table/chairs inside patio zone
+						mb_detail.add_box(Vector3(2.8, 0.92, 0.06), d_pos + d_basis * Vector3(ux, 0.46, 1.45), "glass_balcony", 0.5, Vector3(0, d_rot, 0))
+						mb_detail.add_box(Vector3(2.85, 0.06, 0.08), d_pos + d_basis * Vector3(ux, 0.94, 1.45), "trim_black", 0.5, Vector3(0, d_rot, 0))
+						mb_detail.add_cylinder(0.36, 0.36, 0.05, d_pos + d_basis * Vector3(ux, 0.74, 0.85), "wood_door", Vector3.ZERO, 8)
+						mb_detail.add_cylinder(0.05, 0.06, 0.72, d_pos + d_basis * Vector3(ux, 0.36, 0.85), "trim_black", Vector3.ZERO, 6)
 
-			# Slim Modern Glass-and-Steel Architectural Canopy (tie-rods cleanly below signage)
+			# Slim Modern Glass-and-Steel Architectural Canopy
 			if is_primary and not awning_mat.is_empty():
 				var can_w := span * 0.72
-				mb.add_box(Vector3(can_w, 0.08, 1.55), d_pos + d_basis * Vector3(0, 3.30, 0.78), "trim_black", 0.5, Vector3(0, d_rot, 0))
-				mb.add_box(Vector3(can_w - 0.14, 0.05, 1.42), d_pos + d_basis * Vector3(0, 3.31, 0.78), awning_mat if awning_mat != "trim_black" else "glass_balcony", 0.5, Vector3(0, d_rot, 0))
+				mb_detail.add_box(Vector3(can_w, 0.08, 1.55), d_pos + d_basis * Vector3(0, 3.30, 0.78), "trim_black", 0.5, Vector3(0, d_rot, 0))
+				mb_detail.add_box(Vector3(can_w - 0.14, 0.05, 1.42), d_pos + d_basis * Vector3(0, 3.31, 0.78), awning_mat if awning_mat != "trim_black" else "glass_balcony", 0.5, Vector3(0, d_rot, 0))
 				for rod_x: float in [-can_w * 0.36, 0.0, can_w * 0.36]:
-					mb.add_box(Vector3(0.035, 0.035, 1.40), d_pos + d_basis * Vector3(rod_x, 3.48, 0.70), "chrome", 0.5, Vector3(14, d_rot, 0))
+					mb_detail.add_box(Vector3(0.035, 0.035, 1.40), d_pos + d_basis * Vector3(rod_x, 3.48, 0.70), "chrome", 0.5, Vector3(14, d_rot, 0))
 
-			# Primary Storefront Sign Board + Channel Backlight Trim (above beltline, below floor-1 sills)
+			# Primary Storefront Sign Board + Channel Backlight Trim
 			var sign_txt := String(b.get("sign_text", ""))
 			if is_primary and not sign_txt.is_empty():
 				var sb_w := minf(span * 0.70, 11.4)
-				mb.add_box(Vector3(sb_w, 0.72, 0.14), d_pos + d_basis * Vector3(0, 4.02, 0.07), "charcoal_facade", 0.5, Vector3(0, d_rot, 0))
-				mb.add_box(Vector3(sb_w + 0.08, 0.05, 0.16), d_pos + d_basis * Vector3(0, 4.40, 0.07), "gold_sign_emissive", 0.5, Vector3(0, d_rot, 0))
-				mb.add_box(Vector3(sb_w + 0.08, 0.05, 0.16), d_pos + d_basis * Vector3(0, 3.64, 0.07), "gold_sign_emissive", 0.5, Vector3(0, d_rot, 0))
+				mb_detail.add_box(Vector3(sb_w, 0.72, 0.14), d_pos + d_basis * Vector3(0, 4.02, 0.07), "charcoal_facade", 0.5, Vector3(0, d_rot, 0))
+				mb_detail.add_box(Vector3(sb_w + 0.08, 0.05, 0.16), d_pos + d_basis * Vector3(0, 4.40, 0.07), "gold_sign_emissive", 0.5, Vector3(0, d_rot, 0))
+				mb_detail.add_box(Vector3(sb_w + 0.08, 0.05, 0.16), d_pos + d_basis * Vector3(0, 3.64, 0.07), "gold_sign_emissive", 0.5, Vector3(0, d_rot, 0))
 				var s_lbl := Label3D.new()
 				s_lbl.name = "FacadeSignText"
 				s_lbl.text = sign_txt
@@ -1337,12 +1393,11 @@ func _populate_building_facade(parent: Node3D, b: Dictionary, b_index: int) -> v
 				s_lbl.rotation_degrees = Vector3(0, d_rot, 0)
 				b_node.add_child(s_lbl)
 
-		# Upper Floors Fenestration across ALL 4 Elevations (zero blank rear/side monoliths!)
+		# Upper Floors Fenestration across ALL 4 Elevations (single-pass glossy panes, ZERO upper alpha overdraw!)
 		for fl: int in range(1, floors):
 			var wy := 1.65 + float(fl) * 3.15
 			if wy + 2.1 >= core_sz.y - 0.3:
 				continue
-			# Vertical inter-bay pilasters on primary & secondary streets
 			var bay_stride := col_cnt if (is_primary or is_secondary) else maxi(2, col_cnt - 1)
 			var u_span := (span - 3.6)
 			for c_idx: int in range(bay_stride):
@@ -1351,9 +1406,17 @@ func _populate_building_facade(parent: Node3D, b: Dictionary, b_index: int) -> v
 				var is_window_lit := b_lit and (((fl * 3 + c_idx + b_index) % 5) != 0)
 				var win_mat := "window_warm" if is_window_lit else "interior_dark"
 				var add_balc := is_res and is_primary and ((c_idx + fl) % 2 == 0)
-				_add_recessed_window_bay(mb, d_pos, d_basis, ux, wy, 1.75, 2.15, trim_mat, base_mat, win_mat, seed_idx, add_balc)
+				_add_recessed_window_bay(mb_detail, d_pos, d_basis, ux, wy, 1.75, 2.15, trim_mat, base_mat, win_mat, seed_idx, add_balc, false)
 
-	mb.commit_to_mesh_instance(b_node, "ArchitecturalMesh")
+	mb_struct.commit_to_mesh_instance(b_node, "StructureMesh", Vector3.ZERO, true)
+	mb_detail.commit_to_mesh_instance(b_node, "FacadeDetailMesh", Vector3.ZERO, false, 145.0)
+	var occ := OccluderInstance3D.new()
+	occ.name = "BuildingOccluder"
+	var box_occ := BoxOccluder3D.new()
+	box_occ.size = Vector3(maxf(2.0, core_sz.x - 0.8), maxf(2.0, core_sz.y - 0.8), maxf(2.0, core_sz.z - 0.8))
+	occ.occluder = box_occ
+	occ.position = Vector3(0, box_occ.size.y * 0.5, 0)
+	b_node.add_child(occ)
 	if style in ["corner_financial", "hospitality_bistro", "underworld_flagship", "retail_loft"] and String(b["name"]) != "HaberdasheryRow_NW":
 		var out_sign := Vector3(1, 0, 0) if face_dir == "east" else (Vector3(-1, 0, 0) if face_dir == "west" else Vector3(0, 0, 1))
 		var out_off := (sz.x * 0.5 + 1.8) if face_dir in ["east", "west"] else (sz.z * 0.5 + 1.8)
@@ -1518,16 +1581,16 @@ func _build_oakland_world_scene() -> void:
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-	env.ambient_light_sky_contribution = 0.85
-	env.ambient_light_energy = 0.46
+	env.ambient_light_sky_contribution = 0.90
+	env.ambient_light_energy = 0.58
 	env.tonemap_mode = Environment.TONE_MAPPER_ACES
-	env.tonemap_exposure = 0.96
-	env.glow_enabled = true
-	env.glow_intensity = 0.25
-	env.glow_bloom = 0.05
+	env.tonemap_exposure = 0.98
+	env.glow_enabled = false
+	env.glow_intensity = 0.48
+	env.glow_bloom = 0.12
 	env.fog_enabled = true
 	env.fog_light_color = Color(0.68, 0.74, 0.82)
-	env.fog_density = 0.0022
+	env.fog_density = 0.0020
 	var env_path := "%s/oakland_env.tres" % ROOT_DIR
 	ResourceSaver.save(env, env_path)
 
@@ -1542,20 +1605,11 @@ func _build_oakland_world_scene() -> void:
 	sun.light_color = Color(1.0, 0.94, 0.84)
 	sun.light_energy = 1.24
 	sun.shadow_enabled = true
-	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-	sun.directional_shadow_max_distance = 130.0
-	sun.directional_shadow_split_1 = 0.28
-	sun.shadow_bias = 0.08
-	sun.shadow_normal_bias = 1.5
+	sun.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+	sun.directional_shadow_max_distance = 105.0
+	sun.shadow_bias = 0.06
+	sun.shadow_normal_bias = 1.4
 	world.add_child(sun)
-
-	var fill := DirectionalLight3D.new()
-	fill.name = "SkyFillLight"
-	fill.rotation_degrees = Vector3(-55.0, -142.0, 0.0)
-	fill.light_color = Color(0.62, 0.76, 0.98)
-	fill.light_energy = 0.32
-	fill.shadow_enabled = false
-	world.add_child(fill)
 
 	var vctrl := Node.new()
 	vctrl.name = "M3VisualController"

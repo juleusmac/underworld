@@ -11,10 +11,27 @@ const MAT_DIR := "res://assets/materials/oakland"
 
 var _current_mode: String = "day"
 var _mat_cache: Dictionary = {}
+var _prewarm_frames_left: int = 2
 
 
 func _ready() -> void:
 	set_time_of_day(initial_time_of_day)
+	var vp := get_viewport()
+	if vp != null:
+		# Keep occlusion culling OFF for 2 startup frames so gl_compatibility compiles all shaders upfront.
+		vp.use_occlusion_culling = false
+	_prewarm_frames_left = 2
+	set_process(true)
+
+
+func _process(_delta: float) -> void:
+	if _prewarm_frames_left > 0:
+		_prewarm_frames_left -= 1
+		return
+	var vp := get_viewport()
+	if vp != null:
+		vp.use_occlusion_culling = true
+	set_process(false)
 
 
 func get_time_of_day() -> String:
@@ -45,32 +62,32 @@ func set_time_of_day(mode: String) -> void:
 	if we != null and we.environment != null:
 		var env := we.environment
 		env.tonemap_mode = Environment.TONE_MAPPER_ACES
-		env.tonemap_exposure = 0.96 if not is_night else 1.08
+		env.tonemap_exposure = 0.98 if not is_night else 1.08
 		env.tonemap_white = 1.15
-		env.glow_enabled = true
-		env.glow_intensity = 0.25 if not is_night else 0.58
-		env.glow_bloom = 0.05 if not is_night else 0.16
-		env.glow_hdr_threshold = 1.05 if not is_night else 0.90
+		env.glow_enabled = is_night
+		env.glow_intensity = 0.52 if is_night else 0.0
+		env.glow_bloom = 0.14 if is_night else 0.0
+		env.glow_hdr_threshold = 0.92
 		env.fog_enabled = true
-		env.fog_density = 0.0022 if not is_night else 0.0036
+		env.fog_density = 0.0020 if not is_night else 0.0034
 
 		var sky := env.sky
 		var psky := sky.sky_material as ProceduralSkyMaterial if sky != null else null
 		if is_night:
 			env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-			env.ambient_light_sky_contribution = 0.70
-			env.ambient_light_energy = 0.24
-			env.fog_light_color = Color(0.06, 0.08, 0.12)
+			env.ambient_light_sky_contribution = 0.82
+			env.ambient_light_energy = 0.42
+			env.fog_light_color = Color(0.08, 0.10, 0.16)
 			if psky != null:
-				psky.sky_top_color = Color(0.018, 0.026, 0.058)
-				psky.sky_horizon_color = Color(0.065, 0.075, 0.115)
-				psky.ground_bottom_color = Color(0.015, 0.018, 0.024)
-				psky.ground_horizon_color = Color(0.045, 0.050, 0.068)
+				psky.sky_top_color = Color(0.032, 0.048, 0.096)
+				psky.sky_horizon_color = Color(0.095, 0.120, 0.185)
+				psky.ground_bottom_color = Color(0.024, 0.030, 0.042)
+				psky.ground_horizon_color = Color(0.065, 0.075, 0.105)
 				psky.sun_angle_max = 12.0
 		else:
 			env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
-			env.ambient_light_sky_contribution = 0.85
-			env.ambient_light_energy = 0.46
+			env.ambient_light_sky_contribution = 0.90
+			env.ambient_light_energy = 0.58
 			env.fog_light_color = Color(0.68, 0.74, 0.82)
 			if psky != null:
 				psky.sky_top_color = Color(0.24, 0.44, 0.72)
@@ -80,29 +97,23 @@ func set_time_of_day(mode: String) -> void:
 				psky.sun_angle_max = 22.0
 
 	if key_light != null:
-		key_light.shadow_enabled = true
-		key_light.directional_shadow_mode = DirectionalLight3D.SHADOW_PARALLEL_2_SPLITS
-		key_light.directional_shadow_max_distance = 130.0
-		key_light.directional_shadow_split_1 = 0.28
-		key_light.shadow_bias = 0.08
-		key_light.shadow_normal_bias = 1.5
+		key_light.shadow_enabled = (not is_night)
+		key_light.directional_shadow_mode = DirectionalLight3D.SHADOW_ORTHOGONAL
+		key_light.directional_shadow_max_distance = 105.0
+		key_light.shadow_bias = 0.06
+		key_light.shadow_normal_bias = 1.4
 		if is_night:
 			key_light.rotation_degrees = Vector3(-48.0, 32.0, 0.0)
-			key_light.light_color = Color(0.52, 0.64, 0.92)
-			key_light.light_energy = 0.22
+			key_light.light_color = Color(0.56, 0.68, 0.96)
+			key_light.light_energy = 0.34
 		else:
 			key_light.rotation_degrees = Vector3(-40.0, 34.0, 0.0)
 			key_light.light_color = Color(1.0, 0.94, 0.84)
 			key_light.light_energy = 1.24
 
 	if fill_light != null:
+		fill_light.visible = false
 		fill_light.shadow_enabled = false
-		if is_night:
-			fill_light.light_color = Color(0.22, 0.28, 0.42)
-			fill_light.light_energy = 0.14
-		else:
-			fill_light.light_color = Color(0.62, 0.76, 0.98)
-			fill_light.light_energy = 0.32
 
 	_apply_shared_emissive("window_warm", 0.0 if not is_night else 2.15)
 	_apply_shared_emissive("storefront_lit", 0.22 if not is_night else 2.25)

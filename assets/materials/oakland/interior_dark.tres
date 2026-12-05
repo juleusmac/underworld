@@ -3,6 +3,8 @@
 [ext_resource type="Texture2D" path="res://assets/textures/oakland_m3/window_interior_dark_albedo.png" id="1_qtbio"]
 
 [resource]
+albedo_color = Color(0.56, 0.64, 0.74, 1)
 albedo_texture = ExtResource("1_qtbio")
-roughness = 0.88
+metallic = 0.36
+roughness = 0.1
 texture_filter = 5

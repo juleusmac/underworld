@@ -54,7 +54,7 @@ _surfaces = [{
 "vertex_data": PackedByteArray("KVyPvY/ClT/MzEw+KVyPPY/ClT/MzEw+KVyPPXoUbj/MzEw+KVyPvY/ClT/MzEw+KVyPPXoUbj/MzEw+KVyPvXoUbj/MzEw+KVyPPY/ClT+PwvU9KVyPvY/ClT+PwvU9KVyPvXoUbj+PwvU9KVyPPY/ClT+PwvU9KVyPvXoUbj+PwvU9KVyPPXoUbj+PwvU9KVyPPY/ClT/MzEw+KVyPPY/ClT+PwvU9KVyPPXoUbj+PwvU9KVyPPY/ClT/MzEw+KVyPPXoUbj+PwvU9KVyPPXoUbj/MzEw+KVyPvY/ClT+PwvU9KVyPvY/ClT/MzEw+KVyPvXoUbj/MzEw+KVyPvY/ClT+PwvU9KVyPvXoUbj/MzEw+KVyPvXoUbj+PwvU9KVyPvY/ClT+PwvU9KVyPPY/ClT+PwvU9KVyPPY/ClT/MzEw+KVyPvY/ClT+PwvU9KVyPPY/ClT/MzEw+KVyPvY/ClT/MzEw+KVyPvXoUbj/MzEw+KVyPPXoUbj/MzEw+KVyPPXoUbj+PwvU9KVyPvXoUbj/MzEw+KVyPPXoUbj+PwvU9KVyPvXoUbj+PwvU9/3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+/")
 }]
 
-[node name="OaklandTrafficSignal" type="Node3D" unique_id=1639505502]
+[node name="OaklandTrafficSignal" type="Node3D" unique_id=1798787903]
 
-[node name="TrafficSignalMesh" type="MeshInstance3D" parent="." unique_id=226775329]
+[node name="TrafficSignalMesh" type="MeshInstance3D" parent="." unique_id=1014188363]
 mesh = SubResource("ArrayMesh_lk2rt")

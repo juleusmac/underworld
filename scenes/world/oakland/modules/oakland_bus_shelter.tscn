@@ -64,7 +64,7 @@ _surfaces = [{
 "vertex_data": PackedByteArray("zcysv6Rw/T4qXA++mplZP6Rw/T4qXA++mplZP5qZ2T4qXA++zcysv6Rw/T4qXA++mplZP5qZ2T4qXA++zcysv5qZ2T4qXA++mplZP6Rw/T7iehS/zcysv6Rw/T7iehS/zcysv5qZ2T7iehS/mplZP6Rw/T7iehS/zcysv5qZ2T7iehS/mplZP5qZ2T7iehS/mplZP6Rw/T4qXA++mplZP6Rw/T7iehS/mplZP5qZ2T7iehS/mplZP6Rw/T4qXA++mplZP5qZ2T7iehS/mplZP5qZ2T4qXA++zcysv6Rw/T7iehS/zcysv6Rw/T4qXA++zcysv5qZ2T4qXA++zcysv6Rw/T7iehS/zcysv5qZ2T4qXA++zcysv5qZ2T7iehS/zcysv6Rw/T7iehS/mplZP6Rw/T7iehS/mplZP6Rw/T4qXA++zcysv6Rw/T7iehS/mplZP6Rw/T4qXA++zcysv6Rw/T4qXA++zcysv5qZ2T4qXA++mplZP5qZ2T4qXA++mplZP5qZ2T7iehS/zcysv5qZ2T4qXA++mplZP5qZ2T7iehS/zcysv5qZ2T7iehS//3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+/")
 }]
 
-[node name="OaklandBusShelter" type="Node3D" unique_id=1484040352]
+[node name="OaklandBusShelter" type="Node3D" unique_id=1096530801]
 
-[node name="BusShelterMesh" type="MeshInstance3D" parent="." unique_id=1815460801]
+[node name="BusShelterMesh" type="MeshInstance3D" parent="." unique_id=830706818]
 mesh = SubResource("ArrayMesh_h2yao")

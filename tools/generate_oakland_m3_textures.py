@@ -131,8 +131,9 @@ def height_to_normal_rgba(hfield: list[float], w: int, h: int, strength: float =
 
 def gen_asphalt(out_dir: str) -> None:
     s = 512
-    macro = make_noise_field(s, [(4, 0.55), (12, 0.30), (32, 0.15)], seed=101)
-    fine = make_noise_field(s, [(64, 0.5), (128, 0.5)], seed=107)
+    macro = make_noise_field(s, [(3, 0.45), (9, 0.35), (24, 0.20)], seed=101)
+    patch = make_noise_field(s, [(2, 0.65), (6, 0.35)], seed=139)
+    fine = make_noise_field(s, [(64, 0.52), (128, 0.48)], seed=107)
     alb = bytearray(s * s * 4)
     rgh = bytearray(s * s * 4)
     hmap = [0.0] * (s * s)
@@ -141,24 +142,24 @@ def gen_asphalt(out_dir: str) -> None:
         for x in range(s):
             u = x / s
             p = y * s + x
-            # Twin subtle vehicle tire polish tracks along U
-            track1 = math.exp(-((u - 0.28) / 0.10) ** 2)
-            track2 = math.exp(-((u - 0.72) / 0.10) ** 2)
-            wear = max(track1, track2)
+            # Isotropic broad wear / subtle localized patching (no straight 1D repeating bands)
+            p_val = patch[p]
+            wear = max(0.0, (p_val - 0.56) * 2.1)
             speck = hash2(x, y, 503)
-            grain = fine[p] * 0.7 + (1.0 if speck > 0.87 else (0.0 if speck < 0.08 else 0.45)) * 0.3
-            # Subtle hairline tar-sealed longitudinal micro-crack
-            crack_u = 0.49 + 0.025 * math.sin(v_frac * math.tau * 2.0 + macro[p] * 4.5)
-            crack_d = abs(u - crack_u)
-            crack = max(0.0, 1.0 - crack_d / 0.005) * (0.4 + 0.6 * macro[p])
+            grain = fine[p] * 0.72 + (1.0 if speck > 0.87 else (0.0 if speck < 0.08 else 0.45)) * 0.28
+            # Sparse winding organic tar-sealed micro-cracks (localized fade so they never tile as grid lines)
+            ang_u = 0.36 + 0.08 * math.sin(v_frac * math.tau + macro[p] * 5.2)
+            env_fade = math.exp(-((v_frac - 0.5) / 0.24) ** 2)
+            crack_d = abs(u - ang_u)
+            crack = max(0.0, 1.0 - crack_d / 0.0045) * (0.35 + 0.65 * macro[p]) * env_fade
 
-            base = 0.135 + (macro[p] - 0.5) * 0.045 + (grain - 0.5) * 0.075
-            if speck > 0.91:
-                base += 0.055  # pale silica aggregate fleck
-            elif speck < 0.06:
-                base -= 0.045
-            base *= (1.0 - wear * 0.16)
-            base *= (1.0 - crack * 0.55)
+            base = 0.132 + (macro[p] - 0.5) * 0.042 + (p_val - 0.5) * 0.024 + (grain - 0.5) * 0.072
+            if speck > 0.905:
+                base += 0.052  # pale silica aggregate fleck
+            elif speck < 0.065:
+                base -= 0.042
+            base *= (1.0 - wear * 0.12)
+            base *= (1.0 - crack * 0.48)
 
             r = clamp_u8(base * 255.0 * 0.97)
             g = clamp_u8(base * 255.0 * 0.99)
@@ -166,15 +167,15 @@ def gen_asphalt(out_dir: str) -> None:
             idx = p * 4
             alb[idx:idx + 4] = bytes((r, g, b, 255))
 
-            rough_val = 0.88 - wear * 0.30 - crack * 0.25 + (grain - 0.5) * 0.14
+            rough_val = 0.89 - wear * 0.24 - crack * 0.20 + (grain - 0.5) * 0.14
             rv = clamp_u8(rough_val * 255.0)
             rgh[idx:idx + 4] = bytes((rv, rv, rv, 255))
 
-            hmap[p] = 0.5 + (grain - 0.5) * 0.55 - crack * 0.35 + (macro[p] - 0.5) * 0.25
+            hmap[p] = 0.5 + (grain - 0.5) * 0.55 - crack * 0.32 + (macro[p] - 0.5) * 0.24
 
     write_png_rgba(f"{out_dir}/asphalt_albedo.png", s, s, alb)
     write_png_rgba(f"{out_dir}/asphalt_roughness.png", s, s, rgh)
-    write_png_rgba(f"{out_dir}/asphalt_normal.png", s, s, height_to_normal_rgba(hmap, s, s, 2.8))
+    write_png_rgba(f"{out_dir}/asphalt_normal.png", s, s, height_to_normal_rgba(hmap, s, s, 2.6))
 
 
 def gen_concrete_sidewalk(out_dir: str) -> None:
@@ -543,46 +544,73 @@ def gen_tree_textures(out_dir: str) -> None:
     write_png_rgba(f"{out_dir}/tree_bark_albedo.png", s, s, bark_alb)
     write_png_rgba(f"{out_dir}/tree_bark_normal.png", s, s, height_to_normal_rgba(bark_h, s, s, 3.0))
 
-    # Leaf cluster alpha card (organic layered leaves with crisp scissor mask)
+    # Leaf cluster alpha card (organic layered botanical leaves + woody twigs + sunlit vein shading)
     ls = 256
     leaf_buf = bytearray(ls * ls * 4)
     rng_n = make_noise_field(ls, [(12, 0.6), (32, 0.4)], seed=1025)
     leaves = []
-    for i in range(62):
+    for i in range(88):
         ang = hash2(i, 1, 1103) * math.tau
-        rad = math.sqrt(hash2(i, 2, 1103)) * 0.36
+        rad = math.sqrt(hash2(i, 2, 1103)) * 0.38
         cx = 0.5 + math.cos(ang) * rad
-        cy = 0.5 + math.sin(ang) * rad
-        rot = hash2(i, 3, 1103) * math.tau
-        rx = 0.075 + hash2(i, 4, 1103) * 0.055
-        ry = 0.042 + hash2(i, 5, 1103) * 0.025
+        cy = 0.49 + math.sin(ang) * rad
+        rot = ang + (hash2(i, 3, 1103) - 0.5) * 1.25
+        rx = 0.068 + hash2(i, 4, 1103) * 0.052
+        ry = 0.032 + hash2(i, 5, 1103) * 0.022
         tone = hash2(i, 6, 1103)
-        leaves.append((cx, cy, math.cos(rot), math.sin(rot), rx, ry, tone))
+        sun_lift = 1.0 if cy < 0.48 else 0.84
+        leaves.append((cx, cy, math.cos(rot), math.sin(rot), rx, ry, tone * sun_lift))
+
+    branches = [
+        (0.50, 0.94, 0.50, 0.46, 0.016),
+        (0.50, 0.68, 0.31, 0.44, 0.010),
+        (0.50, 0.64, 0.69, 0.41, 0.010),
+        (0.50, 0.52, 0.38, 0.28, 0.008),
+        (0.50, 0.50, 0.63, 0.27, 0.008),
+    ]
 
     for y in range(ls):
         v = y / ls
         for x in range(ls):
             u = x / ls
             p = y * ls + x
-            hit = False
+            hit_leaf = False
             best_tone = 0.5
+            vein = 0.0
             for cx, cy, ca, sa, rx, ry, tone in leaves:
                 dx = u - cx
                 dy = v - cy
                 lx = (dx * ca + dy * sa) / rx
                 ly = (-dx * sa + dy * ca) / ry
-                if lx * lx + ly * ly <= 1.0:
-                    hit = True
+                # Tapered pointed leaf silhouette
+                width_taper = max(0.28, 1.0 - 0.42 * lx * lx)
+                if lx * lx + (ly / width_taper) ** 2 <= 1.0:
+                    hit_leaf = True
                     best_tone = tone
+                    vein = 1.0 - min(1.0, abs(ly) * 5.5)
+            hit_twig = False
+            for ax, ay, bx, by, tw in branches:
+                vx_b = bx - ax
+                vy_b = by - ay
+                denom = max(1e-6, vx_b * vx_b + vy_b * vy_b)
+                t = max(0.0, min(1.0, ((u - ax) * vx_b + (v - ay) * vy_b) / denom))
+                px_b = ax + vx_b * t
+                py_b = ay + vy_b * t
+                if math.hypot(u - px_b, v - py_b) <= tw:
+                    hit_twig = True
+                    break
             idx = p * 4
-            if hit:
-                shade = 0.75 + best_tone * 0.42 + (rng_n[p] - 0.5) * 0.16
-                r = clamp_u8(54 * shade)
-                g = clamp_u8(96 * shade)
-                b = clamp_u8(46 * shade)
+            if hit_leaf:
+                shade = 0.68 + best_tone * 0.48 + (rng_n[p] - 0.5) * 0.16 + vein * 0.12
+                r = clamp_u8((46 + best_tone * 18) * shade)
+                g = clamp_u8((88 + best_tone * 28) * shade)
+                b = clamp_u8((38 + best_tone * 10) * shade)
                 leaf_buf[idx:idx + 4] = bytes((r, g, b, 255))
+            elif hit_twig:
+                t_shade = 0.85 + (rng_n[p] - 0.5) * 0.25
+                leaf_buf[idx:idx + 4] = bytes((clamp_u8(84 * t_shade), clamp_u8(66 * t_shade), clamp_u8(50 * t_shade), 255))
             else:
-                leaf_buf[idx:idx + 4] = bytes((42, 74, 38, 0))
+                leaf_buf[idx:idx + 4] = bytes((48, 80, 40, 0))
     write_png_rgba(f"{out_dir}/tree_foliage_albedo.png", ls, ls, leaf_buf)
 
 

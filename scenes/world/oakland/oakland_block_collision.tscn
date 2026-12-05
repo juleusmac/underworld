@@ -195,272 +195,272 @@ size = Vector3(1, 12, 122)
 [sub_resource type="BoxShape3D" id="BoxShape3D_5o8vg"]
 size = Vector3(1, 12, 122)
 
-[node name="OaklandBlockCollisionShell" type="Node3D" unique_id=260584668]
+[node name="OaklandBlockCollisionShell" type="Node3D" unique_id=941779891]
 
-[node name="GroundAndStreets" type="StaticBody3D" parent="." unique_id=2138415625]
+[node name="GroundAndStreets" type="StaticBody3D" parent="." unique_id=1406798386]
 
-[node name="MainRoadFoundation" type="CollisionShape3D" parent="GroundAndStreets" unique_id=1256694120]
+[node name="MainRoadFoundation" type="CollisionShape3D" parent="GroundAndStreets" unique_id=595979879]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, -0.5, 0)
 shape = SubResource("BoxShape3D_x41vx")
 
-[node name="NW_Sidewalk" type="CollisionShape3D" parent="GroundAndStreets" unique_id=937683735]
+[node name="NW_Sidewalk" type="CollisionShape3D" parent="GroundAndStreets" unique_id=35645526]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.5, 0.09, -28.5)
 shape = SubResource("BoxShape3D_kwg47")
 
-[node name="SW_Sidewalk" type="CollisionShape3D" parent="GroundAndStreets" unique_id=706076801]
+[node name="SW_Sidewalk" type="CollisionShape3D" parent="GroundAndStreets" unique_id=1384350397]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -29.5, 0.09, 28.5)
 shape = SubResource("BoxShape3D_764th")
 
-[node name="NE_Sidewalk" type="CollisionShape3D" parent="GroundAndStreets" unique_id=1685630404]
+[node name="NE_Sidewalk" type="CollisionShape3D" parent="GroundAndStreets" unique_id=1038513559]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.5, 0.09, -28.5)
 shape = SubResource("BoxShape3D_iag4c")
 
-[node name="SE_Sidewalk" type="CollisionShape3D" parent="GroundAndStreets" unique_id=89649857]
+[node name="SE_Sidewalk" type="CollisionShape3D" parent="GroundAndStreets" unique_id=1132887787]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 29.5, 0.09, 28.5)
 shape = SubResource("BoxShape3D_w4vol")
 
-[node name="BuildingSolids" type="StaticBody3D" parent="." unique_id=799883395]
+[node name="BuildingSolids" type="StaticBody3D" parent="." unique_id=1992414682]
 
-[node name="BankCornerBuilding_NW" type="CollisionShape3D" parent="BuildingSolids" unique_id=872813809]
+[node name="BankCornerBuilding_NW" type="CollisionShape3D" parent="BuildingSolids" unique_id=1104080977]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -22, 7.18, -36)
 shape = SubResource("BoxShape3D_myueo")
 
-[node name="HaberdasheryRow_NW" type="CollisionShape3D" parent="BuildingSolids" unique_id=461383141]
+[node name="HaberdasheryRow_NW" type="CollisionShape3D" parent="BuildingSolids" unique_id=1532505167]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.5, 5.43, -16.5)
 shape = SubResource("BoxShape3D_ujyvp")
 
-[node name="BrickAnnex_NW" type="CollisionShape3D" parent="BuildingSolids" unique_id=933638929]
+[node name="BrickAnnex_NW" type="CollisionShape3D" parent="BuildingSolids" unique_id=801765256]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -39.5, 4.93, -24)
 shape = SubResource("BoxShape3D_5nnx6")
 
-[node name="CopperKettleDiner_SW" type="CollisionShape3D" parent="BuildingSolids" unique_id=849956966]
+[node name="CopperKettleDiner_SW" type="CollisionShape3D" parent="BuildingSolids" unique_id=701202409]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -19.5, 4.43, 15.5)
 shape = SubResource("BoxShape3D_hqsfe")
 
-[node name="UndergroundSocialClub_SW" type="CollisionShape3D" parent="BuildingSolids" unique_id=17387845]
+[node name="UndergroundSocialClub_SW" type="CollisionShape3D" parent="BuildingSolids" unique_id=1004448541]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.5, 6.18, 35.5)
 shape = SubResource("BoxShape3D_fyc5u")
 
-[node name="GarageWorkshop_SW" type="CollisionShape3D" parent="BuildingSolids" unique_id=54474670]
+[node name="GarageWorkshop_SW" type="CollisionShape3D" parent="BuildingSolids" unique_id=412637071]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -39.5, 3.93, 29)
 shape = SubResource("BoxShape3D_j8k27")
 
-[node name="ApothecaryCorner_NE" type="CollisionShape3D" parent="BuildingSolids" unique_id=105410881]
+[node name="ApothecaryCorner_NE" type="CollisionShape3D" parent="BuildingSolids" unique_id=646962246]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 20, 5.93, -36.5)
 shape = SubResource("BoxShape3D_s7ol2")
 
-[node name="BrownstoneWalkupA_NE" type="CollisionShape3D" parent="BuildingSolids" unique_id=76057303]
+[node name="BrownstoneWalkupA_NE" type="CollisionShape3D" parent="BuildingSolids" unique_id=891868526]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 6.43, -16.5)
 shape = SubResource("BoxShape3D_3gujd")
 
-[node name="BrownstoneWalkupA_NE_Stoop" type="CollisionShape3D" parent="BuildingSolids" unique_id=161593904]
+[node name="BrownstoneWalkupA_NE_Stoop" type="CollisionShape3D" parent="BuildingSolids" unique_id=1094671977]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.2, 0.405, -16.5)
 shape = SubResource("BoxShape3D_lmvfg")
 
-[node name="ApartmentCourtyardRear_NE" type="CollisionShape3D" parent="BuildingSolids" unique_id=1648882742]
+[node name="ApartmentCourtyardRear_NE" type="CollisionShape3D" parent="BuildingSolids" unique_id=2091172057]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 39, 6.18, -26)
 shape = SubResource("BoxShape3D_yl3xx")
 
-[node name="ApartmentCourtyardRear_NE_Stoop" type="CollisionShape3D" parent="BuildingSolids" unique_id=428279170]
+[node name="ApartmentCourtyardRear_NE_Stoop" type="CollisionShape3D" parent="BuildingSolids" unique_id=1210105949]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 46.3, 0.405, -26)
 shape = SubResource("BoxShape3D_8qtqm")
 
-[node name="ResidentialRowhouses_SE" type="CollisionShape3D" parent="BuildingSolids" unique_id=1279812679]
+[node name="ResidentialRowhouses_SE" type="CollisionShape3D" parent="BuildingSolids" unique_id=207044228]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19, 5.93, 17.5)
 shape = SubResource("BoxShape3D_81qvc")
 
-[node name="ResidentialRowhouses_SE_Stoop" type="CollisionShape3D" parent="BuildingSolids" unique_id=1802318363]
+[node name="ResidentialRowhouses_SE_Stoop" type="CollisionShape3D" parent="BuildingSolids" unique_id=1172308833]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 11.2, 0.405, 17.5)
 shape = SubResource("BoxShape3D_0pqj0")
 
-[node name="FreightWarehouse_SE" type="CollisionShape3D" parent="BuildingSolids" unique_id=1578646176]
+[node name="FreightWarehouse_SE" type="CollisionShape3D" parent="BuildingSolids" unique_id=1412844451]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.5, 5.18, 38)
 shape = SubResource("BoxShape3D_l0avi")
 
-[node name="PropsAndVehiclesCollision" type="StaticBody3D" parent="." unique_id=173031590]
+[node name="PropsAndVehiclesCollision" type="StaticBody3D" parent="." unique_id=479938391]
 
-[node name="Lamp_1" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=1414653478]
+[node name="Lamp_1" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=582669294]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.8, 2.78, -42)
 shape = SubResource("BoxShape3D_3vgm1")
 
-[node name="Lamp_2" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=77350571]
+[node name="Lamp_2" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=1074906390]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.8, 2.78, -19)
 shape = SubResource("BoxShape3D_51i4m")
 
-[node name="Lamp_3" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=136597642]
+[node name="Lamp_3" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=533751124]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.8, 2.78, 18)
 shape = SubResource("BoxShape3D_v1tln")
 
-[node name="Lamp_4" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=1726453884]
+[node name="Lamp_4" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=2052603857]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -6.8, 2.78, 42)
 shape = SubResource("BoxShape3D_5y2xj")
 
-[node name="Lamp_5" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=56623251]
+[node name="Lamp_5" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=1288213448]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.8, 2.78, -42)
 shape = SubResource("BoxShape3D_xnck3")
 
-[node name="Lamp_6" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=1001894214]
+[node name="Lamp_6" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=2001238868]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.8, 2.78, -16)
 shape = SubResource("BoxShape3D_68yul")
 
-[node name="Lamp_7" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=905649711]
+[node name="Lamp_7" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=1928155582]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.8, 2.78, 20)
 shape = SubResource("BoxShape3D_f3flj")
 
-[node name="Lamp_8" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=313504511]
+[node name="Lamp_8" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=1522650129]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.8, 2.78, 42)
 shape = SubResource("BoxShape3D_era8y")
 
-[node name="Lamp_9" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=1438132488]
+[node name="Lamp_9" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=1125327618]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48.5, 2.78, -48.5)
 shape = SubResource("BoxShape3D_bbywv")
 
-[node name="Lamp_10" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=1094205983]
+[node name="Lamp_10" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=202775269]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.5, 2.78, -48.5)
 shape = SubResource("BoxShape3D_vmt6e")
 
-[node name="Lamp_11" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=1328177324]
+[node name="Lamp_11" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=444178777]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48.5, 2.78, 48.5)
 shape = SubResource("BoxShape3D_jv6fg")
 
-[node name="Lamp_12" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=271617220]
+[node name="Lamp_12" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=1443435318]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48.5, 2.78, 48.5)
 shape = SubResource("BoxShape3D_5hqmn")
 
-[node name="Car_1" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=875770009]
+[node name="Car_1" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=1447215836]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0.74, -24)
 shape = SubResource("BoxShape3D_if16r")
 
-[node name="Car_2" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=1778599989]
+[node name="Car_2" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=1084681284]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.5, 0.74, 26)
 shape = SubResource("BoxShape3D_j5rck")
 
-[node name="Car_3" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=1680320761]
+[node name="Car_3" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=1748292179]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 4.5, 0.74, -14)
 shape = SubResource("BoxShape3D_jjqrg")
 
-[node name="Car_4" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=895954460]
+[node name="Car_4" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=2097049310]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 4.5, 0.74, 32)
 shape = SubResource("BoxShape3D_qq55c")
 
-[node name="Car_5" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=49631409]
+[node name="Car_5" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=1427642185]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -24, 0.74, 54.5)
 shape = SubResource("BoxShape3D_p3otj")
 
-[node name="Sign_1" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=1321596956]
+[node name="Sign_1" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=185245799]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 1.78, -49.5)
 shape = SubResource("BoxShape3D_ejr5c")
 
-[node name="Sign_2" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=289289814]
+[node name="Sign_2" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=209837815]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 1.78, 49.5)
 shape = SubResource("BoxShape3D_wxcwa")
 
-[node name="Hydrant_3" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=635133486]
+[node name="Hydrant_3" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=1567106990]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7, 0.605, -11)
 shape = SubResource("BoxShape3D_g11fn")
 
-[node name="Hydrant_4" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=1676281658]
+[node name="Hydrant_4" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=1625358818]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7, 0.605, 12)
 shape = SubResource("BoxShape3D_a4n4l")
 
-[node name="Bin_5" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=1704085241]
+[node name="Bin_5" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=1284943833]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, -10.8, 0.68, 9.8)
 shape = SubResource("BoxShape3D_61j3a")
 
-[node name="Bin_6" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=918658655]
+[node name="Bin_6" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=85908565]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 10.8, 0.68, -10.5)
 shape = SubResource("BoxShape3D_1ffl6")
 
-[node name="Bench_7" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=682949385]
+[node name="Bench_7" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=557099626]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 10.6, 0.64, -21)
 shape = SubResource("BoxShape3D_i7own")
 
-[node name="Bench_8" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=1506951063]
+[node name="Bench_8" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=1311949774]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 10.6, 0.64, 16)
 shape = SubResource("BoxShape3D_3unjl")
 
-[node name="Crates_9" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=1800119821]
+[node name="Crates_9" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=1944400127]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -31.5, 0.78000003, -8.5)
 shape = SubResource("BoxShape3D_h5ewo")
 
-[node name="Crates_10" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=1115704644]
+[node name="Crates_10" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=435818030]
 transform = Transform3D(0.95105654, 0, 0.309017, 0, 1, 0, -0.309017, 0, 0.95105654, 31.5, 0.78000003, 28)
 shape = SubResource("BoxShape3D_ea8vw")
 
-[node name="Signal_11" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=269893670]
+[node name="Signal_11" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=1926866459]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.4, 3.0800002, -46)
 shape = SubResource("BoxShape3D_q1soe")
 
-[node name="Signal_12" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=1567982936]
+[node name="Signal_12" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=799732242]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.4, 3.0800002, 46)
 shape = SubResource("BoxShape3D_syo4a")
 
-[node name="Signal_13" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=1556995674]
+[node name="Signal_13" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=2070164553]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.4, 3.0800002, 6.2)
 shape = SubResource("BoxShape3D_s5wn8")
 
-[node name="Signal_14" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=579634749]
+[node name="Signal_14" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=1657840569]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.4, 3.0800002, -5.8)
 shape = SubResource("BoxShape3D_6so0g")
 
-[node name="BusShelter_15" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=812230385]
+[node name="BusShelter_15" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=342487591]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, 8.2, 1.4300001, 25.45)
 shape = SubResource("BoxShape3D_x724w")
 
-[node name="UtilityBox_16" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=312543333]
+[node name="UtilityBox_16" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=675690241]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.5, 0.855, -49.5)
 shape = SubResource("BoxShape3D_lher0")
 
-[node name="UtilityBox_17" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=289170844]
+[node name="UtilityBox_17" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=758653578]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 45.5, 0.855, 49)
 shape = SubResource("BoxShape3D_xem8a")
 
-[node name="TreeTrunk_18" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=2037867067]
+[node name="TreeTrunk_18" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=61805189]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.8, 1.6800001, -31)
 shape = SubResource("BoxShape3D_tm3rx")
 
-[node name="TreeTrunk_19" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=9616149]
+[node name="TreeTrunk_19" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=1364811582]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.8, 1.6800001, -13.5)
 shape = SubResource("BoxShape3D_xc4xp")
 
-[node name="TreeTrunk_20" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=73863929]
+[node name="TreeTrunk_20" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=1373217510]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.8, 1.6800001, 13)
 shape = SubResource("BoxShape3D_huwsv")
 
-[node name="TreeTrunk_21" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=1520153924]
+[node name="TreeTrunk_21" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=1430344781]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -7.8, 1.6800001, 30)
 shape = SubResource("BoxShape3D_kxr0o")
 
-[node name="TreeTrunk_22" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=667691037]
+[node name="TreeTrunk_22" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=1969796455]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.8, 1.6800001, -26.5)
 shape = SubResource("BoxShape3D_o12gi")
 
-[node name="TreeTrunk_23" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=536238043]
+[node name="TreeTrunk_23" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=1041888738]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.8, 1.6800001, 33.5)
 shape = SubResource("BoxShape3D_fjt4f")
 
-[node name="TreeTrunk_24" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=1914806829]
+[node name="TreeTrunk_24" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=1213036564]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -28, 1.6800001, -51)
 shape = SubResource("BoxShape3D_lqcga")
 
-[node name="TreeTrunk_25" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=615059404]
+[node name="TreeTrunk_25" type="CollisionShape3D" parent="PropsAndVehiclesCollision" unique_id=419317127]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 1.6800001, 51)
 shape = SubResource("BoxShape3D_33th1")
 
-[node name="WorldBoundaryWalls" type="StaticBody3D" parent="." unique_id=81596211]
+[node name="WorldBoundaryWalls" type="StaticBody3D" parent="." unique_id=1742402249]
 
-[node name="NorthWall" type="CollisionShape3D" parent="WorldBoundaryWalls" unique_id=2109167957]
+[node name="NorthWall" type="CollisionShape3D" parent="WorldBoundaryWalls" unique_id=1595310602]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.5, -60.5)
 shape = SubResource("BoxShape3D_wwdfa")
 
-[node name="SouthWall" type="CollisionShape3D" parent="WorldBoundaryWalls" unique_id=666924874]
+[node name="SouthWall" type="CollisionShape3D" parent="WorldBoundaryWalls" unique_id=693274922]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5.5, 60.5)
 shape = SubResource("BoxShape3D_1vs2r")
 
-[node name="WestWall" type="CollisionShape3D" parent="WorldBoundaryWalls" unique_id=841965836]
+[node name="WestWall" type="CollisionShape3D" parent="WorldBoundaryWalls" unique_id=2069145060]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -60.5, 5.5, 0)
 shape = SubResource("BoxShape3D_fsh08")
 
-[node name="EastWall" type="CollisionShape3D" parent="WorldBoundaryWalls" unique_id=719811237]
+[node name="EastWall" type="CollisionShape3D" parent="WorldBoundaryWalls" unique_id=580868027]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60.5, 5.5, 0)
 shape = SubResource("BoxShape3D_5o8vg")

@@ -4,9 +4,10 @@
 [ext_resource type="Texture2D" path="res://assets/textures/oakland_m3/window_interior_lit_emission.png" id="2_vf6t3"]
 
 [resource]
-albedo_color = Color(0.95, 0.95, 0.95, 1)
+albedo_color = Color(0.68, 0.74, 0.82, 1)
 albedo_texture = ExtResource("1_08443")
-roughness = 0.8
+metallic = 0.32
+roughness = 0.09
 emission = Color(1, 0.9, 0.7, 1)
 emission_energy_multiplier = 0.0
 emission_operator = 1

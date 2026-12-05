@@ -34,33 +34,33 @@ _surfaces = [{
 "vertex_data": PackedByteArray("7FG4vK5HQUBxPQo/7FG4PK5HQUBxPQo/7FG4PIbrMUBxPQo/7FG4vK5HQUBxPQo/7FG4PIbrMUBxPQo/7FG4vIbrMUBxPQo/7FG4PK5HQUBxPQq/7FG4vK5HQUBxPQq/7FG4vIbrMUBxPQq/7FG4PK5HQUBxPQq/7FG4vIbrMUBxPQq/7FG4PIbrMUBxPQq/7FG4PK5HQUBxPQo/7FG4PK5HQUBxPQq/7FG4PIbrMUBxPQq/7FG4PK5HQUBxPQo/7FG4PIbrMUBxPQq/7FG4PIbrMUBxPQo/7FG4vK5HQUBxPQq/7FG4vK5HQUBxPQo/7FG4vIbrMUBxPQo/7FG4vK5HQUBxPQq/7FG4vIbrMUBxPQo/7FG4vIbrMUBxPQq/7FG4vK5HQUBxPQq/7FG4PK5HQUBxPQq/7FG4PK5HQUBxPQo/7FG4vK5HQUBxPQq/7FG4PK5HQUBxPQo/7FG4vK5HQUBxPQo/7FG4vIbrMUBxPQo/7FG4PIbrMUBxPQo/7FG4PIbrMUBxPQq/7FG4vIbrMUBxPQo/7FG4PIbrMUBxPQq/7FG4vIbrMUBxPQq//3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+/")
 }]
 
-[node name="OaklandStreetSign" type="Node3D" unique_id=1478797857]
+[node name="OaklandStreetSign" type="Node3D" unique_id=119765188]
 
-[node name="SignMesh" type="MeshInstance3D" parent="." unique_id=389857230]
+[node name="SignMesh" type="MeshInstance3D" parent="." unique_id=960912339]
 cast_shadow = 0
 visibility_range_end = 95.0
 mesh = SubResource("ArrayMesh_k5fmt")
 
-[node name="LabelMain_F" type="Label3D" parent="." unique_id=800427353]
+[node name="LabelMain_F" type="Label3D" parent="." unique_id=238020886]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 3.16, 0.03)
 pixel_size = 0.004
 modulate = Color(0.95, 0.8, 0.34, 1)
 text = "1929 GAME ST"
 
-[node name="LabelCross_R" type="Label3D" parent="." unique_id=317968597]
+[node name="LabelCross_R" type="Label3D" parent="." unique_id=1261183227]
 transform = Transform3D(-4.371139e-08, 0, 1, 0, 1, 0, -1, 0, -4.371139e-08, 0.03, 2.9, 0)
 pixel_size = 0.004
 modulate = Color(0.96, 0.97, 0.96, 1)
 text = "13TH ST"
 font_size = 30
 
-[node name="LabelMain_B" type="Label3D" parent="." unique_id=2043258693]
+[node name="LabelMain_B" type="Label3D" parent="." unique_id=751696396]
 transform = Transform3D(-1, 0, -8.742278e-08, 0, 1, 0, 8.742278e-08, 0, -1, 0, 3.16, -0.03)
 pixel_size = 0.004
 modulate = Color(0.95, 0.8, 0.34, 1)
 text = "1929 GAME ST"
 
-[node name="LabelCross_L" type="Label3D" parent="." unique_id=1103634132]
+[node name="LabelCross_L" type="Label3D" parent="." unique_id=1205123659]
 transform = Transform3D(-4.371139e-08, 0, -1, 0, 1, 0, 1, 0, -4.371139e-08, -0.03, 2.9, 0)
 pixel_size = 0.004
 modulate = Color(0.96, 0.97, 0.96, 1)

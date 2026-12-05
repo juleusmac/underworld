@@ -24,12 +24,12 @@ _surfaces = [{
 "vertex_data": PackedByteArray("KVwPvj0Kr0B7FM4/KVwPPj0Kr0B7FM4/KVwPPo/CrUB7FM4/KVwPvj0Kr0B7FM4/KVwPPo/CrUB7FM4/KVwPvo/CrUB7FM4/KVwPPj0Kr0DD9Yg/KVwPvj0Kr0DD9Yg/KVwPvo/CrUDD9Yg/KVwPPj0Kr0DD9Yg/KVwPvo/CrUDD9Yg/KVwPPo/CrUDD9Yg/KVwPPj0Kr0B7FM4/KVwPPj0Kr0DD9Yg/KVwPPo/CrUDD9Yg/KVwPPj0Kr0B7FM4/KVwPPo/CrUDD9Yg/KVwPPo/CrUB7FM4/KVwPvj0Kr0DD9Yg/KVwPvj0Kr0B7FM4/KVwPvo/CrUB7FM4/KVwPvj0Kr0DD9Yg/KVwPvo/CrUB7FM4/KVwPvo/CrUDD9Yg/KVwPvj0Kr0DD9Yg/KVwPPj0Kr0DD9Yg/KVwPPj0Kr0B7FM4/KVwPvj0Kr0DD9Yg/KVwPPj0Kr0B7FM4/KVwPvj0Kr0B7FM4/KVwPvo/CrUB7FM4/KVwPPo/CrUB7FM4/KVwPPo/CrUDD9Yg/KVwPvo/CrUB7FM4/KVwPPo/CrUDD9Yg/KVwPvo/CrUDD9Yg//3//f/9/AID/f/9//38AgP9//3//fwCA/3//f/9/AID/f/9//38AgP9//3//fwCA//////9/AID//////38AgP//////fwCA//////9/AID//////38AgP//////fwCA////f/9//7////9//3//v////3//f/+/////f/9//7////9//3//v////3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+/AAD/f/9//78AAP9//3//vwAA/3//f/+//3///wAA/7//f///AAD/v/9///8AAP+//3///wAA/7//f///AAD/v/9///8AAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+//38AAAAA/7//fwAAAAD/v/9/AAAAAP+/")
 }]
 
-[node name="OaklandStreetlight" type="Node3D" unique_id=473825077]
+[node name="OaklandStreetlight" type="Node3D" unique_id=1916802580]
 
-[node name="StreetlightMesh" type="MeshInstance3D" parent="." unique_id=1412999868]
+[node name="StreetlightMesh" type="MeshInstance3D" parent="." unique_id=1812889481]
 mesh = SubResource("ArrayMesh_fi6e8")
 
-[node name="WarmPoolLight" type="OmniLight3D" parent="." unique_id=1674454508]
+[node name="WarmPoolLight" type="OmniLight3D" parent="." unique_id=767894528]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 4.95, 1.35)
 visible = false
 light_color = Color(1, 0.78, 0.42, 1)

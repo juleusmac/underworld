@@ -1,16 +1,14 @@
 [gd_resource type="StandardMaterial3D" format=3]
 
-[ext_resource type="Texture2D" path="res://assets/textures/oakland_m3/brick_charcoal_albedo.png" id="1_0rf0w"]
-[ext_resource type="Texture2D" path="res://assets/textures/oakland_m3/brick_charcoal_normal.png" id="2_0useg"]
-[ext_resource type="Texture2D" path="res://assets/textures/oakland_m3/brick_charcoal_roughness.png" id="3_6vqhh"]
+[ext_resource type="Texture2D" path="res://assets/textures/oakland_m3/brick_charcoal_albedo.png" id="1_1mtki"]
+[ext_resource type="Texture2D" path="res://assets/textures/oakland_m3/brick_charcoal_normal.png" id="2_0rf0w"]
 
 [resource]
 albedo_color = Color(0.98, 0.98, 1, 1)
-albedo_texture = ExtResource("1_0rf0w")
+albedo_texture = ExtResource("1_1mtki")
 metallic = 0.02
 roughness = 0.84
-roughness_texture = ExtResource("3_6vqhh")
 normal_enabled = true
 normal_scale = 1.2
-normal_texture = ExtResource("2_0useg")
+normal_texture = ExtResource("2_0rf0w")
 texture_filter = 5
