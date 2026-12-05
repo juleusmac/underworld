@@ -44,13 +44,13 @@ func _initialize() -> void:
 	await _warmup_and_save(out_dir + "prod_acorn_night_street.png", 30)
 	await _run_bench("acorn_prod_night_street", load_ms, 120, inv)
 
-	# 3. Third-Person Player Perspective (Daytime, human TPS height ~2.1m on Adeline St sidewalk)
+	# 3. Third-Person Player Perspective (Golden Hour over-the-shoulder behind player on Adeline St!)
 	inst.call("set_time_of_day", "day")
-	cam.fov = 56.0
-	var tps_pos := Vector3(-1418.0, ty.call(-1418.0, -28.0) + 2.1, -28.0)
-	var tps_look := Vector3(-1385.0, ty.call(-1385.0, -130.0) + 2.6, -130.0)
+	cam.fov = 52.0
+	var tps_pos := Vector3(-1418.0, ty.call(-1418.0, -29.0) + 1.95, -29.0)
+	var tps_look := Vector3(-1406.0, ty.call(-1406.0, -68.0) + 2.4, -68.0)
 	cam.look_at_from_position(tps_pos, tps_look, Vector3.UP)
-	await _warmup_and_save(out_dir + "prod_acorn_tps_player.png", 6)
+	await _warmup_and_save(out_dir + "prod_acorn_tps_player.png", 12)
 
 	# 4. Acorn Central Courtyard (Daytime street-level inside real Acorn plaza)
 	cam.fov = 54.0

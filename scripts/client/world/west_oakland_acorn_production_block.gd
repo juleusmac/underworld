@@ -28,6 +28,7 @@ var _world_env: WorldEnvironment
 var _sky_mat: ProceduralSkyMaterial
 var _sun: DirectionalLight3D
 var _night_lights: Array[OmniLight3D] = []
+var _rain_mm: MultiMeshInstance3D
 var _cam: Camera3D
 var _mats: Dictionary = {}
 var _built: bool = false
@@ -143,8 +144,12 @@ func _setup_materials() -> void:
 	_mats["brick"] = _pbr_mat(Color(0.95, 0.90, 0.86), 0.88, 0.0, tdir + "acorn_brick_albedo.png", tdir + "acorn_brick_normal.png", 1.15)
 	_mats["stucco"] = _pbr_mat(Color(0.96, 0.94, 0.90), 0.86, 0.0, tdir + "acorn_stucco_albedo.png", tdir + "acorn_stucco_normal.png", 0.75)
 	_mats["context_wall"] = _pbr_mat(Color(0.76, 0.75, 0.72), 0.88, 0.0, tdir + "acorn_stucco_albedo.png", tdir + "acorn_stucco_normal.png", 0.6)
-	_mats["asphalt"] = _pbr_mat(Color(0.88, 0.89, 0.92), 0.88, 0.0, tdir + "west_asphalt_albedo.png", tdir + "west_asphalt_normal.png", 1.1)
-	_mats["sidewalk"] = _pbr_mat(Color(0.92, 0.91, 0.89), 0.88, 0.0, tdir + "west_sidewalk_albedo.png", tdir + "west_sidewalk_normal.png", 1.0)
+	_mats["asphalt"] = _pbr_mat(Color(0.75, 0.78, 0.82), 0.52, 0.18, tdir + "west_asphalt_albedo.png", tdir + "west_asphalt_normal.png", 0.42)
+	if ResourceLoader.exists(tdir + "west_asphalt_roughness.png"):
+		_mats["asphalt"].roughness_texture = load(tdir + "west_asphalt_roughness.png")
+	_mats["sidewalk"] = _pbr_mat(Color(0.84, 0.83, 0.81), 0.56, 0.14, tdir + "west_sidewalk_albedo.png", tdir + "west_sidewalk_normal.png", 0.40)
+	if ResourceLoader.exists(tdir + "west_sidewalk_roughness.png"):
+		_mats["sidewalk"].roughness_texture = load(tdir + "west_sidewalk_roughness.png")
 	_mats["lawn"] = _pbr_mat(Color(0.95, 0.98, 0.92), 0.94, 0.0, tdir + "west_lawn_albedo.png")
 	_mats["parking"] = _pbr_mat(Color(0.66, 0.68, 0.72), 0.90, 0.0, tdir + "west_asphalt_albedo.png")
 	_mats["terrain"] = _pbr_mat(Color(0.42, 0.43, 0.41), 0.95, 0.0)
@@ -158,9 +163,26 @@ func _setup_materials() -> void:
 	_mats["line_white"] = _pbr_mat(Color(0.85, 0.85, 0.84), 0.78, 0.0)
 	_mats["wood_pole"] = _pbr_mat(Color(0.32, 0.25, 0.18), 0.88, 0.0)
 	_mats["tree_foliage"] = _pbr_mat(Color(0.95, 0.98, 0.92), 0.88, 0.0, tdir + "west_foliage_albedo.png", tdir + "west_foliage_normal.png", 1.15)
-	_mats["car_paint"] = _pbr_mat(Color(0.18, 0.24, 0.34), 0.18, 0.62)
-	_mats["car_trim"] = _pbr_mat(Color(0.10, 0.11, 0.13), 0.72, 0.20)
+	_mats["car_paint"] = _pbr_mat(Color(0.03, 0.035, 0.045), 0.08, 0.86)
+	_mats["car_trim"] = _pbr_mat(Color(0.08, 0.09, 0.11), 0.55, 0.35)
 	_mats["recycle_blue"] = _pbr_mat(Color(0.14, 0.34, 0.62), 0.60, 0.05)
+
+	var sig_green := StandardMaterial3D.new()
+	sig_green.albedo_color = Color(0.15, 1.0, 0.62)
+	sig_green.emission_enabled = true
+	sig_green.emission = Color(0.12, 1.0, 0.58)
+	sig_green.emission_energy_multiplier = 2.8
+	_mats["signal_green"] = sig_green
+
+	var rain_m := StandardMaterial3D.new()
+	rain_m.albedo_color = Color(0.75, 0.84, 0.94, 0.28)
+	rain_m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	rain_m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	_mats["rain"] = rain_m
+
+	var p_jacket := _pbr_mat(Color(0.16, 0.38, 0.44), 0.34, 0.42)
+	_mats["player_jacket"] = p_jacket
+	_mats["player_pants"] = _pbr_mat(Color(0.09, 0.10, 0.12), 0.84, 0.0)
 
 	var wlit := StandardMaterial3D.new()
 	wlit.albedo_color = Color(0.92, 0.88, 0.82)
@@ -183,13 +205,30 @@ func _setup_materials() -> void:
 	_mats["car_light"] = car_light
 
 	var sign_m := StandardMaterial3D.new()
-	sign_m.albedo_color = Color(0.95, 0.76, 0.22)
-	sign_m.roughness = 0.32
-	sign_m.metallic = 0.25
+	sign_m.albedo_color = Color(1.0, 1.0, 1.0)
+	sign_m.roughness = 0.28
+	if ResourceLoader.exists(tdir + "sign_adeline_market.png"):
+		var stex: Texture2D = load(tdir + "sign_adeline_market.png")
+		sign_m.albedo_texture = stex
+		sign_m.emission_texture = stex
 	sign_m.emission_enabled = true
-	sign_m.emission = Color(1.0, 0.76, 0.18)
-	sign_m.emission_energy_multiplier = 0.55
+	sign_m.emission = Color(0.0, 0.0, 0.0) # Use emission_texture directly so dark backing stays jet black!
+	sign_m.emission_operator = BaseMaterial3D.EMISSION_OP_ADD
+	sign_m.emission_energy_multiplier = 0.95
 	_mats["gold_sign"] = sign_m
+
+	var sign_c := StandardMaterial3D.new()
+	sign_c.albedo_color = Color(1.0, 1.0, 1.0)
+	sign_c.roughness = 0.28
+	if ResourceLoader.exists(tdir + "sign_acorn_cafe.png"):
+		var ctex: Texture2D = load(tdir + "sign_acorn_cafe.png")
+		sign_c.albedo_texture = ctex
+		sign_c.emission_texture = ctex
+	sign_c.emission_enabled = true
+	sign_c.emission = Color(0.0, 0.0, 0.0) # Use emission_texture directly so dark backing stays jet black!
+	sign_c.emission_operator = BaseMaterial3D.EMISSION_OP_ADD
+	sign_c.emission_energy_multiplier = 1.05
+	_mats["cyan_sign"] = sign_c
 
 	var lamp_m := StandardMaterial3D.new()
 	lamp_m.albedo_color = Color(1.0, 0.90, 0.68)
@@ -254,48 +293,67 @@ func set_time_of_day(mode: String) -> void:
 		_build_production_block()
 	var env := _world_env.environment
 	var asphalt: StandardMaterial3D = _mats["asphalt"]
+	var sidewalk: StandardMaterial3D = _mats["sidewalk"]
 	var wlit: StandardMaterial3D = _mats["window_lit"]
 	var gsign: StandardMaterial3D = _mats["gold_sign"]
+	var csign: StandardMaterial3D = _mats["cyan_sign"]
 	var lhead: StandardMaterial3D = _mats["lamp_head"]
 
 	if mode == "night":
-		_sky_mat.sky_top_color = Color(0.03, 0.06, 0.13)
-		_sky_mat.sky_horizon_color = Color(0.11, 0.17, 0.28)
+		# Rainy Moody Street Noir (Reference Image 1)
+		_sky_mat.sky_top_color = Color(0.04, 0.07, 0.12)
+		_sky_mat.sky_horizon_color = Color(0.15, 0.22, 0.30)
 		_sky_mat.ground_bottom_color = Color(0.03, 0.04, 0.06)
-		_sky_mat.ground_horizon_color = Color(0.07, 0.10, 0.16)
-		env.ambient_light_sky_contribution = 0.34
-		env.tonemap_exposure = 1.12
-		env.fog_light_color = Color(0.07, 0.11, 0.19)
-		env.fog_density = 0.0028
-		_sun.light_color = Color(0.45, 0.58, 0.85)
-		_sun.light_energy = 0.30
-		asphalt.roughness = 0.18
-		asphalt.metallic = 0.20
-		wlit.emission_energy_multiplier = 0.92
-		gsign.emission_energy_multiplier = 1.45
-		lhead.emission_energy_multiplier = 2.8
-		(_mats["car_light"] as StandardMaterial3D).emission_energy_multiplier = 1.8
-		for omni in _night_lights:
-			omni.light_energy = 3.8
+		_sky_mat.ground_horizon_color = Color(0.09, 0.13, 0.19)
+		env.ambient_light_sky_contribution = 0.42
+		env.tonemap_exposure = 1.14
+		env.fog_light_color = Color(0.14, 0.20, 0.28)
+		env.fog_density = 0.0024
+		_sun.light_color = Color(0.54, 0.68, 0.88)
+		_sun.light_energy = 0.38
+		_sun.look_at_from_position(Vector3(-1240.0, 95.0, -20.0), Vector3(-1350.0, -5.0, -95.0), Vector3.UP)
+		asphalt.roughness = 0.34
+		asphalt.metallic = 0.34
+		sidewalk.roughness = 0.38
+		sidewalk.metallic = 0.26
+		wlit.emission_energy_multiplier = 0.85
+		gsign.emission_energy_multiplier = 1.35
+		csign.emission_energy_multiplier = 1.45
+		lhead.emission_energy_multiplier = 3.2
+		(_mats["car_light"] as StandardMaterial3D).emission_energy_multiplier = 2.2
+		if _rain_mm != null:
+			_rain_mm.visible = true
+		for i in range(_night_lights.size()):
+			_night_lights[i].light_color = Color(0.76, 0.90, 1.0) if (i % 2 == 0) else Color(1.0, 0.74, 0.38)
+			_night_lights[i].light_energy = 4.4
 	else:
-		_sky_mat.sky_top_color = Color(0.20, 0.42, 0.74)
-		_sky_mat.sky_horizon_color = Color(0.74, 0.80, 0.88)
-		_sky_mat.ground_bottom_color = Color(0.16, 0.17, 0.19)
-		_sky_mat.ground_horizon_color = Color(0.50, 0.52, 0.56)
-		env.ambient_light_sky_contribution = 0.52
-		env.tonemap_exposure = 0.92
-		env.fog_light_color = Color(0.70, 0.76, 0.84)
-		env.fog_density = 0.0012
-		_sun.light_color = Color(1.0, 0.94, 0.85)
-		_sun.light_energy = 1.25
-		asphalt.roughness = 0.86
-		asphalt.metallic = 0.0
-		wlit.emission_energy_multiplier = 0.10
-		gsign.emission_energy_multiplier = 0.55
-		lhead.emission_energy_multiplier = 0.25
-		(_mats["car_light"] as StandardMaterial3D).emission_energy_multiplier = 0.30
+		# Golden-Hour After-Rain Sunset (Reference Image 2)
+		_sky_mat.sky_top_color = Color(0.32, 0.46, 0.66)
+		_sky_mat.sky_horizon_color = Color(0.98, 0.74, 0.46)
+		_sky_mat.ground_bottom_color = Color(0.18, 0.15, 0.13)
+		_sky_mat.ground_horizon_color = Color(0.72, 0.56, 0.40)
+		env.ambient_light_sky_contribution = 0.54
+		env.tonemap_exposure = 0.96
+		env.fog_light_color = Color(0.94, 0.74, 0.52)
+		env.fog_density = 0.0013
+		_sun.light_color = Color(1.0, 0.80, 0.54)
+		_sun.light_energy = 1.45
+		# Low golden sunset sun angled down Adeline St canyon
+		_sun.look_at_from_position(Vector3(-1350.0, 42.0, -340.0), Vector3(-1410.0, -4.0, -35.0), Vector3.UP)
+		asphalt.roughness = 0.44
+		asphalt.metallic = 0.22
+		sidewalk.roughness = 0.46
+		sidewalk.metallic = 0.18
+		wlit.emission_energy_multiplier = 0.35
+		gsign.emission_energy_multiplier = 0.95
+		csign.emission_energy_multiplier = 1.05
+		lhead.emission_energy_multiplier = 0.85
+		(_mats["car_light"] as StandardMaterial3D).emission_energy_multiplier = 0.65
+		if _rain_mm != null:
+			_rain_mm.visible = false
 		for omni in _night_lights:
-			omni.light_energy = 0.0
+			omni.light_color = Color(1.0, 0.78, 0.46)
+			omni.light_energy = 0.85
 
 # ------------------------------------------------------------------------------
 # Geometry Helpers (Strict Flat Normals + Clockwise Front-Face Winding + World UVs)
@@ -480,6 +538,7 @@ func _build_architectural_buildings() -> void:
 	var st_door := SurfaceTool.new(); st_door.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var st_awn := SurfaceTool.new(); st_awn.begin(Mesh.PRIMITIVE_TRIANGLES)
 	var st_sign := SurfaceTool.new(); st_sign.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var st_csign := SurfaceTool.new(); st_csign.begin(Mesh.PRIMITIVE_TRIANGLES)
 
 	var b_idx := 0
 	acorn_footprint_count = 0
@@ -495,12 +554,12 @@ func _build_architectural_buildings() -> void:
 		var is_acorn := (zone == "acorn")
 		if is_acorn:
 			acorn_footprint_count += 1
-		# Fictional Adeline Corner Market commercial storefront on real SW Acorn frontage (Adeline & 8th)
-		var is_corner_store := is_acorn and cx < -1345.0 and cz > -85.0
+		# Fictional Adeline Corner Market & Acorn Cafe storefronts on real SW Acorn frontage
+		var is_corner_store := is_acorn and cx < -1345.0 and cz > -110.0
 
 		_extrude_architectural_footprint(
 			poly, base_y, h_m, is_acorn, is_corner_store, b_idx,
-			st_brick, st_stucco, st_ctx, st_roof, st_trim, st_sill, st_gdark, st_glit, st_door, st_awn, st_sign
+			st_brick, st_stucco, st_ctx, st_roof, st_trim, st_sill, st_gdark, st_glit, st_door, st_awn, st_sign, st_csign
 		)
 		b_idx += 1
 
@@ -514,13 +573,14 @@ func _build_architectural_buildings() -> void:
 	_commit("Buildings_WindowsWarmLit", st_glit, _mats["window_lit"], 220.0)
 	_commit("Buildings_ResidentialDoors", st_door, _mats["door_wood"], 110.0)
 	_commit("Storefront_Awnings", st_awn, _mats["awning"], 140.0)
-	_commit("Storefront_UnderworldGoldSign", st_sign, _mats["gold_sign"], 170.0)
+	_commit("Storefront_AdelineMarketSign", st_sign, _mats["gold_sign"], 170.0, false, false)
+	_commit("Storefront_AcornCafeSign", st_csign, _mats["cyan_sign"], 170.0, false, false)
 
 func _extrude_architectural_footprint(
 	poly_enu: Array, base_y: float, h_m: float, is_acorn: bool, is_corner_store: bool, b_idx: int,
 	st_brick: SurfaceTool, st_stucco: SurfaceTool, st_ctx: SurfaceTool, st_roof: SurfaceTool,
 	st_trim: SurfaceTool, st_sill: SurfaceTool, st_gdark: SurfaceTool, st_glit: SurfaceTool,
-	st_door: SurfaceTool, st_awn: SurfaceTool, st_sign: SurfaceTool
+	st_door: SurfaceTool, st_awn: SurfaceTool, st_sign: SurfaceTool, st_csign: SurfaceTool
 ) -> void:
 	var pts2d := PackedVector2Array()
 	for p in poly_enu:
@@ -619,7 +679,8 @@ func _extrude_architectural_footprint(
 						var awn_out := out_n * 1.25
 						_add_quad_flat(st_awn, Vector3(sa.x, base_y + 2.55, sa.y) + awn_out, Vector3(sb.x, base_y + 2.55, sb.y) + awn_out, Vector3(sb.x, base_y + 3.05, sb.y) + off_f, Vector3(sa.x, base_y + 3.05, sa.y) + off_f, (out_n + Vector3.UP).normalized(), 1.0, 1.0)
 						if bi == 0:
-							_add_quad_flat(st_sign, Vector3(sa.x, base_y + 3.18, sa.y) + off_s, Vector3(sb.x, base_y + 3.18, sb.y) + off_s, Vector3(sb.x, base_y + 3.68, sb.y) + off_s, Vector3(sa.x, base_y + 3.68, sa.y) + off_s, out_n, 1.0, 0.3)
+							var target_sign := st_csign if ((b_idx + k) % 2 == 0) else st_sign
+							_add_quad_flat(target_sign, Vector3(sa.x, base_y + 3.16, sa.y) + off_s, Vector3(sb.x, base_y + 3.16, sb.y) + off_s, Vector3(sb.x, base_y + 3.84, sb.y) + off_s, Vector3(sa.x, base_y + 3.84, sa.y) + off_s, out_n, 1.0, 1.0)
 					elif bi == 0 and elen >= 5.2:
 						# Recessed residential entry door + rain canopy
 						var da := c2 - dir2 * 0.52; var db := c2 + dir2 * 0.52
@@ -811,6 +872,77 @@ func _build_multimesh_streetscape() -> void:
 	var bin_m := BoxMesh.new(); bin_m.size = Vector3(0.68, 1.02, 0.74)
 	_add_mm("MM_CourtyardBenches", bn_m, _mats["door_wood"], bn_xf, 95.0, false)
 	_add_mm("MM_RecycleBins", bin_m, _mats["recycle_blue"], bin_xf, 90.0, false)
+
+	# 6. California Palm Trees along Adeline St & 8th St (Golden-Hour reference!)
+	var palm_tr_xf: Array[Transform3D] = []; var palm_fr_xf: Array[Transform3D] = []
+	for p in [
+		Vector2(-1424, -46), Vector2(-1410, -88), Vector2(-1395, -138),
+		Vector2(-1378, -32), Vector2(-1348, -16),
+	]:
+		var y := sample_terrain_y(p.x, p.y)
+		palm_tr_xf.append(Transform3D(Basis.IDENTITY, Vector3(p.x, y + 4.8, p.y)))
+		palm_fr_xf.append(Transform3D(Basis.IDENTITY, Vector3(p.x, y + 9.4, p.y)))
+	var ptr_m := CylinderMesh.new(); ptr_m.top_radius = 0.14; ptr_m.bottom_radius = 0.24; ptr_m.height = 9.6; ptr_m.radial_segments = 8
+	var pfr_st := SurfaceTool.new(); pfr_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var frond := BoxMesh.new(); frond.size = Vector3(0.55, 0.08, 3.2)
+	for fi in range(8):
+		var ang := float(fi) * TAU / 8.0
+		var b := Basis(Vector3.UP, ang) * Basis(Vector3.RIGHT, deg_to_rad(26.0))
+		_append_mesh_part(pfr_st, frond, Transform3D(b, b * Vector3(0, -0.35, 1.45)))
+	_add_mm("MM_PalmTrunks", ptr_m, _mats["wood_pole"], palm_tr_xf, 220.0)
+	_add_mm("MM_PalmFronds", pfr_st.commit(), _mats["tree_foliage"], palm_fr_xf, 220.0)
+
+	# 7. Traffic Signal Mast Arms at Adeline St & 8th St (Both Reference Images!)
+	var sig_pos := Vector2(-1428, -22)
+	var sy := sample_terrain_y(sig_pos.x, sig_pos.y)
+	var sig_st := SurfaceTool.new(); sig_st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	var sp_v := CylinderMesh.new(); sp_v.top_radius = 0.14; sp_v.bottom_radius = 0.18; sp_v.height = 6.8; sp_v.radial_segments = 8
+	var sp_arm := BoxMesh.new(); sp_arm.size = Vector3(7.6, 0.18, 0.18)
+	var sp_box := BoxMesh.new(); sp_box.size = Vector3(0.36, 0.95, 0.34)
+	_append_mesh_part(sig_st, sp_v, Transform3D(Basis.IDENTITY, Vector3(0, 3.4, 0)))
+	_append_mesh_part(sig_st, sp_arm, Transform3D(Basis.IDENTITY, Vector3(3.6, 6.4, 0)))
+	_append_mesh_part(sig_st, sp_box, Transform3D(Basis.IDENTITY, Vector3(2.4, 5.9, 0)))
+	_append_mesh_part(sig_st, sp_box, Transform3D(Basis.IDENTITY, Vector3(5.6, 5.9, 0)))
+	_add_mm("MM_TrafficSignalMasts", sig_st.commit(), _mats["trim_dark"], [Transform3D(Basis(Vector3.UP, road_yaw), Vector3(sig_pos.x, sy, sig_pos.y))], 180.0)
+	var glens := BoxMesh.new(); glens.size = Vector3(0.24, 0.24, 0.38)
+	var gl_xf: Array[Transform3D] = [
+		Transform3D(Basis(Vector3.UP, road_yaw), Vector3(sig_pos.x + 2.3, sy + 5.65, sig_pos.y - 0.65)),
+		Transform3D(Basis(Vector3.UP, road_yaw), Vector3(sig_pos.x + 5.4, sy + 5.65, sig_pos.y - 1.55)),
+	]
+	_add_mm("MM_TrafficSignalGreens", glens, _mats["signal_green"], gl_xf, 180.0, false)
+
+	# 8. Lightweight Rain-Streak Curtain (MultiMesh, visible in Night mode only!)
+	var rain_xf: Array[Transform3D] = []
+	var rng := RandomNumberGenerator.new(); rng.seed = 1929
+	for _r in range(180):
+		var rx := -1445.0 + rng.randf() * 95.0
+		var rz := -125.0 + rng.randf() * 115.0
+		var ry := sample_terrain_y(rx, rz) + rng.randf_range(1.5, 16.0)
+		rain_xf.append(Transform3D(Basis(Vector3.FORWARD, deg_to_rad(6.0)), Vector3(rx, ry, rz)))
+	var rain_m := BoxMesh.new(); rain_m.size = Vector3(0.025, 1.85, 0.025)
+	var mm_r := MultiMesh.new(); mm_r.transform_format = MultiMesh.TRANSFORM_3D; mm_r.mesh = rain_m; mm_r.instance_count = rain_xf.size()
+	for i in range(rain_xf.size()):
+		mm_r.set_instance_transform(i, rain_xf[i])
+	_rain_mm = MultiMeshInstance3D.new()
+	_rain_mm.name = "MM_RainStreaks"
+	_rain_mm.multimesh = mm_r
+	_rain_mm.material_override = _mats["rain"]
+	_rain_mm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_rain_mm.visibility_range_end = 70.0
+	_rain_mm.visible = false
+	add_child(_rain_mm)
+
+	# 9. Third-Person Player Reference Character on Adeline St Sidewalk (1.78m human scale)
+	var ppos := Vector2(-1416.0, -34.0)
+	var py := sample_terrain_y(ppos.x, ppos.y)
+	var proot := Node3D.new(); proot.name = "PlayerReferenceFigure"
+	proot.position = Vector3(ppos.x, py + 0.14, ppos.y)
+	proot.rotation.y = deg_to_rad(-16.0)
+	add_child(proot)
+	var torso := MeshInstance3D.new(); var tm := BoxMesh.new(); tm.size = Vector3(0.48, 0.64, 0.26); torso.mesh = tm; torso.material_override = _mats["player_jacket"]; torso.position = Vector3(0, 1.24, 0); proot.add_child(torso)
+	var head := MeshInstance3D.new(); var hm := SphereMesh.new(); hm.radius = 0.13; hm.height = 0.26; head.mesh = hm; head.material_override = _mats["door_wood"]; head.position = Vector3(0, 1.68, 0); proot.add_child(head)
+	for lx: float in [-0.12, 0.12]:
+		var leg := MeshInstance3D.new(); var lm := BoxMesh.new(); lm.size = Vector3(0.18, 0.90, 0.20); leg.mesh = lm; leg.material_override = _mats["player_pants"]; leg.position = Vector3(lx, 0.45, 0); proot.add_child(leg)
 
 # ------------------------------------------------------------------------------
 # Interactive Preview Controls (Keys 1-5, N Day/Night Toggle, Orbit & Zoom)
