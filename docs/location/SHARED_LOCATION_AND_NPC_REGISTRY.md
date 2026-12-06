@@ -3,23 +3,25 @@
 **Status:** Proposed design documentation (pending owner approval)
 **Career scope:** All 8 careers (Pimp is career 1)
 **Branch/commit:** `kilo/location-001` @ `e348dcb`
+**Revision:** R2 — validated against Hydro geography, multi-career
 
 ## 1. Purpose
 
-Defines the master registry that prevents duplicate locations and NPCs across careers. Locations are career-agnostic venues; NPCs are shared where appropriate. The registry is updated as each career is developed. This ensures a club, hotel, restaurant, apartment, or gathering place exists once and serves multiple careers, rather than being re-created per career.
+Defines the master registry that prevents duplicate locations and NPCs across careers. Locations are career-agnostic venues; NPCs are shared where appropriate. The registry is updated as each career is developed. Revision 2 validates all district and location assignments against the Hydro registry (`tools/oakland_geo_qa/registry.example.json`), which defines exactly three district IDs: `downtown`, `west_oakland`, `lake_merritt`.
 
 ## 2. Established context
 
 - Eight careers total; Pimp is career 1 and the only one in scope for LOCATION-001.
 - The same venue supports different interactions depending on the player's career, skills, reputation, and relationships (`SHARED_OBJECTIVE_FRAMEWORK.md`).
 - No production gameplay code; documentation only.
+- No changes to Hydro geography or road layouts.
 
 ## 3. Registry design (proposed)
 
 The registry is a server-owned data structure with two top-level maps:
 
-- `LOCATIONS: Dictionary` — keyed by location ID → location entry (see `PIMP_001_LOCATION_DIRECTORY.md` schema).
-- `NPCS: Dictionary` — keyed by NPC ID → NPC entry (see `PIMP_001_NPC_DIRECTORY.md` schema and `PIMP_001_NPC_ROSTER_PROPOSAL.md`).
+- `LOCATIONS: Dictionary` — keyed by location ID → location entry.
+- `NPCS: Dictionary` — keyed by NPC ID → NPC entry.
 
 Each entry records the careers that use it, preventing duplicate creation.
 
@@ -27,8 +29,9 @@ Each entry records the careers that use it, preventing duplicate creation.
 
 | Field | Type | Description |
 |---|---|---|
-| `careers` | Array[String] | Careers that use this location (e.g. `["pimp"]`) |
+| `careers` | Array[String] | Careers that use this location |
 | `interactions_by_career` | Dictionary | Career → list of interaction IDs available at this location |
+| `district` | String | Hydro-validated district key |
 
 ### NPC entry career usage (proposed addition)
 
@@ -44,6 +47,7 @@ Each entry records the careers that use it, preventing duplicate creation.
 3. **Career-scoped interactions.** Each career sees only its own interactions at a shared location, filtered by career, skills, reputation, and relationships.
 4. **Single NPC instance.** Each NPC ID exists once per shard. Relationship state is per player-NPC pair.
 5. **No orphan entries.** A location or NPC may be retired but not duplicated under a new ID for the same concept.
+6. **Hydro-validated districts.** Every location's `district` field must be a valid Hydro district ID (`downtown`, `west_oakland`, `lake_merritt` per the registry). Districts not in the registry require Hydro approval.
 
 ## 5. Pimp registry seed (proposed)
 
@@ -55,23 +59,40 @@ Based on `PIMP_001_LOCATION_DIRECTORY.md` and `PIMP_001_NPC_DIRECTORY.md`:
 
 All are registered with `careers: ["pimp"]` at Pimp launch. Future careers append their career ID.
 
-## 6. Multiplayer and replication (summary)
+## 6. District validation against Hydro (R2 correction)
+
+| District ID | In Hydro registry? | Name mapping? | Status |
+|---|---|---|---|
+| `downtown` | Yes | "Downtown Oakland" | Valid |
+| `west_oakland` | Yes | No | Valid ID; name requires Hydro approval |
+| `lake_merritt` | Yes | No | Valid ID; name requires Hydro approval |
+| `uptown` | No | No | Requires Hydro approval |
+| `jack_london` | No | No | Requires Hydro approval |
+| `temescal` | No | No | Requires Hydro approval |
+| `broadway` | No | No | Requires Hydro approval |
+| `piedmont` | No | No | Requires Hydro approval |
+| `old_oakland` | No | No | Does not exist; use `downtown` |
+
+All R2 NPC district assignments use `downtown`, `west_oakland`, or `lake_merritt` and are Hydro-valid.
+
+## 7. Multiplayer and replication (summary)
 
 - The registry is server-owned; one canonical instance per location/NPC per shard.
 - Clients never spawn their own copy of a world NPC or location.
 - NPC replication: persistent NPCs replicated when a player is in the same location/interior; ambient NPCs not individually replicated.
 - Relationship state is per player-NPC pair and stored server-side.
 
-## 7. Update process (proposed)
+## 8. Update process (proposed)
 
 When a new career is developed:
 1. Review `LOCATIONS` and `NPCS` for reusable entries.
 2. Add new location/NPC IDs only when no existing entry fits.
 3. Append the new career to `careers` / `interactions_by_career` / `recruitable_by` on reused entries.
-4. Update `SHARED_LOCATION_AND_NPC_REGISTRY.md` documentation.
+4. Validate any new district against the Hydro registry.
+5. Update `SHARED_LOCATION_AND_NPC_REGISTRY.md` documentation.
 
-## 8. Assumptions requiring owner approval
+## 9. Assumptions requiring owner approval
 
-- The registry data structure (Dictionary shape) and `careers`/`interactions_by_career` fields are unapproved.
+- The registry data structure and `careers`/`interactions_by_career` fields are unapproved.
 - Whether the registry lives in server memory, a script resource, or a data file is unapproved.
-- The retirement/deprecation process for entries is unapproved.
+- District name mappings for `west_oakland` and `lake_merritt` require Hydro approval.
