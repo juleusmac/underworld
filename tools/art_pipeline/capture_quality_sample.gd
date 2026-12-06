@@ -1,8 +1,7 @@
 extends Node3D
-## Capture & Benchmark Script for Visual-Quality Sample Revision 2.
-## Captures matching camera angles for Wide, Commercial, Craftsman, Market Interior,
-## Character Close-Up, and Vehicle Close-Up across Golden Hour and Rainy Night,
-## and reports Avg FPS, 1% Low, Draw Calls, Triangle Count, and VRAM.
+## Capture & Benchmark Script for Visual-Quality Revision 3 (THE UNDERWORLD CITY STANDARD).
+## Captures consistent matching views across Golden Hour, Rainy Night, Daytime,
+## Character Close-Up, and Architectural Material Close-Up, plus multi-character benchmarks.
 
 const OUT_DIR := "C:/Users/shatt/.gemini/antigravity/brain/492eac3d-837b-4afb-8da6-9bc9e4fcd091/"
 
@@ -72,7 +71,7 @@ func _bench_mode(mode_name: String, cam_pos: Vector3, cam_target: Vector3) -> Di
 		"draw_calls": draws,
 		"tris": tris,
 	}
-	print("BENCH_R2_%s | avg_fps=%.1f | 1pct_low=%.1f | vram=%.1fMB | draws=%d | tris=%d" % [
+	print("BENCH_R3_%s | avg_fps=%.1f | 1pct_low=%.1f | vram=%.1fMB | draws=%d | tris=%d" % [
 		mode_name.to_upper(), res["avg_fps"], res["low1_fps"], res["vram_mb"], res["draw_calls"], res["tris"]
 	])
 	return res
@@ -83,31 +82,30 @@ func _run_capture_and_bench() -> void:
 
 	# 1. GOLDEN HOUR MATCHING VIEWS
 	_sample.set_lighting_mode("golden_hour")
-	await _shoot("r2_wide_golden_hour.png", Vector3(-6.2, 2.55, 13.8), Vector3(4.5, 3.6, -4.0), 50.0)
-	await _shoot("r2_commercial_golden_hour.png", Vector3(-1.5, 2.35, 9.6), Vector3(-1.5, 3.4, -1.2), 48.0)
-	await _shoot("r2_craftsman_golden_hour.png", Vector3(13.8, 2.25, 8.8), Vector3(15.0, 3.5, -2.0), 48.0)
-	# Character Close-Up (3/4 street-level hero portrait in relaxed arms-down streetwear!)
-	await _shoot("r2_character_closeup_golden_hour.png", Vector3(-2.15, 1.38, 4.35), Vector3(-3.3, 1.08, 1.85), 42.0)
-	# Vehicle Close-Up (3/4 front-side hero automotive shot catching golden reflections!)
-	await _shoot("r2_vehicle_closeup_golden_hour.png", Vector3(1.45, 1.28, 9.15), Vector3(5.35, 0.72, 5.85), 42.0)
+	await _shoot("r3_wide_golden_hour.png", Vector3(-6.2, 2.55, 13.8), Vector3(4.5, 3.6, -4.0), 50.0)
+	await _shoot("r3_commercial_golden_hour.png", Vector3(-1.5, 2.35, 9.6), Vector3(-1.5, 3.4, -1.2), 48.0)
+	await _shoot("r3_craftsman_golden_hour.png", Vector3(13.8, 2.25, 8.8), Vector3(15.0, 3.5, -2.0), 48.0)
+	await _shoot("r3_character_closeup_golden_hour.png", Vector3(-2.35, 1.38, 4.15), Vector3(-3.3, 1.12, 1.85), 40.0)
+	# Tight Architectural & Material Detail Close-Up (Fresnel Glass + Brick Normal + Canvas Awning + Gooseneck + Pilaster)
+	await _shoot("r3_material_arch_closeup.png", Vector3(-4.8, 2.45, 3.6), Vector3(-1.6, 2.85, -0.9), 44.0)
 
-	# 2. RAINY NIGHT (CRIME NOIR) MATCHING VIEWS
+	# 2. RAINY NIGHT MATCHING VIEWS
 	_sample.set_lighting_mode("rainy_night")
-	await _shoot("r2_wide_rainy_night.png", Vector3(-6.2, 2.55, 13.8), Vector3(4.5, 3.6, -4.0), 50.0)
-	await _shoot("r2_commercial_rainy_night.png", Vector3(-1.5, 2.35, 9.6), Vector3(-1.5, 3.4, -1.2), 48.0)
-	await _shoot("r2_craftsman_rainy_night.png", Vector3(13.8, 2.25, 8.8), Vector3(15.0, 3.5, -2.0), 48.0)
-	await _shoot("r2_character_closeup_rainy_night.png", Vector3(-2.15, 1.38, 4.35), Vector3(-3.3, 1.08, 1.85), 42.0)
-	await _shoot("r2_vehicle_closeup_rainy_night.png", Vector3(1.45, 1.28, 9.15), Vector3(5.35, 0.72, 5.85), 42.0)
+	await _shoot("r3_wide_rainy_night.png", Vector3(-6.2, 2.55, 13.8), Vector3(4.5, 3.6, -4.0), 50.0)
+	await _shoot("r3_commercial_rainy_night.png", Vector3(-1.5, 2.35, 9.6), Vector3(-1.5, 3.4, -1.2), 48.0)
+	await _shoot("r3_craftsman_rainy_night.png", Vector3(13.8, 2.25, 8.8), Vector3(15.0, 3.5, -2.0), 48.0)
+	await _shoot("r3_character_closeup_rainy_night.png", Vector3(-2.35, 1.38, 4.15), Vector3(-3.3, 1.12, 1.85), 40.0)
 
-	# 3. MARKET INTERIOR MATCHING VIEW
-	_sample.set_lighting_mode("golden_hour")
-	var io: Vector3 = WestOaklandQualitySample.INTERIOR_ORIGIN
-	await _shoot("r2_market_interior.png", io + Vector3(0.75, 1.56, 3.65), io + Vector3(-0.35, 1.38, -3.5), 58.0)
+	# 3. DAYTIME MATCHING VIEWS (Required Deliverable #7!)
+	_sample.set_lighting_mode("daytime")
+	await _shoot("r3_wide_daytime.png", Vector3(-6.2, 2.55, 13.8), Vector3(4.5, 3.6, -4.0), 50.0)
+	await _shoot("r3_commercial_daytime.png", Vector3(-1.5, 2.35, 9.6), Vector3(-1.5, 3.4, -1.2), 48.0)
+	await _shoot("r3_craftsman_daytime.png", Vector3(13.8, 2.25, 8.8), Vector3(15.0, 3.5, -2.0), 48.0)
 
-	# 4. REAL PERFORMANCE & VRAM BENCHMARKS ON IDENTICAL WIDE VIEW
+	# 4. PERFORMANCE BENCHMARKS (Multi-Building + 3 Characters Visible)
 	await _bench_mode("golden_hour", Vector3(-6.2, 2.55, 13.8), Vector3(4.5, 3.6, -4.0))
 	await _bench_mode("rainy_night", Vector3(-6.2, 2.55, 13.8), Vector3(4.5, 3.6, -4.0))
 	await _bench_mode("daytime", Vector3(-6.2, 2.55, 13.8), Vector3(4.5, 3.6, -4.0))
 
-	print("REVISION2_CAPTURE_COMPLETE")
+	print("REVISION3_CAPTURE_COMPLETE")
 	get_tree().quit()

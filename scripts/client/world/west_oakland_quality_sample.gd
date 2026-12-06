@@ -16,6 +16,7 @@ var _world_env: WorldEnvironment = null
 var _sky_mat: ShaderMaterial = null
 var _sun: DirectionalLight3D = null
 var _asphalt_mat: ShaderMaterial = null
+var _glass_mat: ShaderMaterial = null
 var _shared_pbr: Dictionary = {}
 var _street_lights: Array[OmniLight3D] = []
 var _interior_lights: Array[OmniLight3D] = []
@@ -113,6 +114,12 @@ func _build_shared_pbr_library() -> void:
 	_shared_pbr["QS_Int_WoodCounter"] = _make_pbr_std(
 		ph + "slate_siding_albedo.jpg", ph + "slate_siding_normal.jpg", "",
 		Color(0.62, 0.43, 0.28), Vector3.ONE, 0.48, 0.0, 0.45)
+
+	# Custom Fresnel Architectural Glass Shader (straight-on interior clarity + grazing sky reflection!)
+	if ResourceLoader.exists("res://shaders/underworld_architectural_glass.gdshader"):
+		_glass_mat = ShaderMaterial.new()
+		_glass_mat.shader = load("res://shaders/underworld_architectural_glass.gdshader")
+		_shared_pbr["QS_Fresnel_Glass"] = _glass_mat
 
 
 func _apply_shared_pbr_materials(root: Node3D) -> void:
@@ -292,10 +299,10 @@ func _spawn_glb(path: String, nm: String, pos: Vector3, rot_y: float = 0.0, scl:
 
 
 func _spawn_hero_architecture() -> void:
-	_spawn_glb("res://assets/models/glb/quality_sample/qs_hero_commercial_row.glb",
-		"QS_HeroCommercialRow", Vector3(-1.5, 0.15, -5.9), PI, 1.0)
-	_spawn_glb("res://assets/models/glb/quality_sample/qs_hero_craftsman_duplex.glb",
-		"QS_HeroCraftsmanDuplex", Vector3(15.2, 0.15, -6.9), PI, 1.0)
+	_spawn_glb("res://assets/models/glb/quality_sample/qs_hero_commercial_r3.glb",
+		"QS_HeroCommercialRow_R3", Vector3(-1.5, 0.15, -5.9), PI, 1.0)
+	_spawn_glb("res://assets/models/glb/quality_sample/qs_hero_craftsman_r3.glb",
+		"QS_HeroCraftsmanDuplex_R3", Vector3(15.2, 0.15, -6.9), PI, 1.0)
 
 	# Weathered West Oakland music flyer decal on the center stone pilaster for environmental storytelling
 	var poster_path := ProjectSettings.globalize_path("res://assets/textures/quality_sample/qs_r2_poster.png")
@@ -309,15 +316,20 @@ func _spawn_hero_architecture() -> void:
 
 
 func _spawn_urban_dressing_and_vehicles() -> void:
-	# 1. REVISION 2 SCULPTED MODERN STREET SEDAN parked cleanly along the curb!
-	#    Blender +Y front -> Godot -Z; rot_y = +90 deg faces -X (westbound along curb)
+	# 1. REVISION 2/3 SCULPTED MODERN STREET SEDANS parked along the curb
 	_spawn_glb("res://assets/models/glb/quality_sample/qs_hero_sedan_r2.glb",
 		"QS_HeroSedan_R2", Vector3(5.4, 0.005, 5.85), deg_to_rad(90.0), 1.0)
+	_spawn_glb("res://assets/models/glb/quality_sample/qs_hero_sedan_r2.glb",
+		"QS_SecondSedan_R3", Vector3(-16.2, 0.005, 5.85), deg_to_rad(90.0), 1.0)
 
-	# 2. REVISION 2 DRESSED HERO CHARACTER in relaxed arms-down stance (ZERO A-pose!)
-	#    Blender +Y front -> Godot -Z; rot_y = PI + 0.35 faces +Z (toward street/camera, angled naturally)
+	# 2. REVISION 3 REAL ANATOMICAL MPFB2 STREETWEAR CHARACTERS (Hero + Neighborhood NPCs!)
+	#    MPFB2 faces -Y in Blender -> +Z in Godot! So rot_y = deg_to_rad(22.0) faces naturally toward camera/street.
+	_spawn_glb("res://assets/models/glb/quality_sample/qs_hero_character_r3.glb",
+		"QS_HeroCharacter_R3", Vector3(-3.3, 0.15, 1.85), deg_to_rad(20.0), 1.0)
+	_spawn_glb("res://assets/models/glb/quality_sample/qs_npc_oakland_r3.glb",
+		"QS_NPC_Sidewalk_R3", Vector3(10.8, 0.15, 2.35), deg_to_rad(-42.0), 1.0)
 	_spawn_glb("res://assets/models/glb/quality_sample/qs_hero_character_r2.glb",
-		"QS_HeroCharacter_R2", Vector3(-3.3, 0.15, 1.85), PI + deg_to_rad(22.0), 1.0)
+		"QS_NPC_Bench_R3", Vector3(-0.2, 0.15, 2.65), PI + deg_to_rad(-28.0), 0.98)
 
 	# 3. REVISION 2 CURATED WEST OAKLAND STREET FURNITURE & STORYTELLING PROPS
 	_spawn_glb("res://assets/models/glb/quality_sample/qs_bench_r2.glb",
@@ -501,6 +513,11 @@ func set_lighting_mode(mode: String) -> void:
 			_asphalt_mat.set_shader_parameter("wetness", 0.92)
 			_asphalt_mat.set_shader_parameter("rain_intensity", 1.0)
 			_asphalt_mat.set_shader_parameter("puddle_reflect_tint", Color(0.95, 0.62, 0.30))
+		if _glass_mat != null:
+			_glass_mat.set_shader_parameter("reflect_sky_top", Color(0.08, 0.14, 0.28))
+			_glass_mat.set_shader_parameter("reflect_horizon", Color(0.75, 0.48, 0.24))
+			_glass_mat.set_shader_parameter("reflection_strength", 0.95)
+			_glass_mat.set_shader_parameter("base_alpha", 0.22)
 
 		for i in range(_street_lights.size()):
 			_street_lights[i].light_energy = 3.8 if i < 2 else (2.6 if i < 5 else 1.4)
@@ -533,6 +550,11 @@ func set_lighting_mode(mode: String) -> void:
 			_asphalt_mat.set_shader_parameter("wetness", 0.0)
 			_asphalt_mat.set_shader_parameter("rain_intensity", 0.0)
 			_asphalt_mat.set_shader_parameter("puddle_reflect_tint", Color(0.50, 0.62, 0.76))
+		if _glass_mat != null:
+			_glass_mat.set_shader_parameter("reflect_sky_top", Color(0.28, 0.54, 0.86))
+			_glass_mat.set_shader_parameter("reflect_horizon", Color(0.78, 0.86, 0.94))
+			_glass_mat.set_shader_parameter("reflection_strength", 1.25)
+			_glass_mat.set_shader_parameter("base_alpha", 0.32)
 
 		for ol in _street_lights:
 			ol.light_energy = 0.0
@@ -565,6 +587,11 @@ func set_lighting_mode(mode: String) -> void:
 			_asphalt_mat.set_shader_parameter("wetness", 0.48)
 			_asphalt_mat.set_shader_parameter("rain_intensity", 0.0)
 			_asphalt_mat.set_shader_parameter("puddle_reflect_tint", Color(0.98, 0.66, 0.36))
+		if _glass_mat != null:
+			_glass_mat.set_shader_parameter("reflect_sky_top", Color(0.24, 0.36, 0.58))
+			_glass_mat.set_shader_parameter("reflect_horizon", Color(0.96, 0.64, 0.38))
+			_glass_mat.set_shader_parameter("reflection_strength", 1.15)
+			_glass_mat.set_shader_parameter("base_alpha", 0.24)
 
 		for i in range(_street_lights.size()):
 			_street_lights[i].light_energy = 1.25 if i < 2 else (1.45 if i < 5 else 0.55)
