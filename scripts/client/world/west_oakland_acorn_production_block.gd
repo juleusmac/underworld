@@ -194,13 +194,14 @@ func _puddle_mat(albedo_tex: String, normal_tex: String, tint: Color, norm_scale
 func _setup_materials() -> void:
 	var tdir := "res://assets/textures/west_oakland/"
 	var ph := "res://assets/third_party/polyhaven/textures/"
-	# CC0 Poly Haven 1K Scanned PBR Texture Sets (Albedo + Normal GL + ARM AO/Roughness)
+	var acg := "res://assets/third_party/ambientcg/textures/"
+	# CC0 Poly Haven + ambientCG 1K Scanned PBR Texture Sets (Clean Oakland Plaster, Brick, Slate, Concrete)
 	_mats["brick"] = _pbr_mat(Color(0.96, 0.92, 0.88), 0.90, 0.0, ph + "red_brick_albedo.jpg", ph + "red_brick_normal.jpg", 1.15, ph + "red_brick_arm.jpg")
-	_mats["stucco"] = _pbr_mat(Color(0.96, 0.93, 0.88), 0.88, 0.0, ph + "stucco_warm_albedo.jpg", ph + "stucco_warm_normal.jpg", 0.80, ph + "stucco_warm_arm.jpg")
+	_mats["stucco"] = _pbr_mat(Color(0.94, 0.89, 0.81), 0.86, 0.0, ph + "clean_plaster_albedo.jpg", ph + "clean_plaster_normal.jpg", 0.65, ph + "clean_plaster_arm.jpg")
 	_mats["slate_siding"] = _pbr_mat(Color(0.92, 0.95, 0.98), 0.84, 0.0, ph + "slate_siding_albedo.jpg", ph + "slate_siding_normal.jpg", 0.95, ph + "slate_siding_arm.jpg")
-	_mats["concrete_panel"] = _pbr_mat(Color(0.90, 0.90, 0.88), 0.85, 0.0, ph + "concrete_panel_albedo.jpg", ph + "concrete_panel_normal.jpg", 0.90, ph + "concrete_panel_arm.jpg")
-	_mats["basalt_podium"] = _pbr_mat(Color(0.20, 0.21, 0.23), 0.72, 0.12, ph + "concrete_panel_albedo.jpg", ph + "concrete_panel_normal.jpg", 0.65)
-	_mats["context_wall"] = _pbr_mat(Color(0.78, 0.76, 0.72), 0.90, 0.0, ph + "stucco_warm_albedo.jpg", ph + "stucco_warm_normal.jpg", 0.55)
+	_mats["concrete_panel"] = _pbr_mat(Color(0.90, 0.90, 0.88), 0.85, 0.0, acg + "acg_weathered_concrete_Concrete034_1K-JPG_Color.jpg", acg + "acg_weathered_concrete_Concrete034_1K-JPG_NormalGL.jpg", 0.85)
+	_mats["basalt_podium"] = _pbr_mat(Color(0.24, 0.25, 0.27), 0.72, 0.14, ph + "concrete_panel_albedo.jpg", ph + "concrete_panel_normal.jpg", 0.65)
+	_mats["context_wall"] = _pbr_mat(Color(0.84, 0.81, 0.76), 0.90, 0.0, ph + "clean_plaster_albedo.jpg", ph + "clean_plaster_normal.jpg", 0.45)
 	# Custom Compatibility Wet-Puddle & Animated Raindrop-Ripple Shader for Roads & Sidewalks!
 	if ResourceLoader.exists("res://shaders/west_oakland_wet_puddle_pavement.gdshader"):
 		_mats["asphalt"] = _puddle_mat(ph + "asphalt_road_albedo.jpg", ph + "asphalt_road_normal.jpg", Color(1.25, 1.28, 1.34, 1.0), 0.55, 0.145)
@@ -1151,8 +1152,15 @@ func _build_multimesh_streetscape() -> void:
 		var mh := _spawn_glb_prop("res://assets/models/glb/props/ph_manhole_cover_opt.glb", "CC0_Manhole_%d" % mh_idx, mh_pts[mh_idx], 0.2, 1.15, 85.0, false)
 		if mh != null:
 			mh.position.y = sample_terrain_y(mh_pts[mh_idx].x, mh_pts[mh_idx].y) + 0.13
-	# Weathered CC0 concrete road barrier near 8th St curb edge
+	# Weathered CC0 concrete road barrier near 8th St curb edge + CC0 chainlink lot fence + security camera & AC unit!
 	_spawn_glb_prop("res://assets/models/glb/props/ph_road_barrier_opt.glb", "CC0_RoadBarrier_1", Vector2(-1436, -34), road_yaw, 1.0, 110.0, false)
+	_spawn_glb_prop("res://assets/models/glb/props/ph_chainlink_fence_opt.glb", "CC0_ChainlinkFence_1", Vector2(-1358, -14), road_yaw + PI * 0.5, 1.0, 120.0, false)
+	var cam_prop := _spawn_glb_prop("res://assets/models/glb/props/ph_security_camera_opt.glb", "CC0_SecurityCam_1", Vector2(-1418, -32), road_yaw + PI, 1.6, 80.0, false)
+	if cam_prop != null:
+		cam_prop.position.y += 4.2
+	var ac_prop := _spawn_glb_prop("res://assets/models/glb/props/ph_aircon_unit_opt.glb", "CC0_WallAircon_1", Vector2(-1289, -108), road_yaw, 1.0, 95.0, false)
+	if ac_prop != null:
+		ac_prop.position.y += 0.25
 
 	# 9. Animated Falling Raindrops + Ground Puddle Splash Rings (MultiMesh, animated in _process!)
 	_rain_drops.clear()

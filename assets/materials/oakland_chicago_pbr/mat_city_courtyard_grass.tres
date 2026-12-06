@@ -1,0 +1,12 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/third_party/polyhaven/textures/courtyard_grass_albedo.jpg" id="1_i3g8l"]
+[ext_resource type="Texture2D" path="res://assets/third_party/polyhaven/textures/courtyard_grass_normal.jpg" id="2_2rsqq"]
+
+[resource]
+albedo_color = Color(1.12, 1.18, 1.06, 1)
+albedo_texture = ExtResource("1_i3g8l")
+roughness = 0.94
+normal_enabled = true
+normal_scale = 0.75
+normal_texture = ExtResource("2_2rsqq")

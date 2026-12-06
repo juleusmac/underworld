@@ -1,0 +1,13 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/third_party/polyhaven/textures/asphalt_road_albedo.jpg" id="1_ehnar"]
+[ext_resource type="Texture2D" path="res://assets/third_party/polyhaven/textures/asphalt_road_normal.jpg" id="2_n7txk"]
+
+[resource]
+albedo_color = Color(1.25, 1.28, 1.34, 1)
+albedo_texture = ExtResource("1_ehnar")
+metallic = 0.12
+roughness = 0.62
+normal_enabled = true
+normal_scale = 0.6
+normal_texture = ExtResource("2_n7txk")

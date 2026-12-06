@@ -1,0 +1,19 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/third_party/polyhaven/textures/metal_roof_trim_albedo.jpg" id="1_vmpwn"]
+[ext_resource type="Texture2D" path="res://assets/third_party/polyhaven/textures/metal_roof_trim_arm.jpg" id="2_vx1gh"]
+[ext_resource type="Texture2D" path="res://assets/third_party/polyhaven/textures/metal_roof_trim_normal.jpg" id="3_j0hx8"]
+
+[resource]
+albedo_color = Color(0.42, 0.43, 0.45, 1)
+albedo_texture = ExtResource("1_vmpwn")
+metallic = 0.24
+roughness = 0.82
+roughness_texture = ExtResource("2_vx1gh")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_scale = 0.7
+normal_texture = ExtResource("3_j0hx8")
+ao_enabled = true
+ao_light_affect = 0.35
+ao_texture = ExtResource("2_vx1gh")

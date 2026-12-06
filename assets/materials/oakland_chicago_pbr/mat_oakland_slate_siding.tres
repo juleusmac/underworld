@@ -1,0 +1,18 @@
+[gd_resource type="StandardMaterial3D" format=3]
+
+[ext_resource type="Texture2D" path="res://assets/third_party/polyhaven/textures/slate_siding_albedo.jpg" id="1_uoe7h"]
+[ext_resource type="Texture2D" path="res://assets/third_party/polyhaven/textures/slate_siding_arm.jpg" id="2_j2ems"]
+[ext_resource type="Texture2D" path="res://assets/third_party/polyhaven/textures/slate_siding_normal.jpg" id="3_sqyga"]
+
+[resource]
+albedo_color = Color(0.92, 0.95, 0.98, 1)
+albedo_texture = ExtResource("1_uoe7h")
+roughness = 0.84
+roughness_texture = ExtResource("2_j2ems")
+roughness_texture_channel = 1
+normal_enabled = true
+normal_scale = 0.95
+normal_texture = ExtResource("3_sqyga")
+ao_enabled = true
+ao_light_affect = 0.35
+ao_texture = ExtResource("2_j2ems")

@@ -1,0 +1,44 @@
+[
+  {
+    "id": "modular_urban_apartments_facade",
+    "raw_tris": 270045,
+    "opt_tris": 5453,
+    "glb_kb": 962.5,
+    "blend": "assets/blender_sources/ph_apartment_facade_opt.blend"
+  },
+  {
+    "id": "modular_factory_facade",
+    "raw_tris": 175014,
+    "opt_tris": 7355,
+    "glb_kb": 1478.5,
+    "blend": "assets/blender_sources/ph_factory_facade_opt.blend"
+  },
+  {
+    "id": "rollershutter_door",
+    "raw_tris": 1104,
+    "opt_tris": 1104,
+    "glb_kb": 200.8,
+    "blend": "assets/blender_sources/ph_rollershutter_door_opt.blend"
+  },
+  {
+    "id": "security_camera_01",
+    "raw_tris": 13571,
+    "opt_tris": 1199,
+    "glb_kb": 468.1,
+    "blend": "assets/blender_sources/ph_security_camera_opt.blend"
+  },
+  {
+    "id": "modular_metal_gutter",
+    "raw_tris": 16490,
+    "opt_tris": 1391,
+    "glb_kb": 179.1,
+    "blend": "assets/blender_sources/ph_metal_gutter_opt.blend"
+  },
+  {
+    "id": "modular_electricity_poles",
+    "raw_tris": 200610,
+    "opt_tris": 3998,
+    "glb_kb": 638.5,
+    "blend": "assets/blender_sources/ph_electricity_pole_opt.blend"
+  }
+]

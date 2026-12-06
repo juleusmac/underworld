@@ -1,0 +1,186 @@
+{
+  "fetched_utc": "2026-12-06T05:18:31.373096+00:00",
+  "polyhaven_models": {
+    "modular_urban_apartments_facade": {
+      "name": "Modular Urban Apartments Facade",
+      "url": "https://polyhaven.com/a/modular_urban_apartments_facade",
+      "creators": [
+        "James Ray Cock"
+      ],
+      "license": "CC0 1.0 Universal",
+      "resolution": "1k",
+      "raw_bytes": 16488693,
+      "final_glb": "assets/models/glb/props/ph_modular_urban_apartments_facade_opt.glb",
+      "blend_source": "assets/blender_sources/ph_modular_urban_apartments_facade_opt.blend"
+    },
+    "modular_factory_facade": {
+      "name": "Modular Factory Facade",
+      "url": "https://polyhaven.com/a/modular_factory_facade",
+      "creators": [
+        "James Ray Cock"
+      ],
+      "license": "CC0 1.0 Universal",
+      "resolution": "1k",
+      "raw_bytes": 17626179,
+      "final_glb": "assets/models/glb/props/ph_modular_factory_facade_opt.glb",
+      "blend_source": "assets/blender_sources/ph_modular_factory_facade_opt.blend"
+    },
+    "rollershutter_door": {
+      "name": "Rollershutter Door",
+      "url": "https://polyhaven.com/a/rollershutter_door",
+      "creators": [
+        "MP"
+      ],
+      "license": "CC0 1.0 Universal",
+      "resolution": "1k",
+      "raw_bytes": 2342983,
+      "final_glb": "assets/models/glb/props/ph_rollershutter_door_opt.glb",
+      "blend_source": "assets/blender_sources/ph_rollershutter_door_opt.blend"
+    },
+    "security_camera_01": {
+      "name": "Security Camera 01",
+      "url": "https://polyhaven.com/a/security_camera_01",
+      "creators": [
+        "Alexander Otterbeck",
+        "Yann Kervran"
+      ],
+      "license": "CC0 1.0 Universal",
+      "resolution": "1k",
+      "raw_bytes": 1759323,
+      "final_glb": "assets/models/glb/props/ph_security_camera_01_opt.glb",
+      "blend_source": "assets/blender_sources/ph_security_camera_01_opt.blend"
+    },
+    "modular_metal_gutter": {
+      "name": "Modular Metal Gutter",
+      "url": "https://polyhaven.com/a/modular_metal_gutter",
+      "creators": [
+        "Maxim Domnin"
+      ],
+      "license": "CC0 1.0 Universal",
+      "resolution": "1k",
+      "raw_bytes": 2213355,
+      "final_glb": "assets/models/glb/props/ph_modular_metal_gutter_opt.glb",
+      "blend_source": "assets/blender_sources/ph_modular_metal_gutter_opt.blend"
+    },
+    "modular_electricity_poles": {
+      "name": "Modular Electricity Poles",
+      "url": "https://polyhaven.com/a/modular_electricity_poles",
+      "creators": [
+        "James Ray Cock"
+      ],
+      "license": "CC0 1.0 Universal",
+      "resolution": "1k",
+      "raw_bytes": 12423631,
+      "final_glb": "assets/models/glb/props/ph_modular_electricity_poles_opt.glb",
+      "blend_source": "assets/blender_sources/ph_modular_electricity_poles_opt.blend"
+    }
+  },
+  "polyhaven_textures": {
+    "clean_plaster": {
+      "polyhaven_id": "plaster_grey_04",
+      "url": "https://polyhaven.com/a/plaster_grey_04",
+      "creators": [
+        "Rob Tuytel"
+      ],
+      "license": "CC0 1.0 Universal",
+      "files": {
+        "albedo": "assets/third_party/polyhaven/textures/clean_plaster_albedo.jpg",
+        "normal": "assets/third_party/polyhaven/textures/clean_plaster_normal.jpg",
+        "arm": "assets/third_party/polyhaven/textures/clean_plaster_arm.jpg"
+      }
+    },
+    "painted_metal_shutter": {
+      "polyhaven_id": "painted_metal_shutter",
+      "url": "https://polyhaven.com/a/painted_metal_shutter",
+      "creators": [
+        "Dario Barresi",
+        "Rico Cilliers",
+        "Charlotte Baglioni"
+      ],
+      "license": "CC0 1.0 Universal",
+      "files": {
+        "albedo": "assets/third_party/polyhaven/textures/painted_metal_shutter_albedo.jpg",
+        "normal": "assets/third_party/polyhaven/textures/painted_metal_shutter_normal.jpg",
+        "arm": "assets/third_party/polyhaven/textures/painted_metal_shutter_arm.jpg"
+      }
+    },
+    "weathered_brick_alt": {
+      "polyhaven_id": "brick_wall_02",
+      "url": "https://polyhaven.com/a/brick_wall_02",
+      "creators": [
+        "Dimitrios Savva"
+      ],
+      "license": "CC0 1.0 Universal",
+      "files": {
+        "albedo": "assets/third_party/polyhaven/textures/weathered_brick_alt_albedo.jpg",
+        "normal": "assets/third_party/polyhaven/textures/weathered_brick_alt_normal.jpg",
+        "arm": "assets/third_party/polyhaven/textures/weathered_brick_alt_arm.jpg"
+      }
+    }
+  },
+  "polyhaven_hdris": {
+    "night": {
+      "polyhaven_id": "blaubeuren_church_square",
+      "url": "https://polyhaven.com/a/blaubeuren_church_square",
+      "creators": [
+        "Andreas Mischok"
+      ],
+      "license": "CC0 1.0 Universal",
+      "path": "assets/third_party/polyhaven/hdri/urban_night_blaubeuren_church_square_1k.hdr",
+      "bytes": 1753743
+    }
+  },
+  "ambientcg_textures": {
+    "acg_weathered_concrete": {
+      "ambientcg_id": "Concrete034",
+      "url": "https://ambientcg.com/view?id=Concrete034",
+      "creator": "Lennart Demes (ambientCG)",
+      "license": "CC0 1.0 Universal",
+      "attribute": "1K-JPG",
+      "files": {
+        "Concrete034_1K-JPG_Color.jpg": "assets/third_party/ambientcg/textures/acg_weathered_concrete_Concrete034_1K-JPG_Color.jpg",
+        "Concrete034_1K-JPG_NormalGL.jpg": "assets/third_party/ambientcg/textures/acg_weathered_concrete_Concrete034_1K-JPG_NormalGL.jpg",
+        "Concrete034_1K-JPG_Roughness.jpg": "assets/third_party/ambientcg/textures/acg_weathered_concrete_Concrete034_1K-JPG_Roughness.jpg"
+      }
+    },
+    "acg_urban_brick": {
+      "ambientcg_id": "Bricks075A",
+      "url": "https://ambientcg.com/view?id=Bricks075A",
+      "creator": "Lennart Demes (ambientCG)",
+      "license": "CC0 1.0 Universal",
+      "attribute": "1K-JPG",
+      "files": {
+        "Bricks075A_1K-JPG_AmbientOcclusion.jpg": "assets/third_party/ambientcg/textures/acg_urban_brick_Bricks075A_1K-JPG_AmbientOcclusion.jpg",
+        "Bricks075A_1K-JPG_Color.jpg": "assets/third_party/ambientcg/textures/acg_urban_brick_Bricks075A_1K-JPG_Color.jpg",
+        "Bricks075A_1K-JPG_NormalGL.jpg": "assets/third_party/ambientcg/textures/acg_urban_brick_Bricks075A_1K-JPG_NormalGL.jpg",
+        "Bricks075A_1K-JPG_Roughness.jpg": "assets/third_party/ambientcg/textures/acg_urban_brick_Bricks075A_1K-JPG_Roughness.jpg"
+      }
+    },
+    "acg_cracked_asphalt": {
+      "ambientcg_id": "Asphalt026C",
+      "url": "https://ambientcg.com/view?id=Asphalt026C",
+      "creator": "Lennart Demes (ambientCG)",
+      "license": "CC0 1.0 Universal",
+      "attribute": "1K-JPG",
+      "files": {
+        "Asphalt026C_1K-JPG_AmbientOcclusion.jpg": "assets/third_party/ambientcg/textures/acg_cracked_asphalt_Asphalt026C_1K-JPG_AmbientOcclusion.jpg",
+        "Asphalt026C_1K-JPG_Color.jpg": "assets/third_party/ambientcg/textures/acg_cracked_asphalt_Asphalt026C_1K-JPG_Color.jpg",
+        "Asphalt026C_1K-JPG_NormalGL.jpg": "assets/third_party/ambientcg/textures/acg_cracked_asphalt_Asphalt026C_1K-JPG_NormalGL.jpg",
+        "Asphalt026C_1K-JPG_Roughness.jpg": "assets/third_party/ambientcg/textures/acg_cracked_asphalt_Asphalt026C_1K-JPG_Roughness.jpg"
+      }
+    },
+    "acg_wall_stain_decal": {
+      "ambientcg_id": "Leaking001",
+      "url": "https://ambientcg.com/view?id=Leaking001",
+      "creator": "Lennart Demes (ambientCG)",
+      "license": "CC0 1.0 Universal",
+      "attribute": "1K-JPG",
+      "files": {
+        "Leaking001_1K-JPG_Color.jpg": "assets/third_party/ambientcg/textures/acg_wall_stain_decal_Leaking001_1K-JPG_Color.jpg",
+        "Leaking001_1K-JPG_NormalGL.jpg": "assets/third_party/ambientcg/textures/acg_wall_stain_decal_Leaking001_1K-JPG_NormalGL.jpg",
+        "Leaking001_1K-JPG_Opacity.jpg": "assets/third_party/ambientcg/textures/acg_wall_stain_decal_Leaking001_1K-JPG_Opacity.jpg",
+        "Leaking001_1K-JPG_Roughness.jpg": "assets/third_party/ambientcg/textures/acg_wall_stain_decal_Leaking001_1K-JPG_Roughness.jpg"
+      }
+    }
+  }
+}
