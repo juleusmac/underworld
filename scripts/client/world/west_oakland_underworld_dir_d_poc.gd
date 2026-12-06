@@ -27,6 +27,8 @@ var _ped_anim: AnimationPlayer = null
 var _dir_d_pavement_mats: Array[ShaderMaterial] = []
 var _saved_dir_d_mats: Dictionary = {}
 var _gn_refined_mats: Dictionary = {}
+var _enterable_interior_root: Node3D = null
+var _enterable_interior_pos: Vector3 = Vector3.ZERO
 var current_art_style: String = "direction_d"
 var _demo_motion_active: bool = false
 var _demo_state: String = "Idle"
@@ -74,6 +76,12 @@ func _process(delta: float) -> void:
 		var target_anim := "Walk" if moving else "Idle"
 		if _player_anim.has_animation(target_anim) and _player_anim.current_animation != target_anim:
 			_player_anim.play(target_anim, 0.2)
+
+	# Proximity-stream enterable Adeline Corner Market interior (<= 22m from active camera/player)
+	if _enterable_interior_root != null:
+		var cam := get_viewport().get_camera_3d()
+		var ref_pos := cam.global_position if cam != null else (player_node.global_position if player_node != null else Vector3.ZERO)
+		_enterable_interior_root.visible = ref_pos.distance_to(_enterable_interior_pos) <= 24.0
 
 
 func set_character_demo_motion(enabled: bool, state_name: String = "Walk") -> void:
@@ -193,8 +201,9 @@ func _upgrade_to_direction_d() -> void:
 				if c is MeshInstance3D:
 					(c as MeshInstance3D).visible = false
 
-	# 4. Upgrade Hero Adeline St Architectural Relief & Grounded Sidewalk Dressing (flush to real footprints!)
+	# 4. Upgrade Hero Adeline St Architectural Relief & Reusable Modular Commercial Showcase (flush to real Acorn street!)
 	_build_hero_street_architectural_polish(road_yaw)
+	_build_milestone_b1_modular_showcase(road_yaw)
 
 	# 5. Add Jolt Physics Ground + Sidewalk + Building + Vehicle Collision Bodies
 	_build_jolt_street_collisions(road_yaw)
@@ -258,6 +267,53 @@ func _build_hero_street_architectural_polish(road_yaw: float) -> void:
 	detail_mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	detail_mi.visibility_range_end = 115.0
 	add_child(detail_mi)
+
+
+func _build_milestone_b1_modular_showcase(road_yaw: float) -> void:
+	## Milestone B-1: Reusable 3-Story Modular Commercial Facade + Proximity-Streamed Enterable Market Interior
+	## Anchored cleanly on the west-side Adeline St commercial frontage (zero overlap with 161 Acorn footprints!)
+	var anchor_xz := Vector2(-1436.2, -37.5)
+	var ay := sample_terrain_y(anchor_xz.x, anchor_xz.y)
+	# Blender +Y front maps to Godot -Z, so rotate by -PI*0.5 to face the Adeline St roadway cleanly!
+	var facing_yaw := road_yaw - PI * 0.5
+
+	var mod_root := Node3D.new()
+	mod_root.name = "MilestoneB1_ModularCommercialAnchor"
+	mod_root.position = Vector3(anchor_xz.x, ay, anchor_xz.y)
+	mod_root.rotation.y = facing_yaw
+	add_child(mod_root)
+
+	var sf_path := "res://assets/models/glb/architecture/oakland_mod_storefront_bay_v1.glb"
+	if ResourceLoader.exists(sf_path):
+		var sf_inst := (load(sf_path) as PackedScene).instantiate() as Node3D
+		sf_inst.name = "Mod_StorefrontBay_Ground"
+		mod_root.add_child(sf_inst)
+
+	var up_path := "res://assets/models/glb/architecture/oakland_mod_upper_brick_v1.glb"
+	if ResourceLoader.exists(up_path):
+		var up_inst := (load(up_path) as PackedScene).instantiate() as Node3D
+		up_inst.name = "Mod_UpperBrick_2Story"
+		up_inst.position = Vector3(0.0, 3.80, 0.0)
+		mod_root.add_child(up_inst)
+
+	var int_path := "res://assets/models/glb/architecture/oakland_mod_interior_market_v1.glb"
+	if ResourceLoader.exists(int_path):
+		var int_inst := (load(int_path) as PackedScene).instantiate() as Node3D
+		int_inst.name = "Mod_EnterableMarketInterior"
+		# Recessed directly behind the storefront bay (+Z in Godot = -Y in Blender) so player walks right in!
+		int_inst.position = Vector3(0.0, 0.06, 3.2)
+		mod_root.add_child(int_inst)
+		# Warm local OmniLight inside the enterable market interior
+		var int_light := OmniLight3D.new()
+		int_light.name = "MarketInteriorLight"
+		int_light.light_color = Color(1.0, 0.90, 0.72)
+		int_light.light_energy = 2.6
+		int_light.omni_range = 10.0
+		int_light.shadow_enabled = false
+		int_light.position = Vector3(0.0, 2.75, 0.0)
+		int_inst.add_child(int_light)
+		_enterable_interior_root = int_inst
+		_enterable_interior_pos = int_inst.global_position
 
 
 func _apply_igpu_performance_optimizations() -> void:

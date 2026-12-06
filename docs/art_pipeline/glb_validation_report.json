@@ -38,6 +38,63 @@
     "pass": true
   },
   {
+    "file": "assets/models/glb/architecture/oakland_mod_interior_market_v1.glb",
+    "gltf_version": "2.0",
+    "size_kb": 34.7,
+    "meshes": 5,
+    "triangles": 372,
+    "vertices": 744,
+    "materials": 8,
+    "skins": 0,
+    "animations": [],
+    "missing_normals": 0,
+    "missing_uvs": 0,
+    "bounds_m": [
+      8.0,
+      5.0,
+      6.0
+    ],
+    "pass": true
+  },
+  {
+    "file": "assets/models/glb/architecture/oakland_mod_storefront_bay_v1.glb",
+    "gltf_version": "2.0",
+    "size_kb": 75.2,
+    "meshes": 2,
+    "triangles": 252,
+    "vertices": 504,
+    "materials": 6,
+    "skins": 0,
+    "animations": [],
+    "missing_normals": 0,
+    "missing_uvs": 0,
+    "bounds_m": [
+      11.755,
+      3.83,
+      1.69
+    ],
+    "pass": true
+  },
+  {
+    "file": "assets/models/glb/architecture/oakland_mod_upper_brick_v1.glb",
+    "gltf_version": "2.0",
+    "size_kb": 108.8,
+    "meshes": 2,
+    "triangles": 456,
+    "vertices": 912,
+    "materials": 4,
+    "skins": 0,
+    "animations": [],
+    "missing_normals": 0,
+    "missing_uvs": 0,
+    "bounds_m": [
+      8.36,
+      7.48,
+      1.0
+    ],
+    "pass": true
+  },
+  {
     "file": "assets/models/glb/architecture/oakland_rooftop_hvac_v2.glb",
     "gltf_version": "2.0",
     "size_kb": 14.9,
@@ -76,6 +133,56 @@
     "pass": true
   },
   {
+    "file": "assets/models/glb/characters/oakland_pedestrian_lod1.glb",
+    "gltf_version": "2.0",
+    "size_kb": 258.1,
+    "meshes": 1,
+    "triangles": 2398,
+    "vertices": 1679,
+    "materials": 6,
+    "skins": 1,
+    "animations": [
+      "Idle",
+      "Walk",
+      "Run",
+      "TurnLeft",
+      "TurnRight"
+    ],
+    "missing_normals": 0,
+    "missing_uvs": 0,
+    "bounds_m": [
+      1.002,
+      1.56,
+      0.44
+    ],
+    "pass": true
+  },
+  {
+    "file": "assets/models/glb/characters/oakland_pedestrian_lod2.glb",
+    "gltf_version": "2.0",
+    "size_kb": 204.2,
+    "meshes": 1,
+    "triangles": 948,
+    "vertices": 792,
+    "materials": 6,
+    "skins": 1,
+    "animations": [
+      "Idle",
+      "Walk",
+      "Run",
+      "TurnLeft",
+      "TurnRight"
+    ],
+    "missing_normals": 0,
+    "missing_uvs": 0,
+    "bounds_m": [
+      1.007,
+      1.56,
+      0.44
+    ],
+    "pass": true
+  },
+  {
     "file": "assets/models/glb/characters/oakland_pedestrian_mpfb_v1.glb",
     "gltf_version": "2.0",
     "size_kb": 2951.1,
@@ -99,15 +206,18 @@
   {
     "file": "assets/models/glb/characters/oakland_pedestrian_mpfb_v2.glb",
     "gltf_version": "2.0",
-    "size_kb": 334.6,
+    "size_kb": 406.8,
     "meshes": 1,
-    "triangles": 6800,
-    "vertices": 4231,
+    "triangles": 6600,
+    "vertices": 4121,
     "materials": 6,
     "skins": 1,
     "animations": [
       "Idle",
-      "Walk"
+      "Walk",
+      "Run",
+      "TurnLeft",
+      "TurnRight"
     ],
     "missing_normals": 0,
     "missing_uvs": 0,
@@ -143,15 +253,18 @@
   {
     "file": "assets/models/glb/characters/oakland_player_rigged_v3.glb",
     "gltf_version": "2.0",
-    "size_kb": 334.4,
+    "size_kb": 405.6,
     "meshes": 1,
-    "triangles": 6800,
-    "vertices": 4227,
+    "triangles": 6600,
+    "vertices": 4114,
     "materials": 6,
     "skins": 1,
     "animations": [
       "Idle",
-      "Walk"
+      "Walk",
+      "Run",
+      "TurnLeft",
+      "TurnRight"
     ],
     "missing_normals": 0,
     "missing_uvs": 0,

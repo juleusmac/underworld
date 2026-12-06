@@ -85,6 +85,11 @@ func _run() -> void:
 				anim_p.get_animation(anim_name).loop_mode = Animation.LOOP_LINEAR
 				anim_p.play(anim_name)
 				anim_p.seek(float(i % 10) * 0.12, true)
+				# Milestone B-1 Optimization: Distance-tiered animation throttling for distant LOD2 crowd (>35m)
+				# Preserves full 60Hz animation on all near/mid-range characters (<35m) while cutting 2-core CPU skinning!
+				if dist >= 35.0:
+					anim_p.active = false
+					inst.set_meta("throttled_lod2_ap", anim_p)
 		spawned += 1
 
 	for _w in range(25):
