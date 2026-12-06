@@ -34,13 +34,13 @@ func _initialize() -> void:
 	var street_pos := Vector3(-1434.0, ty.call(-1434.0, -14.0) + 2.6, -14.0)
 	var street_look := Vector3(-1402.0, ty.call(-1402.0, -86.0) + 5.2, -86.0)
 	cam.look_at_from_position(street_pos, street_look, Vector3.UP)
-	await _warmup_and_save(out_dir + "prod_acorn_day_street.png", 40)
+	await _warmup_and_save(out_dir + "visual003_day_street.png", 40)
 	await _run_multi_bench("acorn_prod_day_street", load_ms, 180, 2, inv)
 
 	# 2. Rainy Night Street-Level (Exact same camera)
 	inst.call("set_time_of_day", "night")
 	cam.look_at_from_position(street_pos, street_look, Vector3.UP)
-	await _warmup_and_save(out_dir + "prod_acorn_night_street.png", 40)
+	await _warmup_and_save(out_dir + "visual003_night_street.png", 40)
 	await _run_multi_bench("acorn_prod_night_street", load_ms, 180, 2, inv)
 
 	# 3. Third-Person Player Perspective (Golden Hour over-the-shoulder behind rigged GLB player & hero coupe!)
@@ -49,14 +49,14 @@ func _initialize() -> void:
 	var tps_pos := Vector3(-1418.0, ty.call(-1418.0, -29.0) + 1.95, -29.0)
 	var tps_look := Vector3(-1406.0, ty.call(-1406.0, -68.0) + 2.4, -68.0)
 	cam.look_at_from_position(tps_pos, tps_look, Vector3.UP)
-	await _warmup_and_save(out_dir + "prod_acorn_tps_player.png", 16)
+	await _warmup_and_save(out_dir + "visual003_tps_player.png", 16)
 
 	# 4. Acorn Central Courtyard (Golden Hour street-level inside real Acorn plaza)
 	cam.fov = 54.0
 	var ct_pos := Vector3(-1305.0, ty.call(-1305.0, -92.0) + 2.4, -92.0)
 	var ct_look := Vector3(-1215.0, ty.call(-1215.0, -118.0) + 4.2, -118.0)
 	cam.look_at_from_position(ct_pos, ct_look, Vector3.UP)
-	await _warmup_and_save(out_dir + "prod_acorn_courtyard_day.png", 10)
+	await _warmup_and_save(out_dir + "visual003_courtyard_day.png", 10)
 
 	# 5. Elevated Geographic Overview (Golden Hour proving exact 161 OSM footprints)
 	cam.fov = 46.0

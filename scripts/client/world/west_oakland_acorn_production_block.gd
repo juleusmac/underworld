@@ -480,7 +480,8 @@ func set_time_of_day(mode: String) -> void:
 		if is_dry:
 			_apply_pavement_weather(0.0, 0.0, 0.0, Color(0.95, 0.75, 0.50), Color(0.95, 0.75, 0.50), 0.0)
 		else:
-			_apply_pavement_weather(0.88, 0.60, 0.0, Color(1.0, 0.76, 0.44), Color(0.55, 0.76, 0.92), 1.15)
+			# Fiery Golden-Hour Sunset + Red Neon Wet Pavement Reflections (VISUAL-003 concept target!)
+			_apply_pavement_weather(0.90, 0.62, 0.0, Color(1.0, 0.62, 0.24), Color(0.95, 0.34, 0.22), 0.92, Color(0.92, 0.88, 0.86, 1.0))
 		wlit.emission_energy_multiplier = 0.35
 		gsign.emission_energy_multiplier = 0.95
 		csign.emission_energy_multiplier = 1.05
@@ -1118,17 +1119,30 @@ func _build_multimesh_streetscape() -> void:
 		if hvac != null:
 			hvac.position.y = hl.y
 
-	# 7. Blender 4.5.17 Hero Street Coupes (4 Separate Wheel Pivots + Visible Cabin Interior + Glass + LEDs)
-	for idx_c in range(2):
-		var c_spots := [[Vector2(-1414, -44), road_yaw], [Vector2(-1406, -72), road_yaw]]
-		var sp: Array = c_spots[idx_c]
-		var coupe := _spawn_glb_prop("res://assets/models/glb/vehicles/oakland_coupe_v2.glb", "Blender_HeroCoupe_%d" % idx_c, sp[0], sp[1], 1.0, 150.0, true)
-		if coupe != null:
-			coupe.position.y += 0.12
-			# Hide LOD1 & CollisionHull nodes from LOD0 hero render pass
-			for child in coupe.find_children("*", "", true, false):
-				if child.name in ["BodyMesh_LOD1", "CollisionHull"]:
-					(child as Node3D).visible = false
+	# 7. Blender 4.5.17 Hero Vehicle Fleet on Adeline St (Coupe + SUV + Pickup Truck — 3 Distinct Models!)
+	var coupe := _spawn_glb_prop("res://assets/models/glb/vehicles/oakland_coupe_v2.glb", "Blender_HeroCoupe_Adeline", Vector2(-1421.5, -34.0), road_yaw, 1.0, 160.0, true)
+	if coupe != null:
+		coupe.position.y += 0.12
+		for child in coupe.find_children("*", "", true, false):
+			if child.name in ["BodyMesh_LOD1", "CollisionHull"]:
+				(child as Node3D).visible = false
+	var suv := _spawn_glb_prop("res://assets/models/glb/vehicles/oakland_suv_v2.glb", "Blender_HeroSUV_Oncoming", Vector2(-1428.0, -54.0), road_yaw + PI, 1.0, 160.0, true)
+	if suv != null:
+		suv.position.y += 0.12
+	var pickup := _spawn_glb_prop("res://assets/models/glb/vehicles/oakland_pickup_v2.glb", "Blender_HeroPickup_Curb", Vector2(-1406.0, -72.0), road_yaw, 1.0, 160.0, true)
+	if pickup != null:
+		pickup.position.y += 0.12
+
+	# 7b. VISUAL-003 Iconic Oakland Horizon Skyline + Bay Bridge Backdrop (distant horizon, zero footprint impact!)
+	var sky_bg := _spawn_glb_prop("res://assets/models/glb/architecture/oakland_horizon_skyline_v3.glb", "Blender_HorizonSkyline_BayBridge", Vector2(-1320.0, -490.0), deg_to_rad(-16.0), 1.05, 1400.0, false)
+	if sky_bg != null:
+		sky_bg.position.y = -8.0
+
+	# 7c. VISUAL-003 Iconic Street Details: OAKLAND Oak-Tree Pole Banners, Vertical Red BAR Sign & THE UNDERWORLD Mural!
+	_add_textured_quad("OaklandBanner_1", "res://assets/textures/west_oakland/oakland_street_banner.png", Vector2(-1427.0, -22.2), 4.6, Vector2(0.85, 1.75), road_yaw, false, 0.0)
+	_add_textured_quad("OaklandBanner_2", "res://assets/textures/west_oakland/oakland_street_banner.png", Vector2(-1414.5, -54.0), 4.6, Vector2(0.85, 1.75), road_yaw, false, 0.0)
+	_add_textured_quad("NeonSign_BAR_Vertical", "res://assets/textures/west_oakland/sign_bar_vertical.png", Vector2(-1421.8, -46.5), 5.6, Vector2(0.75, 2.75), road_yaw, true, 1.55)
+	_add_textured_quad("Mural_THE_UNDERWORLD", "res://assets/textures/west_oakland/underworld_mural_wall.png", Vector2(-1395.5, -36.5), 2.5, Vector2(6.8, 3.4), road_yaw, false, 0.0)
 
 	# 8. Fixed Blender 4.5.17 Oakland Traffic Signal (3-Lens Visored Heads + Crosswalk Signal, Zero Floating Lights!)
 	_spawn_glb_prop("res://assets/models/glb/props/oakland_traffic_signal_v2.glb", "Blender_TrafficSignal_Adeline8th", Vector2(-1428, -22), road_yaw, 1.0, 190.0, true)
@@ -1152,9 +1166,15 @@ func _build_multimesh_streetscape() -> void:
 		var mh := _spawn_glb_prop("res://assets/models/glb/props/ph_manhole_cover_opt.glb", "CC0_Manhole_%d" % mh_idx, mh_pts[mh_idx], 0.2, 1.15, 85.0, false)
 		if mh != null:
 			mh.position.y = sample_terrain_y(mh_pts[mh_idx].x, mh_pts[mh_idx].y) + 0.13
-	# Weathered CC0 concrete road barrier near 8th St curb edge + CC0 chainlink lot fence + security camera & AC unit!
+	# Weathered CC0 concrete road barrier near 8th St curb edge + CC0 chainlink lot fence + security camera, fire escape, roller shutter, hero facade bay & AC unit!
 	_spawn_glb_prop("res://assets/models/glb/props/ph_road_barrier_opt.glb", "CC0_RoadBarrier_1", Vector2(-1436, -34), road_yaw, 1.0, 110.0, false)
 	_spawn_glb_prop("res://assets/models/glb/props/ph_chainlink_fence_opt.glb", "CC0_ChainlinkFence_1", Vector2(-1358, -14), road_yaw + PI * 0.5, 1.0, 120.0, false)
+	# Real artist-modeled CC0 wrought-iron fire escape mounted directly on Adeline St hero commercial front!
+	_spawn_glb_prop("res://assets/models/glb/props/ph_fire_escape_opt.glb", "CC0_FireEscape_Adeline1", Vector2(-1413.5, -52.0), road_yaw - PI * 0.5, 0.95, 160.0, true)
+	# Real artist-modeled CC0 commercial steel roller shutter door on Adeline St storefront!
+	_spawn_glb_prop("res://assets/models/glb/props/ph_rollershutter_door_opt.glb", "CC0_RollerShutter_Adeline1", Vector2(-1407.0, -76.5), road_yaw - PI * 0.5, 1.15, 130.0, false)
+	# Real artist-modeled CC0 wooden electricity pole with ceramic insulators on Adeline St!
+	_spawn_glb_prop("res://assets/models/glb/props/ph_single_elec_pole.glb", "CC0_ElecPole_Adeline1", Vector2(-1423.5, -42.0), road_yaw, 1.15, 165.0, true)
 	var cam_prop := _spawn_glb_prop("res://assets/models/glb/props/ph_security_camera_opt.glb", "CC0_SecurityCam_1", Vector2(-1418, -32), road_yaw + PI, 1.6, 80.0, false)
 	if cam_prop != null:
 		cam_prop.position.y += 4.2
@@ -1243,6 +1263,32 @@ func _spawn_glb_prop(glb_path: String, node_name: String, xz: Vector2, yaw: floa
 			stack.append(c)
 	add_child(inst)
 	return inst
+
+func _add_textured_quad(node_name: String, tex_path: String, xz: Vector2, height_above_ground: float, quad_size: Vector2, yaw: float, emissive: bool, emit_energy: float) -> void:
+	if not ResourceLoader.exists(tex_path):
+		return
+	var tex: Texture2D = load(tex_path)
+	var m := StandardMaterial3D.new()
+	m.albedo_texture = tex
+	m.roughness = 0.55 if not emissive else 0.22
+	m.cull_mode = BaseMaterial3D.CULL_DISABLED
+	if emissive:
+		m.emission_enabled = true
+		m.emission = Color(0.0, 0.0, 0.0)
+		m.emission_texture = tex
+		m.emission_operator = BaseMaterial3D.EMISSION_OP_ADD
+		m.emission_energy_multiplier = emit_energy
+	var qm := QuadMesh.new()
+	qm.size = quad_size
+	var mi := MeshInstance3D.new()
+	mi.name = node_name
+	mi.mesh = qm
+	mi.material_override = m
+	mi.position = Vector3(xz.x, sample_terrain_y(xz.x, xz.y) + height_above_ground, xz.y)
+	mi.rotation.y = yaw
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.visibility_range_end = 180.0
+	add_child(mi)
 
 # ------------------------------------------------------------------------------
 # Interactive Preview Controls (Keys 1-5, N Day/Night Toggle, Orbit & Zoom)

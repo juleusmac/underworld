@@ -94,11 +94,13 @@ void fragment() {
 	darken = mix(darken, 0.34, puddle);
 	vec3 col = base_tex.rgb * darken;
 
-	// Fresnel reflection inside standing puddles (sky + storefront bounce)
+	// Fresnel reflection inside standing puddles (fiery golden sunset / cool night + storefront red/amber bounce)
 	float ndotv = clamp(dot(normalize(NORMAL), normalize(VIEW)), 0.0, 1.0);
-	float fresnel = pow(1.0 - ndotv, 2.4);
-	float street_band = 0.5 + 0.5 * sin(v_world_pos.z * 0.12 + v_world_pos.x * 0.08);
-	vec3 refl_tint = mix(sky_reflect_color, neon_reflect_color, street_band * 0.50);
+	float fresnel = pow(1.0 - ndotv, 2.2);
+	float street_band = 0.5 + 0.5 * sin(v_world_pos.z * 0.14 + v_world_pos.x * 0.09);
+	// Directional horizon sun-glint band along wet street (recreates concept sunset river on wet asphalt!)
+	float sun_glint = pow(clamp(1.0 - abs(fract(v_world_pos.x * 0.025 + 0.35) - 0.5) * 2.0, 0.0, 1.0), 3.0) * fresnel;
+	vec3 refl_tint = mix(sky_reflect_color, neon_reflect_color, street_band * 0.48);
 
 	// Animated concentric raindrop ripples inside puddles
 	vec2 rip = (rain_intensity > 0.01 && puddle > 0.05) ? rain_ripples(v_world_pos.xz, TIME) * rain_intensity * puddle : vec2(0.0);
@@ -107,13 +109,13 @@ void fragment() {
 	vec3 water_n = normalize(vec3(rip.x * 0.85, rip.y * 0.85, 1.0)) * 0.5 + 0.5;
 	vec3 final_n = mix(base_norm, water_n, puddle * 0.96);
 
-	ALBEDO = mix(col, refl_tint * 0.72, puddle * (0.28 + 0.62 * fresnel) * reflection_boost);
+	ALBEDO = mix(col, refl_tint * 0.78, puddle * (0.30 + 0.65 * fresnel) * reflection_boost);
 	NORMAL_MAP = final_n;
 	NORMAL_MAP_DEPTH = mix(normal_strength, 1.45, puddle * rain_intensity);
 	ROUGHNESS = mix(mix(dry_roughness, damp_roughness, damp), puddle_roughness, puddle);
-	METALLIC = mix(0.04, 0.42, puddle);
-	SPECULAR = mix(0.45, 0.96, puddle);
-	// Specular sky/neon reflection in puddles + crisp concentric ripple catchlights
+	METALLIC = mix(0.04, 0.46, puddle);
+	SPECULAR = mix(0.45, 0.98, puddle);
+	// Warm golden sunset / red-amber neon reflections in wet puddles + crisp concentric ripple catchlights
 	float ripple_glint = clamp(length(rip) * 2.6, 0.0, 1.0) * puddle * rain_intensity;
-	EMISSION = refl_tint * (puddle * (0.14 + 0.36 * fresnel) * reflection_boost + ripple_glint * 0.55);
+	EMISSION = refl_tint * (puddle * (0.16 + 0.44 * fresnel) * reflection_boost + sun_glint * puddle * 0.42 * reflection_boost + ripple_glint * 0.55);
 }
