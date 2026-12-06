@@ -1129,24 +1129,30 @@ func _build_multimesh_streetscape() -> void:
 				if child.name in ["BodyMesh_LOD1", "CollisionHull"]:
 					(child as Node3D).visible = false
 
-	# 8. Traffic Signal Mast Arms at Adeline St & 8th St (Both Reference Images!)
-	var sig_pos := Vector2(-1428, -22)
-	var sy := sample_terrain_y(sig_pos.x, sig_pos.y)
-	var sig_st := SurfaceTool.new(); sig_st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var sp_v := CylinderMesh.new(); sp_v.top_radius = 0.14; sp_v.bottom_radius = 0.18; sp_v.height = 6.8; sp_v.radial_segments = 8
-	var sp_arm := BoxMesh.new(); sp_arm.size = Vector3(7.6, 0.18, 0.18)
-	var sp_box := BoxMesh.new(); sp_box.size = Vector3(0.36, 0.95, 0.34)
-	_append_mesh_part(sig_st, sp_v, Transform3D(Basis.IDENTITY, Vector3(0, 3.4, 0)))
-	_append_mesh_part(sig_st, sp_arm, Transform3D(Basis.IDENTITY, Vector3(3.6, 6.4, 0)))
-	_append_mesh_part(sig_st, sp_box, Transform3D(Basis.IDENTITY, Vector3(2.4, 5.9, 0)))
-	_append_mesh_part(sig_st, sp_box, Transform3D(Basis.IDENTITY, Vector3(5.6, 5.9, 0)))
-	_add_mm("MM_TrafficSignalMasts", sig_st.commit(), _mats["trim_dark"], [Transform3D(Basis(Vector3.UP, road_yaw), Vector3(sig_pos.x, sy, sig_pos.y))], 180.0)
-	var glens := BoxMesh.new(); glens.size = Vector3(0.24, 0.24, 0.38)
-	var gl_xf: Array[Transform3D] = [
-		Transform3D(Basis(Vector3.UP, road_yaw), Vector3(sig_pos.x + 2.3, sy + 5.65, sig_pos.y - 0.65)),
-		Transform3D(Basis(Vector3.UP, road_yaw), Vector3(sig_pos.x + 5.4, sy + 5.65, sig_pos.y - 1.55)),
-	]
-	_add_mm("MM_TrafficSignalGreens", glens, _mats["signal_green"], gl_xf, 180.0, false)
+	# 8. Fixed Blender 4.5.17 Oakland Traffic Signal (3-Lens Visored Heads + Crosswalk Signal, Zero Floating Lights!)
+	_spawn_glb_prop("res://assets/models/glb/props/oakland_traffic_signal_v2.glb", "Blender_TrafficSignal_Adeline8th", Vector2(-1428, -22), road_yaw, 1.0, 190.0, true)
+
+	# 8b. Commercial Steel Dumpsters + CC0 Poly Haven Trash Bags, Cardboard Boxes, Manhole Covers & Concrete Barriers!
+	# Adeline St storefront alley entrance + Acorn courtyard service area
+	_spawn_glb_prop("res://assets/models/glb/props/oakland_dumpster_v2.glb", "Blender_Dumpster_Alley", Vector2(-1411, -56), road_yaw + PI * 0.5, 1.0, 110.0, true)
+	_spawn_glb_prop("res://assets/models/glb/props/oakland_dumpster_v2.glb", "Blender_Dumpster_Courtyard", Vector2(-1285, -109), road_yaw, 1.0, 110.0, true)
+	# Tied CC0 garbage bags clustered around dumpsters & sidewalk trash cans
+	_spawn_glb_prop("res://assets/models/glb/props/ph_trashbag_opt.glb", "CC0_TrashBag_1", Vector2(-1410.0, -54.2), 0.4, 1.15, 75.0, false)
+	_spawn_glb_prop("res://assets/models/glb/props/ph_trashbag_opt.glb", "CC0_TrashBag_2", Vector2(-1412.2, -54.6), 1.9, 1.05, 75.0, false)
+	_spawn_glb_prop("res://assets/models/glb/props/ph_trashbag_opt.glb", "CC0_TrashBag_3", Vector2(-1415.2, -23.5), 2.4, 1.10, 75.0, false)
+	_spawn_glb_prop("res://assets/models/glb/props/ph_trashbag_opt.glb", "CC0_TrashBag_4", Vector2(-1283.4, -108.5), 0.9, 1.15, 75.0, false)
+	_spawn_glb_prop("res://assets/models/glb/props/ph_trashbag_opt.glb", "CC0_TrashBag_5", Vector2(-1287.2, -88.6), 3.1, 1.05, 75.0, false)
+	# Weathered CC0 cardboard boxes beside dumpsters & storefronts
+	_spawn_glb_prop("res://assets/models/glb/props/ph_cardboard_box_opt.glb", "CC0_Cardboard_1", Vector2(-1412.8, -55.4), 0.3, 1.15, 75.0, false)
+	_spawn_glb_prop("res://assets/models/glb/props/ph_cardboard_box_opt.glb", "CC0_Cardboard_2", Vector2(-1286.6, -108.8), 1.2, 1.10, 75.0, false)
+	# Cast-iron CC0 manhole covers flush in Adeline St asphalt
+	for mh_idx in range(2):
+		var mh_pts := [Vector2(-1426, -30), Vector2(-1416, -64)]
+		var mh := _spawn_glb_prop("res://assets/models/glb/props/ph_manhole_cover_opt.glb", "CC0_Manhole_%d" % mh_idx, mh_pts[mh_idx], 0.2, 1.15, 85.0, false)
+		if mh != null:
+			mh.position.y = sample_terrain_y(mh_pts[mh_idx].x, mh_pts[mh_idx].y) + 0.13
+	# Weathered CC0 concrete road barrier near 8th St curb edge
+	_spawn_glb_prop("res://assets/models/glb/props/ph_road_barrier_opt.glb", "CC0_RoadBarrier_1", Vector2(-1436, -34), road_yaw, 1.0, 110.0, false)
 
 	# 9. Animated Falling Raindrops + Ground Puddle Splash Rings (MultiMesh, animated in _process!)
 	_rain_drops.clear()

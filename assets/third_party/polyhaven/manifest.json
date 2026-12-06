@@ -300,6 +300,60 @@
       "entry_gltf": "assets/third_party/polyhaven/models/shrub_01/shrub_01_1k.gltf",
       "file_count": 5,
       "total_bytes": 6877527
+    },
+    "trashbag": {
+      "polyhaven_id": "trashbag",
+      "url": "https://polyhaven.com/a/trashbag",
+      "license": "CC0 1.0",
+      "resolution": "1k",
+      "optimized_glb": "assets/models/glb/props/ph_trashbag_opt.glb",
+      "raw_files": 5,
+      "raw_bytes": 1699464
+    },
+    "cardboard_box_01": {
+      "polyhaven_id": "cardboard_box_01",
+      "url": "https://polyhaven.com/a/cardboard_box_01",
+      "license": "CC0 1.0",
+      "resolution": "1k",
+      "optimized_glb": "assets/models/glb/props/ph_cardboard_box_01_opt.glb",
+      "raw_files": 5,
+      "raw_bytes": 2168437
+    },
+    "water_manhole_cover": {
+      "polyhaven_id": "water_manhole_cover",
+      "url": "https://polyhaven.com/a/water_manhole_cover",
+      "license": "CC0 1.0",
+      "resolution": "1k",
+      "optimized_glb": "assets/models/glb/props/ph_water_manhole_cover_opt.glb",
+      "raw_files": 5,
+      "raw_bytes": 2333492
+    },
+    "concrete_road_barrier": {
+      "polyhaven_id": "concrete_road_barrier",
+      "url": "https://polyhaven.com/a/concrete_road_barrier",
+      "license": "CC0 1.0",
+      "resolution": "1k",
+      "optimized_glb": "assets/models/glb/props/ph_concrete_road_barrier_opt.glb",
+      "raw_files": 5,
+      "raw_bytes": 3750787
+    },
+    "modular_chainlink_fence": {
+      "polyhaven_id": "modular_chainlink_fence",
+      "url": "https://polyhaven.com/a/modular_chainlink_fence",
+      "license": "CC0 1.0",
+      "resolution": "1k",
+      "optimized_glb": "assets/models/glb/props/ph_modular_chainlink_fence_opt.glb",
+      "raw_files": 8,
+      "raw_bytes": 7292015
+    },
+    "modular_fire_escape": {
+      "polyhaven_id": "modular_fire_escape",
+      "url": "https://polyhaven.com/a/modular_fire_escape",
+      "license": "CC0 1.0",
+      "resolution": "1k",
+      "optimized_glb": "assets/models/glb/props/ph_modular_fire_escape_opt.glb",
+      "raw_files": 8,
+      "raw_bytes": 4806126
     }
   }
 }

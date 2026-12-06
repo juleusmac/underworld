@@ -59,11 +59,11 @@
   {
     "file": "assets/models/glb/characters/oakland_player_rigged_v2.glb",
     "gltf_version": "2.0",
-    "size_kb": 933.9,
+    "size_kb": 995.6,
     "meshes": 1,
-    "triangles": 19168,
-    "vertices": 11800,
-    "materials": 7,
+    "triangles": 22000,
+    "vertices": 13485,
+    "materials": 9,
     "skins": 1,
     "animations": [
       "Idle",
@@ -72,9 +72,9 @@
     "missing_normals": 0,
     "missing_uvs": 0,
     "bounds_m": [
-      0.593,
-      1.791,
-      0.298
+      1.285,
+      1.944,
+      0.648
     ],
     "pass": true
   },
@@ -117,10 +117,48 @@
     "pass": true
   },
   {
+    "file": "assets/models/glb/props/oakland_dumpster_v2.glb",
+    "gltf_version": "2.0",
+    "size_kb": 23.0,
+    "meshes": 1,
+    "triangles": 320,
+    "vertices": 576,
+    "materials": 3,
+    "skins": 0,
+    "animations": [],
+    "missing_normals": 0,
+    "missing_uvs": 0,
+    "bounds_m": [
+      2.2,
+      1.6,
+      1.428
+    ],
+    "pass": true
+  },
+  {
+    "file": "assets/models/glb/props/oakland_traffic_signal_v2.glb",
+    "gltf_version": "2.0",
+    "size_kb": 50.7,
+    "meshes": 1,
+    "triangles": 740,
+    "vertices": 1304,
+    "materials": 7,
+    "skins": 0,
+    "animations": [],
+    "missing_normals": 0,
+    "missing_uvs": 0,
+    "bounds_m": [
+      8.8,
+      7.37,
+      0.66
+    ],
+    "pass": true
+  },
+  {
     "file": "assets/models/glb/props/ph_aircon_unit_opt.glb",
     "gltf_version": "2.0",
-    "size_kb": 6761.7,
-    "meshes": 2,
+    "size_kb": 659.9,
+    "meshes": 1,
     "triangles": 2400,
     "vertices": 2728,
     "materials": 4,
@@ -129,17 +167,74 @@
     "missing_normals": 0,
     "missing_uvs": 0,
     "bounds_m": [
-      0.799,
+      1.799,
       0.926,
       0.375
     ],
     "pass": true
   },
   {
+    "file": "assets/models/glb/props/ph_cardboard_box_opt.glb",
+    "gltf_version": "2.0",
+    "size_kb": 126.8,
+    "meshes": 1,
+    "triangles": 999,
+    "vertices": 599,
+    "materials": 1,
+    "skins": 0,
+    "animations": [],
+    "missing_normals": 0,
+    "missing_uvs": 0,
+    "bounds_m": [
+      0.387,
+      0.34,
+      0.515
+    ],
+    "pass": true
+  },
+  {
+    "file": "assets/models/glb/props/ph_chainlink_fence_opt.glb",
+    "gltf_version": "2.0",
+    "size_kb": 724.0,
+    "meshes": 1,
+    "triangles": 2390,
+    "vertices": 4797,
+    "materials": 2,
+    "skins": 0,
+    "animations": [],
+    "missing_normals": 0,
+    "missing_uvs": 0,
+    "bounds_m": [
+      8.125,
+      2.529,
+      2.18
+    ],
+    "pass": true
+  },
+  {
+    "file": "assets/models/glb/props/ph_fire_escape_opt.glb",
+    "gltf_version": "2.0",
+    "size_kb": 380.2,
+    "meshes": 1,
+    "triangles": 2796,
+    "vertices": 5104,
+    "materials": 3,
+    "skins": 0,
+    "animations": [],
+    "missing_normals": 0,
+    "missing_uvs": 0,
+    "bounds_m": [
+      6.661,
+      9.757,
+      1.421
+    ],
+    "pass": true
+  },
+  {
     "file": "assets/models/glb/props/ph_fire_hydrant_opt.glb",
     "gltf_version": "2.0",
-    "size_kb": 3601.7,
-    "meshes": 10,
+    "size_kb": 320.9,
+    "meshes": 1,
     "triangles": 2190,
     "vertices": 3130,
     "materials": 2,
@@ -148,35 +243,73 @@
     "missing_normals": 0,
     "missing_uvs": 0,
     "bounds_m": [
-      0.278,
+      0.878,
       0.801,
       0.317
     ],
     "pass": true
   },
   {
+    "file": "assets/models/glb/props/ph_manhole_cover_opt.glb",
+    "gltf_version": "2.0",
+    "size_kb": 189.5,
+    "meshes": 1,
+    "triangles": 1199,
+    "vertices": 1980,
+    "materials": 1,
+    "skins": 0,
+    "animations": [],
+    "missing_normals": 0,
+    "missing_uvs": 0,
+    "bounds_m": [
+      0.746,
+      0.068,
+      0.746
+    ],
+    "pass": true
+  },
+  {
     "file": "assets/models/glb/props/ph_metal_trash_can_opt.glb",
     "gltf_version": "2.0",
-    "size_kb": 4573.5,
-    "meshes": 8,
+    "size_kb": 358.8,
+    "meshes": 1,
     "triangles": 1792,
-    "vertices": 1933,
+    "vertices": 1937,
     "materials": 3,
     "skins": 0,
     "animations": [],
     "missing_normals": 0,
     "missing_uvs": 0,
     "bounds_m": [
-      0.62,
-      0.978,
+      1.777,
+      0.907,
       0.57
+    ],
+    "pass": true
+  },
+  {
+    "file": "assets/models/glb/props/ph_road_barrier_opt.glb",
+    "gltf_version": "2.0",
+    "size_kb": 149.1,
+    "meshes": 1,
+    "triangles": 1600,
+    "vertices": 1033,
+    "materials": 1,
+    "skins": 0,
+    "animations": [],
+    "missing_normals": 0,
+    "missing_uvs": 0,
+    "bounds_m": [
+      1.544,
+      0.835,
+      0.636
     ],
     "pass": true
   },
   {
     "file": "assets/models/glb/props/ph_shrub_opt.glb",
     "gltf_version": "2.0",
-    "size_kb": 2576.0,
+    "size_kb": 635.8,
     "meshes": 1,
     "triangles": 3500,
     "vertices": 5676,
@@ -195,26 +328,26 @@
   {
     "file": "assets/models/glb/props/ph_street_bench_opt.glb",
     "gltf_version": "2.0",
-    "size_kb": 6637.0,
-    "meshes": 16,
+    "size_kb": 540.8,
+    "meshes": 1,
     "triangles": 2591,
-    "vertices": 4691,
+    "vertices": 4705,
     "materials": 5,
     "skins": 0,
     "animations": [],
     "missing_normals": 0,
     "missing_uvs": 0,
     "bounds_m": [
-      1.862,
-      0.733,
-      1.167
+      4.342,
+      0.951,
+      0.77
     ],
     "pass": true
   },
   {
     "file": "assets/models/glb/props/ph_street_lamp_opt.glb",
     "gltf_version": "2.0",
-    "size_kb": 2260.0,
+    "size_kb": 418.4,
     "meshes": 1,
     "triangles": 3200,
     "vertices": 2630,
@@ -231,9 +364,28 @@
     "pass": true
   },
   {
+    "file": "assets/models/glb/props/ph_trashbag_opt.glb",
+    "gltf_version": "2.0",
+    "size_kb": 153.8,
+    "meshes": 1,
+    "triangles": 1400,
+    "vertices": 871,
+    "materials": 1,
+    "skins": 0,
+    "animations": [],
+    "missing_normals": 0,
+    "missing_uvs": 0,
+    "bounds_m": [
+      0.525,
+      0.575,
+      0.464
+    ],
+    "pass": true
+  },
+  {
     "file": "assets/models/glb/props/ph_utility_box_opt.glb",
     "gltf_version": "2.0",
-    "size_kb": 1857.0,
+    "size_kb": 171.5,
     "meshes": 1,
     "triangles": 1600,
     "vertices": 1826,
