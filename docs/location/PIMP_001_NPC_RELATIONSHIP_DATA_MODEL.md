@@ -2,12 +2,17 @@
 
 **Status:** Proposed design documentation (pending owner approval)
 **Career scope:** All 8 careers (Pimp is career 1)
-**Branch/commit:** `kilo/location-001` @ `e348dcb`
-**Revision:** R2 — new document, per-player relationship records
+**Branch/commit:** `kilo/location-001` @ `e348dcb` (baseline) / `6cc09de` (R3)
+**Revision:** R3 — world state vs relationship state vs crew ownership state
 
 ## 1. Purpose
 
 Defines the data model for NPC relationships. One shared NPC identity exists per shard; each player has an independent relationship record with that NPC. A player's relationship with an NPC never overwrites another player's relationship. This model is shared across all eight careers; Pimp is the first career to use it.
+
+Revision 3 corrects the model into three sub-records so authoritative data is not duplicated:
+- **Shared NPC world state** (Layer 3a): current location, schedule state, availability, world events, recruitment flag — one row per NPC per shard.
+- **Player-NPC relationship state** (Layer 3b): trust, relationship, interaction history, player memories — one row per player-NPC pair.
+- **Crew ownership state** (Layer 3c): owning player, recruitment timestamp, crew role, loyalty, morale — the authoritative source of truth for recruitment ownership. One row per recruited NPC.
 
 ## 2. Established context
 
@@ -31,9 +36,24 @@ Static definition data, shared across all players. Lives in `NpcRoster.NPCS` Lay
 | `role` | String | Career or civilian role |
 | `reputation` | int | NPC-owned community reputation 0..100 (shared, not per-player) |
 
-### Table 2 — Player-NPC Relationship (one row per player-NPC pair)
+### Table 2 — Shared NPC World State (one row per NPC per shard)
 
-Live, per-player relationship state. Layer 3 persistent state. **Not** in `NpcRoster.NPCS`.
+Live world state shared across all players. The single source of truth for where the NPC is and whether they are recruited.
+
+| Field | Type | Description |
+|---|---|---|
+| `npc_id` | String | Stable NPC key (primary key) |
+| `current_location` | String or null | NPC's current world location ID |
+| `schedule_state` | String | Current schedule block |
+| `availability` | String | Current availability derived from schedule |
+| `world_events` | Array[String] | World-level events affecting the NPC |
+| `is_recruited` | bool | Whether the NPC is currently recruited into a crew |
+
+**Primary key:** `npc_id`.
+
+### Table 3 — Player-NPC Relationship State (one row per player-NPC pair)
+
+Live, per-player relationship state. **Not** in `NpcRoster.NPCS`. Independent per player.
 
 | Field | Type | Description |
 |---|---|---|
@@ -41,32 +61,36 @@ Live, per-player relationship state. Layer 3 persistent state. **Not** in `NpcRo
 | `npc_id` | String | Stable NPC key |
 | `trust` | int | Player-specific trust 0..100 |
 | `relationship` | int | Player-specific relationship -100..100 |
-| `loyalty` | int | Loyalty to this player's crew 0..100 |
-| `morale` | int | Current morale 0..100 (crew NPCs) |
-| `recruited_by` | String or null | Player ID who recruited this NPC |
-| `recruited_at` | int or null | Unix timestamp of recruitment |
-| `current_location` | String or null | NPC's current location ID |
-| `schedule_state` | String | Current schedule block |
-| `persistent_events` | Array[String] | Event/memory IDs affecting this relationship |
-| `last_interaction_at` | int | Unix timestamp of last interaction |
-| `updated_at` | int | Unix timestamp of last state change |
+| `interaction_history` | Array[String] | Summary of past interactions |
+| `player_memories` | Array[String] | Player-specific memories |
+| `relationship_progression` | Dictionary | Player-specific progression tier and unlocks |
 
 **Primary key:** (`player_id`, `npc_id`).
 
-### Table 3 — Recruitment Ownership (one row per recruited NPC)
+### Table 4 — Crew Ownership State (one row per recruited NPC)
 
-Tracks which player crew a recruited NPC belongs to. Derivable from Table 2 `recruited_by`, but kept as a dedicated ownership index for fast duplicate-prevention checks.
+The **authoritative** source of truth for recruitment ownership. The relationship record (Table 3) does NOT independently control ownership.
 
 | Field | Type | Description |
 |---|---|---|
 | `npc_id` | String | Stable NPC key (primary key) |
-| `recruited_by` | String | Player ID of the recruiting crew |
-| `recruited_at` | int | Unix timestamp of recruitment |
-| `crew_role` | String | NPC's role in the crew (earner, associate, etc.) |
+| `owning_player_id` | String | Player ID of the crew that recruited this NPC |
+| `recruitment_timestamp` | int | Unix timestamp of recruitment |
+| `crew_role` | String | NPC's role in the crew (earner, associate, ...) |
+| `loyalty` | int | Crew-specific loyalty to the owning player 0..100 |
+| `morale` | int | Crew-specific morale 0..100 |
+| `ownership_status` | String | `recruited`, `departed`, `available` |
 
 **Primary key:** `npc_id`. At most one row per NPC.
 
-## 4. Per-player relationship rules (proposed)
+## 4. Placement rules (R3 correction)
+
+1. `current_location` and `schedule_state` live ONLY in Table 2 (shared world state). They do NOT appear in Table 3 (per-player relationship). An NPC has one shared world schedule and location on the shard.
+2. Loyalty and morale live ONLY in Table 4 (crew ownership), associated with the owning player. They do NOT appear in Table 3. One player's crew management never affects another player's relationship record.
+3. `is_recruited` lives ONLY in Table 2 and is derived from Table 4 (`ownership_status == "recruited"`). It is not stored independently in Table 3.
+4. `reputation` (Table 1) is NPC-owned and shared across all players; it is not per-player.
+
+## 5. Per-player relationship rules (proposed)
 
 1. **Independence:** Player A's `trust`/`relationship` with NPC X does not affect Player B's `trust`/`relationship` with NPC X.
 2. **Server-authoritative:** All relationship changes are resolved on the server; clients never write relationship state.
@@ -74,20 +98,28 @@ Tracks which player crew a recruited NPC belongs to. Derivable from Table 2 `rec
 4. **Replication scope:** A player's relationship record is replicated only to that player (and party, if applicable). Other players cannot see another player's relationship with an NPC.
 5. **Shared NPC-owned reputation:** `reputation` (Table 1) is NPC-owned and shared across all players; it is not per-player.
 
-## 5. Example: two players, one NPC
+## 6. Example: two players, one NPC
 
 Lola Monroe (`performer_lola_01`) exists once on shard_01.
 
-| player_id | npc_id | trust | relationship | recruited_by |
-|---|---|---|---|---|
-| `player_a` | `performer_lola_01` | 40 | +30 | null |
-| `player_b` | `performer_lola_01` | 15 | +5 | null |
+**Table 2 (world state):**
+| npc_id | current_location | schedule_state | is_recruited |
+|---|---|---|---|
+| `performer_lola_01` | `loc_venue_grand_orpheum` | `evening` | false |
 
-Player A can attempt recruitment (trust 40 ≥ threshold). Player B cannot yet (trust 15 < threshold). If Player A recruits Lola, `recruited_by` = `player_a`; Player B sees Lola as unavailable for recruitment. Player B's relationship with Lola remains +5 and is unaffected by Player A's recruitment.
+**Table 3 (relationship state):**
+| player_id | npc_id | trust | relationship |
+|---|---|---|---|
+| `player_a` | `performer_lola_01` | 40 | +30 |
+| `player_b` | `performer_lola_01` | 15 | +5 |
 
-## 6. Relationship progression tiers (proposed)
+**Table 4 (crew ownership):** empty (Lola not yet recruited).
 
-Tiers are keyed by relationship range and apply per player-NPC pair.
+Player A can attempt recruitment (trust 40 ≥ threshold). Player B cannot yet (trust 15 < threshold). If Player A recruits Lola, Table 4 gains a row with `owning_player_id = player_a`, Table 2 `is_recruited` becomes true, and Player B sees Lola as unavailable for recruitment. Player B's relationship with Lola remains +5 and is unaffected.
+
+## 7. Relationship progression tiers (proposed)
+
+Tiers are keyed by relationship range and apply per player-NPC pair (Table 3).
 
 | Relationship range | Tier | Unlocks |
 |---|---|---|
@@ -99,27 +131,32 @@ Tiers are keyed by relationship range and apply per player-NPC pair.
 | 50 to 74 | Close | Private meeting, crew management |
 | 75 to 100 | Ally | Priority access, side objectives |
 
-## 7. Persistent events and memories (proposed)
+## 8. Persistent events and memories (proposed)
 
-`persistent_events` records significant events affecting a player-NPC relationship, e.g.:
-- `recruited` — NPC joined the player's crew
-- `departed` — NPC left the player's crew
-- `betrayal` — A side objective ended in betrayal
+`player_memories` (Table 3) records player-specific significant events:
+- `first_met` — Player first spoke with the NPC
 - `favor_granted` — Player did a significant favor
 - `slight` — Player slighted or ignored the NPC
+- `recruitment_declined` — NPC declined player's recruitment offer
+- `recruitment_accepted` — NPC joined player's crew
+- `departed` — NPC left player's crew
 
-Events are appended (not overwritten) and can be referenced by recruitment requirements, dialogue gating, and side objective eligibility.
+`world_events` (Table 2) records world-level events (shared across players):
+- `npc_relocated` — NPC moved to a new scheduled location
+- `venue_closed` — NPC's primary location closed
 
-## 8. Multiplayer and persistence (summary)
+Events are appended (not overwritten).
 
-- Relationship records are stored in Gateway persistence (single-writer SQLite WAL FULL).
-- One row per player-NPC pair; no automatic overwrite between players.
-- Recruitment ownership is tracked in Table 3 and enforced server-side.
+## 9. Multiplayer and persistence (summary)
+
+- Table 2 (world state) is stored in Gateway persistence, one row per NPC per shard.
+- Table 3 (relationship state) is one row per player-NPC pair; no automatic overwrite between players.
+- Table 4 (crew ownership) is one row per recruited NPC; at most one owning player.
 - Database writes occur on state-changing events only.
 
-## 9. Assumptions requiring owner approval
+## 10. Assumptions requiring owner approval
 
 - Table structure (single vs separate tables) is unapproved.
-- Whether `recruited_by` lives in Table 2 only or also in Table 3 is unapproved.
+- Whether `is_recruited` is derived from Table 4 or stored independently in Table 2 is unapproved.
 - Relationship tier thresholds are unapproved.
 - Persistent event types and retention policy are unapproved.

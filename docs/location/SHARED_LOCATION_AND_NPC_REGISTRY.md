@@ -2,12 +2,12 @@
 
 **Status:** Proposed design documentation (pending owner approval)
 **Career scope:** All 8 careers (Pimp is career 1)
-**Branch/commit:** `kilo/location-001` @ `e348dcb`
-**Revision:** R2 — validated against Hydro geography, multi-career
+**Branch/commit:** `kilo/location-001` @ `e348dcb` (baseline) / `6cc09de` (R3)
+**Revision:** R3 — validated against Hydro geography, multi-career, no data duplication
 
 ## 1. Purpose
 
-Defines the master registry that prevents duplicate locations and NPCs across careers. Locations are career-agnostic venues; NPCs are shared where appropriate. The registry is updated as each career is developed. Revision 2 validates all district and location assignments against the Hydro registry (`tools/oakland_geo_qa/registry.example.json`), which defines exactly three district IDs: `downtown`, `west_oakland`, `lake_merritt`.
+Defines the master registry that prevents duplicate locations and NPCs across careers. Locations are career-agnostic venues; NPCs are shared where appropriate. The registry is updated as each career is developed. Revision 3 validates all district and location assignments against the Hydro registry (`tools/oakland_geo_qa/registry.example.json`), which defines exactly three district IDs: `downtown`, `west_oakland`, `lake_merritt`, and enforces that authoritative data is not duplicated across records.
 
 ## 2. Established context
 
@@ -47,11 +47,12 @@ Each entry records the careers that use it, preventing duplicate creation.
 3. **Career-scoped interactions.** Each career sees only its own interactions at a shared location, filtered by career, skills, reputation, and relationships.
 4. **Single NPC instance.** Each NPC ID exists once per shard. Relationship state is per player-NPC pair.
 5. **No orphan entries.** A location or NPC may be retired but not duplicated under a new ID for the same concept.
-6. **Hydro-validated districts.** Every location's `district` field must be a valid Hydro district ID (`downtown`, `west_oakland`, `lake_merritt` per the registry). Districts not in the registry require Hydro approval.
+6. **No duplication of authoritative data.** The `NPCS` registry entry holds static definition data (Layers 1+2). Live world state (`current_location`, `schedule_state`, `is_recruited`) and per-player relationship state live in separate runtime records (`PIMP_001_NPC_RELATIONSHIP_DATA_MODEL.md`), not duplicated in the registry.
+7. **Hydro-validated districts.** Every location's `district` field must be a valid Hydro district ID (`downtown`, `west_oakland`, `lake_merritt` per the registry). Districts not in the registry require Hydro approval.
 
 ## 5. Pimp registry seed (proposed)
 
-Based on `PIMP_001_LOCATION_DIRECTORY.md` and `PIMP_001_NPC_DIRECTORY.md`:
+Based on `PIMP_001_LOCATION_DIRECTORY.md` and `PIMP_001_NPC_ROSTER_PROPOSAL.md`:
 
 **Locations (10):** `loc_club_velvet_rail`, `loc_venue_grand_orpheum`, `loc_hotel_marlowe`, `loc_bar_the_rusty_nail`, `loc_restaurant_fiori`, `loc_apartment_block_oak`, `loc_storefront_vance_goods`, `loc_gathering_the_stoop`, `loc_office_vance_holdings`, `loc_private_whisper_room`.
 
@@ -59,7 +60,7 @@ Based on `PIMP_001_LOCATION_DIRECTORY.md` and `PIMP_001_NPC_DIRECTORY.md`:
 
 All are registered with `careers: ["pimp"]` at Pimp launch. Future careers append their career ID.
 
-## 6. District validation against Hydro (R2 correction)
+## 6. District validation against Hydro (R3 correction)
 
 | District ID | In Hydro registry? | Name mapping? | Status |
 |---|---|---|---|
@@ -73,14 +74,14 @@ All are registered with `careers: ["pimp"]` at Pimp launch. Future careers appen
 | `piedmont` | No | No | Requires Hydro approval |
 | `old_oakland` | No | No | Does not exist; use `downtown` |
 
-All R2 NPC district assignments use `downtown`, `west_oakland`, or `lake_merritt` and are Hydro-valid.
+All R3 NPC district assignments use `downtown`, `west_oakland`, or `lake_merritt` and are Hydro-valid.
 
 ## 7. Multiplayer and replication (summary)
 
 - The registry is server-owned; one canonical instance per location/NPC per shard.
 - Clients never spawn their own copy of a world NPC or location.
 - NPC replication: persistent NPCs replicated when a player is in the same location/interior; ambient NPCs not individually replicated.
-- Relationship state is per player-NPC pair and stored server-side.
+- Relationship state is per player-NPC pair and stored server-side (not in the registry).
 
 ## 8. Update process (proposed)
 

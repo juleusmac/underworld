@@ -2,14 +2,16 @@
 
 **Status:** Proposed design documentation (pending owner approval)
 **Career scope:** Pimp (career 1 of 8)
-**Branch/commit:** `kilo/location-001` @ `e348dcb`
-**Revision:** R2 — NPC architecture and design corrections
+**Baseline commit:** `e348dcb`
+**Latest revision commit:** `6cc09de` (R3)
+**Branch:** `kilo/location-001`
+**Revision:** R3 — final data model corrections
 
 ## 1. Purpose
 
 LOCATION-001 defines the location-driven career foundation for **1929 GAME ST. — THE UNDERWORLD**. The first career delivered is **Pimp**. All location, NPC, objective, schedule, relationship, interior, and multiplayer systems for LOCATION-001 are designed so they can be reused by the remaining seven careers without duplicating the underlying objective or relationship system.
 
-This document is the master index and architectural summary for the LOCATION-001 design documents. Revision 2 corrects the NPC architecture into three distinct layers (identity/appearance, definition/gameplay, persistent state), fixes the visual-build dependency, corrects multiplayer relationships, defines recruitment ownership, separates skills from attributes and potential, completes all NPC appearances, and validates locations against Hydro geography.
+This document is the master index and architectural summary for the LOCATION-001 design documents. Revision 3 corrects the NPC data model into three clearly separated layers (shared identity/appearance, shared definition, persistent runtime state), establishes one authoritative source of truth for recruitment ownership, separates shared world state from per-player relationship state, consolidates skills and potential, and documents visual-build compatibility against the actual `npc_builder.gd`.
 
 ## 2. Design constraints (established)
 
@@ -21,23 +23,23 @@ This document is the master index and architectural summary for the LOCATION-001
 - No trafficking, coercion, forced recruitment, or underage characters.
 - Pimp career is completed first; the next career begins only after owner approval.
 
-## 3. Document map (R2)
+## 3. Document map (R3)
 
 | # | Document | Scope | Status |
 |---|----------|-------|--------|
-| 1 | `LOCATION_001_MASTER_ARCHITECTURE.md` | This document — master index and constraints | Revised R2 |
-| 2 | `PIMP_001_LOCATION_DIRECTORY.md` | Pimp location directory (IDs, districts, types, purposes, access) | (unchanged from R1) |
-| 3 | `PIMP_001_NPC_DIRECTORY.md` | NPC directory — 3 layers, correct districts vs Hydro | Revised R2 |
-| 4 | `PIMP_001_NPC_SCHEDULES_AND_RELATIONSHIPS.md` | NPC schedules, per-player trust/relationship, recruitment outcomes | Revised R2 |
-| 5 | `PIMP_001_INTERIOR_REQUIREMENTS.md` | Interior scenes: entry/exit, access, rooms, NPC placement, security | (unchanged from R1) |
-| 6 | `PIMP_001_OBJECTIVE_CATALOG.md` | Pimp objectives: recruitment, crew management, clients, business | (unchanged from R1) |
-| 7 | `SHARED_OBJECTIVE_FRAMEWORK.md` | Reusable objective families shared across all 8 careers | (unchanged from R1) |
-| 8 | `SHARED_LOCATION_AND_NPC_REGISTRY.md` | Master registry — validated against Hydro, multi-career | Revised R2 |
-| 9 | `LOCATION_001_MULTIPLAYER_AND_PERFORMANCE.md` | 100 players/shard design — recruitment ownership, shared NPC | Revised R2 |
-| 10 | `LOCATION_001_OWNER_DECISIONS_REQUIRED.md` | Decisions pending owner approval | Revised R2 |
-| 11 | `PIMP_001_NPC_ROSTER_PROPOSAL.md` | Proposed NPC roster — 3 layers, visual_build_variant, full colors | Revised R2 |
-| 12 | `PIMP_001_NPC_RELATIONSHIP_DATA_MODEL.md` | New — per-player relationship data model | Added R2 |
-| 13 | `PIMP_001_RECRUITMENT_OWNERSHIP_RULES.md` | New — recruitment ownership rules and scenarios | Added R2 |
+| 1 | `LOCATION_001_MASTER_ARCHITECTURE.md` | This document — master index and constraints | Revised R3 |
+| 2 | `PIMP_001_LOCATION_DIRECTORY.md` | Pimp location directory (IDs, districts, types, purposes, access) | (unchanged from R2) |
+| 3 | `PIMP_001_NPC_DIRECTORY.md` | NPC directory — 3 layers, correct districts vs Hydro | (unchanged from R2) |
+| 4 | `PIMP_001_NPC_SCHEDULES_AND_RELATIONSHIPS.md` | NPC schedules, per-player trust/relationship, recruitment outcomes | (unchanged from R2) |
+| 5 | `PIMP_001_INTERIOR_REQUIREMENTS.md` | Interior scenes: entry/exit, access, rooms, NPC placement, security | (unchanged from R2) |
+| 6 | `PIMP_001_OBJECTIVE_CATALOG.md` | Pimp objectives: recruitment, crew management, clients, business | (unchanged from R2) |
+| 7 | `SHARED_OBJECTIVE_FRAMEWORK.md` | Reusable objective families shared across all 8 careers | (unchanged from R2) |
+| 8 | `SHARED_LOCATION_AND_NPC_REGISTRY.md` | Master registry — validated against Hydro, multi-career, no data duplication | Revised R3 |
+| 9 | `LOCATION_001_MULTIPLAYER_AND_PERFORMANCE.md` | 100 players/shard design — shared NPC supports many players | Revised R3 |
+| 10 | `LOCATION_001_OWNER_DECISIONS_REQUIRED.md` | Decisions pending owner approval + R3 change summary | Revised R3 |
+| 11 | `PIMP_001_NPC_ROSTER_PROPOSAL.md` | Proposed NPC roster — 3 layers, visual_build_variant, full colors | Revised R3 |
+| 12 | `PIMP_001_NPC_RELATIONSHIP_DATA_MODEL.md` | Per-player relationship data model — world vs relationship vs crew state | Revised R3 |
+| 13 | `PIMP_001_RECRUITMENT_OWNERSHIP_RULES.md` | Recruitment ownership rules — authoritative ownership record | Revised R3 |
 
 ## 4. Established technical context
 
@@ -53,101 +55,133 @@ Source: `README.md`, the audited repository state at `e348dcb`, and Hydro files.
 - **Reference architecture:** `data/vehicles/vehicle_roster.gd` (`class_name VehicleRoster`, extends `RefCounted`, `const VEHICLES: Dictionary`) is the established roster/builder convention the NPC roster should mirror.
 - **Hydro geography (established, read-only):** `tools/oakland_geo_qa/registry.example.json` defines exactly three district IDs: `downtown`, `west_oakland`, `lake_merritt`. Only `downtown` has a name mapping (`"Downtown Oakland"`). `scripts/shared/oakland_block_spec.gd` defines a single 120m x 120m Oakland city block. No location registry beyond this example exists in the audited state.
 
-## 5. NPC architecture: three distinct layers (R2 correction)
+## 5. NPC architecture: three distinct layers (R3)
 
-The NPC system is split into three layers so the visual builder never owns live gameplay state.
+The NPC system is split into three layers so no single record owns more than its domain, and authoritative data is never duplicated across records.
 
-### Layer 1 — NPC Identity and Appearance (static data)
+### Layer 1 — Shared NPC Identity and Appearance
 
-Consumed by `npc_builder.gd` for visual spawning. Static, read-only, shared across all players.
+Immutable, static data shared across all players. Consumed by `npc_builder.gd` for visual spawning. One row per NPC ID.
 
 | Field | Type | Owner | Description |
 |---|---|---|---|
-| `id` | String | roster | Stable snake_case NPC key |
+| `id` | String | roster | Stable snake_case NPC key (primary key) |
 | `display_name` | String | roster / npc_builder | Human-readable name |
+| `category` | String | roster | NPC category (business_contact, potential_recruit, rival, informant, recurring_client, ...) |
+| `role` | String | roster | Career or civilian role |
+| `visual_build_variant` | String | roster | Declared variant (`standard` or `dress`). NOTE: current `npc_builder.gd` does NOT read this field; it branches on `npc_key == "boss_female_01"`. See `PIMP_001_NPC_ROSTER_PROPOSAL.md` Section 6. |
 | `height_m` | float | roster / npc_builder | Character height in meters |
-| `visual_build_variant` | String | roster | `"standard"` or `"dress"` — explicit variant, not key-based |
-| `colors` | Dictionary | roster / npc_builder | Color palette (skin, hair, jewelry_metal, + variant-specific) |
+| `colors` | Dictionary | roster / npc_builder | Color palette (skin, hair, jewelry_metal always; variant-specific keys per Section 6) |
 
-### Layer 2 — NPC Definition and Gameplay (static data)
+### Layer 2 — Shared NPC Definition
 
-Consumed by career systems (Pimp first, then others). Static, read-only, shared across all players. Career-agnostic where possible.
+NPC-owned, static data shared across all players. Describes what the NPC is capable of and how they behave. One row per NPC ID.
 
 | Field | Type | Description |
 |---|---|---|
-| `category` | String | NPC category (potential_recruit, crew, independent_worker, recurring_client, club_owner_manager, bartender, business_contact, informant, rival, ambient) |
-| `role` | String | Career or civilian role |
-| `district` | String | Hydro-validated district key |
-| `primary_location` | String | Location ID where usually found |
-| `secondary_location` | String | Alternate location, or null |
+| `skills` | Dictionary | NPC-owned current ability, each with current value + potential ceiling (see `PIMP_001_NPC_ROSTER_PROPOSAL.md` Section 5) |
+| `attributes` | Dictionary | NPC traits: charisma, reliability, discretion, nerve (0..100) |
 | `personality` | String | Archetype |
 | `behavior` | String | Behavioral description |
-| `skills` | Dictionary | NPC current ability: `{ "game": int, "mouthpiece": int, "negotiation": int, "networking": int, "leadership": int, ... }` 0..100 |
-| `attributes` | Dictionary | NPC traits: `{ "charisma": int, "reliability": int, "discretion": int, "nerve": int, ... }` 0..100 |
-| `potential` | Dictionary | NPC long-term growth ceiling: `{ "game": int, "mouthpiece": int, ... }` 0..100 |
 | `dialogue_personality` | String | Conversation tone |
 | `conversation_opportunities` | Array[String] | Conversation topic IDs |
+| `schedule` | Dictionary | Default week-day → time-block → location ID or null |
+| `availability` | String | `always`, `scheduled`, `appointment`, `rare` |
 | `recruitment_eligibility` | Dictionary | Whether recruitment can be attempted |
 | `recruitment_requirements` | Dictionary | Skill/rep/relationship/circumstance thresholds |
 | `side_objectives` | Array[String] | Side objective IDs involving this NPC |
 | `relationship_progression` | Dictionary | Relationship tiers and unlocks |
 | `decline_reasons` | Array[String] | Why the NPC might decline recruitment |
 | `leave_conditions` | Array[String] | Conditions under which the NPC leaves a crew |
-| `schedule` | Dictionary | Weekday → time block → location ID or null |
-| `availability` | String | `always`, `scheduled`, `appointment`, `rare` |
-| `persistence` | String | `persistent` or `ambient` |
-| `multiplayer_behavior` | String | `server_owned_shared` or `player_specific` |
+| `reputation` | int | NPC-owned community reputation 0..100 (shared, not per-player) |
 
-### Layer 3 — Persistent NPC State (live, per player-NPC pair)
+### Layer 3 — Persistent Runtime State
 
-Owned by the server, stored in Gateway persistence. **Not** part of `NpcRoster.NPCS` and never touched by `npc_builder.gd`. One record per player-NPC pair.
+Live state owned by the server, stored in Gateway persistence. Never read by `npc_builder.gd`. Split into three sub-records so authoritative data is not duplicated.
+
+#### Layer 3a — Shared NPC World State
+
+One row per NPC per shard. The single source of truth for where the NPC is and what they are doing in the world.
 
 | Field | Type | Description |
 |---|---|---|
-| `player_id` | String | Player who has this relationship |
-| `npc_id` | String | The shared NPC identity |
+| `npc_id` | String | Stable NPC key (primary key) |
+| `current_location` | String or null | NPC's current world location ID |
+| `schedule_state` | String | Current schedule block |
+| `availability` | String | Current availability derived from schedule |
+| `world_events` | Array[String] | World-level events affecting the NPC |
+| `is_recruited` | bool | Whether the NPC is currently recruited into a crew |
+
+#### Layer 3b — Player-NPC Relationship State
+
+One row per player-NPC pair. Independent per player; never overwrites another player's record.
+
+| Field | Type | Description |
+|---|---|---|
+| `player_id` | String | Player identifier |
+| `npc_id` | String | Stable NPC key |
 | `trust` | int | Player-specific trust 0..100 |
 | `relationship` | int | Player-specific relationship -100..100 |
-| `loyalty` | int | Loyalty to this player's crew (only meaningful if recruited) |
-| `morale` | int | Current morale 0..100 |
-| `recruited_by` | String or null | Player ID who recruited this NPC, or null |
-| `recruited_at` | int or null | Timestamp of recruitment |
-| `current_location` | String or null | NPC's current location ID |
-| `schedule_state` | String | Current schedule block |
-| `persistent_events` | Array[String] | Event/memory IDs affecting this relationship |
-| `last_interaction_at` | int | Timestamp of last player-NPC interaction |
+| `interaction_history` | Array[String] | Summary of past interactions |
+| `player_memories` | Array[String] | Player-specific memories |
+| `relationship_progression` | Dictionary | Player-specific progression tier and unlocks |
 
-**Layer separation rule:** `npc_builder.gd` reads only Layer 1 fields (`display_name`, `height_m`, `colors`, and indirectly `visual_build_variant` via the implementation change). It never reads Layer 2 or Layer 3. Gameplay systems read Layer 2 and Layer 3, never Layer 1 visual fields for logic decisions.
+**Primary key:** (`player_id`, `npc_id`).
 
-## 6. Architecture principles (R2)
+#### Layer 3c — Crew Ownership State
+
+The **authoritative** source of truth for recruitment ownership. One row per recruited NPC.
+
+| Field | Type | Description |
+|---|---|---|
+| `npc_id` | String | Stable NPC key (primary key) |
+| `owning_player_id` | String | Player ID of the crew that recruited this NPC |
+| `recruitment_timestamp` | int | Unix timestamp of recruitment |
+| `crew_role` | String | NPC's role in the crew (earner, associate, ...) |
+| `loyalty` | int | Crew-specific loyalty to the owning player 0..100 |
+| `morale` | int | Crew-specific morale 0..100 |
+| `ownership_status` | String | `recruited`, `departed`, `available` |
+
+**Primary key:** `npc_id`. At most one row per NPC.
+
+**Layer separation rule:**
+- Layer 1 is read only by `npc_builder.gd` (visual fields).
+- Layer 2 is read by career systems (static definition).
+- Layer 3 is read/written by the server at runtime (live state).
+- `npc_builder.gd` never reads Layer 2 or Layer 3.
+- Loyalty and morale live ONLY in Layer 3c (crew ownership), never in Layer 3b (player relationship).
+- `current_location` and `schedule_state` live ONLY in Layer 3a (shared world state), never in Layer 3b (per-player relationship).
+
+## 6. Architecture principles (R3)
 
 1. **One objective framework, many careers.** `SHARED_OBJECTIVE_FRAMEWORK.md` defines reusable families. Each career supplies its own skills, reputation, dialogue, rewards, and failures. No eight separate copies.
 2. **One relationship model, many careers.** `PIMP_001_NPC_RELATIONSHIP_DATA_MODEL.md` defines per-player relationship records shared across careers.
 3. **One shared NPC identity, many player relationships.** One NPC exists per shard; each player has their own trust/relationship record with that NPC.
-4. **Locations are career-agnostic venues.** A venue supports different interactions depending on the player's career, skills, reputation, and relationships.
-5. **Persistent vs. ambient NPCs.** Important NPCs are persistent and server-authoritative; ambient NPCs are lightweight, non-persistent, simulated only near players.
-6. **Schedule-driven activation.** NPCs appear at locations according to time-of-day/weekday schedules.
-7. **Server-authoritative interactions.** Recruitment, relationship changes, and objective state are resolved on the server.
-8. **No duplicate world NPCs.** Recruitment ownership and duplicate prevention ensure one server-owned instance per NPC; players cannot each spawn their own copy.
+4. **One authoritative recruitment ownership record.** The crew ownership record (Layer 3c) controls whether an NPC can be recruited; the relationship record (Layer 3b) does not independently control ownership.
+5. **Locations are career-agnostic venues.** A venue supports different interactions depending on the player's career, skills, reputation, and relationships.
+6. **Persistent vs. ambient NPCs.** Important NPCs are persistent and server-authoritative; ambient NPCs are lightweight, non-persistent, simulated only near players.
+7. **Schedule-driven activation.** NPCs appear at locations according to time-of-day/weekday schedules (shared world state).
+8. **Server-authoritative interactions.** Recruitment, relationship changes, and objective state are resolved on the server.
+9. **No duplicate world NPCs.** Recruitment ownership and duplicate prevention ensure one server-owned instance per NPC; players cannot each spawn their own copy.
 
 ## 7. Data flow (documentation only)
 
 ```
 Player approach -> Server validates eligibility (career, skill, reputation,
 relationship, schedule, location) -> Objective offered -> Player negotiates ->
-Server records outcome (accept/decline/time/leave) in per-player relationship
-record -> Replication to relevant clients.
+Server checks Layer 3c ownership record -> Server records outcome
+(accept/decline/time/leave) in Layer 3b/3c -> Replication to relevant clients.
 ```
 
-## 8. Hydro geography validation (R2 correction)
+## 8. Hydro geography validation (R2/R3)
 
 Per `tools/oakland_geo_qa/registry.example.json`, exactly three district IDs exist:
 - `downtown` — named "Downtown Oakland"
 - `west_oakland` — ID only, no name mapping
 - `lake_merritt` — ID only, no name mapping
 
-All Pimp location district assignments in `PIMP_001_LOCATION_DIRECTORY.md` and `PIMP_001_NPC_DIRECTORY.md` are validated against this registry. Districts not present (`uptown`, `jack_london`, `temescal`, `broadway`, `piedmont`, `old_oakland`) require Hydro approval before use. No geography or road layout is changed in this assignment.
+All Pimp location district assignments are validated against this registry. Districts not present (`uptown`, `jack_london`, `temescal`, `broadway`, `piedmont`, `old_oakland`) require Hydro approval before use. No geography or road layout is changed in this assignment.
 
 ## 9. Status
 
-Revision 2 corrects R1: three-layer NPC architecture, explicit `visual_build_variant`, per-player relationship records, recruitment ownership rules, separated skills/attributes/potential/current-ability, completed NPC appearances, and Hydro-validated districts. All NPC values remain **proposed pending owner approval**.
+Revision 3 corrects R2: one authoritative recruitment ownership record, shared world state separated from per-player relationship state, loyalty/morale moved exclusively to crew ownership, consolidated skills/potential structure, accurate visual-build documentation against the real `npc_builder.gd`, and Rosalie reclassified as non-recruitable business contact/venue operator. All NPC values remain **proposed pending owner approval**.
