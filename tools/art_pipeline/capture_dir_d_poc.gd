@@ -38,33 +38,30 @@ func _run() -> void:
 	var py := world.sample_terrain_y(-1425.2, -31.5)
 
 	# 6 Required Camera Angles (all framed cleanly on sunlit real integrated Acorn assets!)
+	# Note: Character & Vehicle close-ups shoot from the sunlit side so details are clearly visible (never backlit!)
 	var cameras := {
 		"tps": [Vector3(-1426.0, py + 1.82, -27.4), Vector3(-1422.5, py + 1.45, -46.0)],
 		"wide": [Vector3(-1436.0, py + 11.5, -6.0), Vector3(-1412.0, py + 2.5, -58.0)],
 		"building": [Vector3(-1424.5, py + 5.2, -34.0), Vector3(-1418.0, py + 5.6, -54.0)],
 		"storefront": [Vector3(-1422.5, py + 2.3, -40.5), Vector3(-1417.5, py + 2.6, -52.5)],
-		"vehicle": [Vector3(-1416.8, py + 1.40, -37.2), Vector3(-1421.5, py + 0.85, -34.0)],
-		"character": [Vector3(-1424.2, py + 1.48, -33.6), Vector3(-1425.2, py + 1.32, -31.5)],
+		"vehicle": [Vector3(-1425.2, py + 1.45, -29.8), Vector3(-1421.5, py + 0.85, -34.0)],
+		"character": [Vector3(-1426.4, py + 1.45, -29.4), Vector3(-1425.2, py + 1.28, -31.5)],
 	}
 
 	var perf := {}
 	var captured := []
 
-	# Capture 1: Street-level TPS & Wide across ALL 3 lighting modes (Golden Hour, Daytime, Rainy Night)
-	# Plus all 4 close-ups (building, storefront, vehicle, character) in Golden Hour + Rainy Night storefront/tps!
+	# Brand-new v2 filenames for owner approval (never reusing/overwriting old PNGs)
 	var shot_plan := [
-		["golden_hour", "tps", "dir_d_golden_hour_tps.png"],
-		["golden_hour", "wide", "dir_d_golden_hour_wide.png"],
-		["golden_hour", "building", "dir_d_golden_hour_building.png"],
-		["golden_hour", "storefront", "dir_d_golden_hour_storefront.png"],
-		["golden_hour", "vehicle", "dir_d_golden_hour_vehicle.png"],
-		["golden_hour", "character", "dir_d_golden_hour_character.png"],
-		["daytime", "tps", "dir_d_daytime_tps.png"],
-		["daytime", "wide", "dir_d_daytime_wide.png"],
-		["rainy_night", "tps", "dir_d_rainy_night_tps.png"],
-		["rainy_night", "wide", "dir_d_rainy_night_wide.png"],
-		["rainy_night", "storefront", "dir_d_rainy_night_storefront.png"],
-		["rainy_night", "vehicle", "dir_d_rainy_night_vehicle.png"],
+		["golden_hour", "tps", "dir_d_v2_golden_hour_tps.png"],
+		["golden_hour", "wide", "dir_d_v2_golden_hour_wide.png"],
+		["golden_hour", "building", "dir_d_v2_golden_hour_building.png"],
+		["golden_hour", "storefront", "dir_d_v2_golden_hour_storefront.png"],
+		["golden_hour", "vehicle", "dir_d_v2_golden_hour_vehicle.png"],
+		["daytime", "character", "dir_d_v2_daytime_character.png"],
+		["daytime", "tps", "dir_d_v2_daytime_tps.png"],
+		["rainy_night", "tps", "dir_d_v2_rainy_night_tps.png"],
+		["rainy_night", "storefront", "dir_d_v2_rainy_night_storefront.png"],
 	]
 
 	var last_mode := ""

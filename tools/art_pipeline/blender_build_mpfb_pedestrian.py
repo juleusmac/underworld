@@ -129,27 +129,15 @@ def main():
     duplicate_clothing(basemesh, "Ped_Shoes", 0.00, 0.11, 0.012, mat_shoes, arm_obj, include_arms=False)
     duplicate_clothing(basemesh, "Ped_Beanie", 1.62, 1.82, 0.014, mat_beanie, arm_obj, include_arms=False)
 
-    # Natural relaxed standing pose (arms down from T-pose) + subtle breathing Idle clip
+    # Natural relaxed standing breathing Idle clip (keep MPFB2 default neutral pose without twisting bone axes)
     bpy.context.view_layer.objects.active = arm_obj
     bpy.ops.object.mode_set(mode='POSE')
-    for bname, rot_deg in [
-        ("upperarm_l", (0, 0, -68)),
-        ("upperarm_r", (0, 0, 68)),
-        ("lowerarm_l", (10, 0, -8)),
-        ("lowerarm_r", (10, 0, 8)),
-    ]:
-        pb = arm_obj.pose.bones.get(bname)
-        if pb:
-            pb.rotation_mode = 'XYZ'
-            pb.rotation_euler = tuple(math.radians(a) for a in rot_deg)
-            pb.keyframe_insert(data_path="rotation_euler", frame=1)
-            pb.keyframe_insert(data_path="rotation_euler", frame=48)
     spine = arm_obj.pose.bones.get("spine_02")
     if spine:
         spine.rotation_mode = 'XYZ'
         spine.rotation_euler = (0.0, 0.0, 0.0)
         spine.keyframe_insert(data_path="rotation_euler", frame=1)
-        spine.rotation_euler = (math.radians(1.8), 0.0, 0.0)
+        spine.rotation_euler = (math.radians(1.5), 0.0, 0.0)
         spine.keyframe_insert(data_path="rotation_euler", frame=24)
         spine.rotation_euler = (0.0, 0.0, 0.0)
         spine.keyframe_insert(data_path="rotation_euler", frame=48)
