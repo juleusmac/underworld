@@ -31,6 +31,11 @@ var _sky_mat: ProceduralSkyMaterial
 var _sun: DirectionalLight3D
 var _night_lights: Array[OmniLight3D] = []
 var _rain_mm: MultiMeshInstance3D
+var _rain_splash_mm: MultiMeshInstance3D
+var _rain_drops: Array[Vector4] = []
+var _rain_splashes: Array[Vector4] = []
+var _rain_active: bool = false
+var _refl_probe: ReflectionProbe = null
 var _cam: Camera3D
 var _mats: Dictionary = {}
 var _built: bool = false
@@ -52,6 +57,29 @@ func _ready() -> void:
 		_build_production_block()
 	if not _time_set_explicitly:
 		set_time_of_day(initial_time_of_day)
+
+func _process(delta: float) -> void:
+	if not _rain_active:
+		return
+	if _rain_mm != null and _rain_mm.multimesh != null:
+		var mm := _rain_mm.multimesh
+		var rain_basis := Basis(Vector3.FORWARD, deg_to_rad(7.0))
+		var fall := 19.0 * delta
+		for i in range(_rain_drops.size()):
+			var d := _rain_drops[i]
+			d.y -= fall
+			if d.y < d.w + 0.3:
+				d.y = d.w + 16.0
+			_rain_drops[i] = d
+			mm.set_instance_transform(i, Transform3D(rain_basis, Vector3(d.x, d.y, d.z)))
+	if _rain_splash_mm != null and _rain_splash_mm.multimesh != null:
+		var mms := _rain_splash_mm.multimesh
+		for i in range(_rain_splashes.size()):
+			var s := _rain_splashes[i]
+			s.w = fmod(s.w + delta * 1.65, 1.0)
+			_rain_splashes[i] = s
+			var r := 0.25 + s.w * 1.15
+			mms.set_instance_transform(i, Transform3D(Basis.IDENTITY.scaled(Vector3(r, 1.0, r)), Vector3(s.x, s.y, s.z)))
 
 func _build_production_block() -> void:
 	_built = true
@@ -151,6 +179,18 @@ func _pbr_mat(albedo: Color, rough: float, metal: float = 0.0, albedo_tex: Strin
 		m.roughness_texture_channel = BaseMaterial3D.TEXTURE_CHANNEL_GREEN
 	return m
 
+func _puddle_mat(albedo_tex: String, normal_tex: String, tint: Color, norm_scale: float, puddle_scale: float) -> ShaderMaterial:
+	var sm := ShaderMaterial.new()
+	sm.shader = load("res://shaders/west_oakland_wet_puddle_pavement.gdshader")
+	if ResourceLoader.exists(albedo_tex):
+		sm.set_shader_parameter("albedo_tex", load(albedo_tex))
+	if ResourceLoader.exists(normal_tex):
+		sm.set_shader_parameter("normal_tex", load(normal_tex))
+	sm.set_shader_parameter("albedo_tint", tint)
+	sm.set_shader_parameter("normal_strength", norm_scale)
+	sm.set_shader_parameter("puddle_scale", puddle_scale)
+	return sm
+
 func _setup_materials() -> void:
 	var tdir := "res://assets/textures/west_oakland/"
 	var ph := "res://assets/third_party/polyhaven/textures/"
@@ -161,8 +201,13 @@ func _setup_materials() -> void:
 	_mats["concrete_panel"] = _pbr_mat(Color(0.90, 0.90, 0.88), 0.85, 0.0, ph + "concrete_panel_albedo.jpg", ph + "concrete_panel_normal.jpg", 0.90, ph + "concrete_panel_arm.jpg")
 	_mats["basalt_podium"] = _pbr_mat(Color(0.20, 0.21, 0.23), 0.72, 0.12, ph + "concrete_panel_albedo.jpg", ph + "concrete_panel_normal.jpg", 0.65)
 	_mats["context_wall"] = _pbr_mat(Color(0.78, 0.76, 0.72), 0.90, 0.0, ph + "stucco_warm_albedo.jpg", ph + "stucco_warm_normal.jpg", 0.55)
-	_mats["asphalt"] = _pbr_mat(Color(1.45, 1.48, 1.54), 0.56, 0.16, ph + "asphalt_road_albedo.jpg", ph + "asphalt_road_normal.jpg", 0.55)
-	_mats["sidewalk"] = _pbr_mat(Color(0.92, 0.91, 0.89), 0.62, 0.10, tdir + "west_sidewalk_albedo.png", ph + "sidewalk_concrete_normal.jpg", 0.50)
+	# Custom Compatibility Wet-Puddle & Animated Raindrop-Ripple Shader for Roads & Sidewalks!
+	if ResourceLoader.exists("res://shaders/west_oakland_wet_puddle_pavement.gdshader"):
+		_mats["asphalt"] = _puddle_mat(ph + "asphalt_road_albedo.jpg", ph + "asphalt_road_normal.jpg", Color(1.25, 1.28, 1.34, 1.0), 0.55, 0.145)
+		_mats["sidewalk"] = _puddle_mat(tdir + "west_sidewalk_albedo.png", ph + "sidewalk_concrete_normal.jpg", Color(0.94, 0.93, 0.91, 1.0), 0.48, 0.16)
+	else:
+		_mats["asphalt"] = _pbr_mat(Color(1.45, 1.48, 1.54), 0.56, 0.16, ph + "asphalt_road_albedo.jpg", ph + "asphalt_road_normal.jpg", 0.55)
+		_mats["sidewalk"] = _pbr_mat(Color(0.92, 0.91, 0.89), 0.62, 0.10, tdir + "west_sidewalk_albedo.png", ph + "sidewalk_concrete_normal.jpg", 0.50)
 	_mats["lawn"] = _pbr_mat(Color(1.15, 1.22, 1.08), 0.94, 0.0, ph + "courtyard_grass_albedo.jpg", ph + "courtyard_grass_normal.jpg", 0.75)
 	_mats["parking"] = _pbr_mat(Color(1.20, 1.24, 1.28), 0.86, 0.0, ph + "asphalt_road_albedo.jpg", ph + "asphalt_road_normal.jpg", 0.45)
 	_mats["terrain"] = _pbr_mat(Color(0.86, 0.90, 0.82), 0.95, 0.0, ph + "courtyard_grass_albedo.jpg", ph + "courtyard_grass_normal.jpg", 0.55)
@@ -349,26 +394,38 @@ func _setup_environment_and_lights() -> void:
 		_terrain3d.set_meta("grass_texture_source", "Poly Haven CC0 sparse_grass 1K")
 		add_child(_terrain3d)
 
+func _apply_pavement_weather(wetness: float, puddle_cov: float, rain_int: float, sky_col: Color, neon_col: Color, refl_boost: float, asphalt_tint: Color = Color(1.25, 1.28, 1.34, 1.0)) -> void:
+	for k in ["asphalt", "sidewalk"]:
+		var m: Material = _mats.get(k)
+		if m is ShaderMaterial:
+			var sm := m as ShaderMaterial
+			sm.set_shader_parameter("wetness", wetness)
+			sm.set_shader_parameter("puddle_coverage", puddle_cov if k == "asphalt" else puddle_cov * 0.72)
+			sm.set_shader_parameter("rain_intensity", rain_int)
+			sm.set_shader_parameter("sky_reflect_color", Vector3(sky_col.r, sky_col.g, sky_col.b))
+			sm.set_shader_parameter("neon_reflect_color", Vector3(neon_col.r, neon_col.g, neon_col.b))
+			sm.set_shader_parameter("reflection_boost", refl_boost)
+			if k == "asphalt":
+				sm.set_shader_parameter("albedo_tint", asphalt_tint)
+
 func set_time_of_day(mode: String) -> void:
 	_time_set_explicitly = true
 	if not _built:
 		_build_production_block()
 	var env := _world_env.environment
-	var asphalt: StandardMaterial3D = _mats["asphalt"]
-	var sidewalk: StandardMaterial3D = _mats["sidewalk"]
 	var wlit: StandardMaterial3D = _mats["window_lit"]
 	var gsign: StandardMaterial3D = _mats["gold_sign"]
 	var csign: StandardMaterial3D = _mats["cyan_sign"]
 	var lhead: StandardMaterial3D = _mats["lamp_head"]
 
 	if mode == "night":
-		# Sky3D Rainy Night Preset (22.6h Oakland night sky + clouds + wet streets)
+		# Sky3D Heavy Rainy Night Preset (22.6h + active puddles + animated concentric raindrop ripples + falling rain + splashes)
 		if _sky3d != null:
 			_sky3d.set("current_time", 22.6)
 			_sky3d.set("clouds_enabled", true)
 			var skydome = _sky3d.get("sky")
 			if skydome != null:
-				skydome.set("cumulus_visible", false) # Disable heavy volumetric raymarching on iGPU
+				skydome.set("cumulus_visible", false)
 				skydome.set("cirrus_visible", true)
 		elif _sky_mat != null:
 			_sky_mat.sky_top_color = Color(0.04, 0.07, 0.12)
@@ -381,10 +438,7 @@ func set_time_of_day(mode: String) -> void:
 		if _sun != null:
 			_sun.light_color = Color(0.54, 0.68, 0.88)
 			_sun.light_energy = 0.42
-		asphalt.roughness = 0.32
-		asphalt.metallic = 0.34
-		sidewalk.roughness = 0.36
-		sidewalk.metallic = 0.26
+		_apply_pavement_weather(1.0, 0.76, 1.0, Color(0.24, 0.56, 0.92), Color(1.0, 0.66, 0.28), 1.30, Color(0.56, 0.60, 0.68, 1.0))
 		wlit.emission_energy_multiplier = 0.92
 		gsign.emission_energy_multiplier = 1.35
 		csign.emission_energy_multiplier = 1.45
@@ -392,19 +446,23 @@ func set_time_of_day(mode: String) -> void:
 		(_mats["green_sign"] as StandardMaterial3D).emission_energy_multiplier = 1.35
 		lhead.emission_energy_multiplier = 3.2
 		(_mats["car_light"] as StandardMaterial3D).emission_energy_multiplier = 2.2
+		_rain_active = true
 		if _rain_mm != null:
 			_rain_mm.visible = true
+		if _rain_splash_mm != null:
+			_rain_splash_mm.visible = true
 		for i in range(_night_lights.size()):
 			_night_lights[i].light_color = Color(0.76, 0.90, 1.0) if (i % 2 == 0) else Color(1.0, 0.74, 0.38)
 			_night_lights[i].light_energy = 4.6
 	else:
-		# Sky3D Golden-Hour After-Rain Sunset Preset (16.55h warm California golden hour lighting both facades & sidewalks!)
+		# Sky3D Golden-Hour After-Rain Sunset Preset (16.55h + glossy after-rain puddles reflecting sunset sky!)
+		var is_dry := (mode == "dry_day")
 		if _sky3d != null:
 			_sky3d.set("current_time", 16.55)
 			_sky3d.set("clouds_enabled", true)
 			var skydome = _sky3d.get("sky")
 			if skydome != null:
-				skydome.set("cumulus_visible", false) # Disable heavy volumetric raymarching on iGPU
+				skydome.set("cumulus_visible", false)
 				skydome.set("cirrus_visible", true)
 		elif _sky_mat != null:
 			_sky_mat.sky_top_color = Color(0.32, 0.46, 0.66)
@@ -418,10 +476,10 @@ func set_time_of_day(mode: String) -> void:
 		if _sun != null:
 			_sun.light_color = Color(1.0, 0.84, 0.60)
 			_sun.light_energy = 1.65
-		asphalt.roughness = 0.44
-		asphalt.metallic = 0.22
-		sidewalk.roughness = 0.46
-		sidewalk.metallic = 0.18
+		if is_dry:
+			_apply_pavement_weather(0.0, 0.0, 0.0, Color(0.95, 0.75, 0.50), Color(0.95, 0.75, 0.50), 0.0)
+		else:
+			_apply_pavement_weather(0.88, 0.60, 0.0, Color(1.0, 0.76, 0.44), Color(0.55, 0.76, 0.92), 1.15)
 		wlit.emission_energy_multiplier = 0.35
 		gsign.emission_energy_multiplier = 0.95
 		csign.emission_energy_multiplier = 1.05
@@ -429,8 +487,11 @@ func set_time_of_day(mode: String) -> void:
 		(_mats["green_sign"] as StandardMaterial3D).emission_energy_multiplier = 0.95
 		lhead.emission_energy_multiplier = 0.85
 		(_mats["car_light"] as StandardMaterial3D).emission_energy_multiplier = 0.65
+		_rain_active = false
 		if _rain_mm != null:
 			_rain_mm.visible = false
+		if _rain_splash_mm != null:
+			_rain_splash_mm.visible = false
 		for omni in _night_lights:
 			omni.light_color = Color(1.0, 0.78, 0.46)
 			omni.light_energy = 0.85
@@ -1087,26 +1148,51 @@ func _build_multimesh_streetscape() -> void:
 	]
 	_add_mm("MM_TrafficSignalGreens", glens, _mats["signal_green"], gl_xf, 180.0, false)
 
-	# 9. Lightweight Rain-Streak Curtain (MultiMesh, visible in Night mode only!)
-	var rain_xf: Array[Transform3D] = []
+	# 9. Animated Falling Raindrops + Ground Puddle Splash Rings (MultiMesh, animated in _process!)
+	_rain_drops.clear()
+	_rain_splashes.clear()
 	var rng := RandomNumberGenerator.new(); rng.seed = 1929
-	for _r in range(180):
-		var rx := -1445.0 + rng.randf() * 95.0
-		var rz := -125.0 + rng.randf() * 115.0
-		var ry := sample_terrain_y(rx, rz) + rng.randf_range(1.5, 16.0)
-		rain_xf.append(Transform3D(Basis(Vector3.FORWARD, deg_to_rad(6.0)), Vector3(rx, ry, rz)))
-	var rain_m := BoxMesh.new(); rain_m.size = Vector3(0.025, 1.85, 0.025)
-	var mm_r := MultiMesh.new(); mm_r.transform_format = MultiMesh.TRANSFORM_3D; mm_r.mesh = rain_m; mm_r.instance_count = rain_xf.size()
-	for i in range(rain_xf.size()):
-		mm_r.set_instance_transform(i, rain_xf[i])
+	var drop_count := 320
+	var mm_r := MultiMesh.new(); mm_r.transform_format = MultiMesh.TRANSFORM_3D
+	var rain_m := BoxMesh.new(); rain_m.size = Vector3(0.022, 1.35, 0.022)
+	mm_r.mesh = rain_m; mm_r.instance_count = drop_count
+	var rain_basis := Basis(Vector3.FORWARD, deg_to_rad(7.0))
+	for i in range(drop_count):
+		var rx := -1448.0 + rng.randf() * 78.0
+		var rz := -105.0 + rng.randf() * 98.0
+		var gy := sample_terrain_y(rx, rz)
+		var ry := gy + rng.randf_range(0.5, 16.0)
+		_rain_drops.append(Vector4(rx, ry, rz, gy))
+		mm_r.set_instance_transform(i, Transform3D(rain_basis, Vector3(rx, ry, rz)))
 	_rain_mm = MultiMeshInstance3D.new()
 	_rain_mm.name = "MM_RainStreaks"
 	_rain_mm.multimesh = mm_r
 	_rain_mm.material_override = _mats["rain"]
 	_rain_mm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_rain_mm.visibility_range_end = 70.0
+	_rain_mm.visibility_range_end = 75.0
 	_rain_mm.visible = false
 	add_child(_rain_mm)
+
+	# Ground puddle splash rings (expanding subtle water impact rings on asphalt/sidewalks)
+	var splash_count := 110
+	var mm_s := MultiMesh.new(); mm_s.transform_format = MultiMesh.TRANSFORM_3D
+	var splash_m := CylinderMesh.new(); splash_m.top_radius = 0.16; splash_m.bottom_radius = 0.18; splash_m.height = 0.02; splash_m.radial_segments = 10
+	mm_s.mesh = splash_m; mm_s.instance_count = splash_count
+	for i in range(splash_count):
+		var sx := -1444.0 + rng.randf() * 68.0
+		var sz := -95.0 + rng.randf() * 88.0
+		var sy2 := sample_terrain_y(sx, sz) + 0.14
+		var phase := rng.randf()
+		_rain_splashes.append(Vector4(sx, sy2, sz, phase))
+		mm_s.set_instance_transform(i, Transform3D(Basis.IDENTITY.scaled(Vector3(0.4 + phase, 1.0, 0.4 + phase)), Vector3(sx, sy2, sz)))
+	_rain_splash_mm = MultiMeshInstance3D.new()
+	_rain_splash_mm.name = "MM_RainSplashes"
+	_rain_splash_mm.multimesh = mm_s
+	_rain_splash_mm.material_override = _mats["rain"]
+	_rain_splash_mm.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	_rain_splash_mm.visibility_range_end = 55.0
+	_rain_splash_mm.visible = false
+	add_child(_rain_splash_mm)
 
 	# 10. Blender 4.5.17 Rigged 1.78m Human Character (19-Bone Skeleton3D + Skin Weights + Idle/Walk Animations!)
 	var ppos := Vector2(-1416.0, -34.0)
