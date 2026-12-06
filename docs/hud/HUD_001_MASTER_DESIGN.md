@@ -1,7 +1,7 @@
-# HUD-001 MASTER DESIGN
+# HUD-001 MASTER DESIGN (R1)
 
-Premium AAA open-world MMO HUD. Deep black, concrete gray, crisp white, restrained electric gold/amber. Modern typography. Minimal clutter. Identity: 1929 GAME ST. / THE UNDERWORLD.
+Premium modern AAA MMO HUD. Deep black/charcoal, concrete gray, crisp white, restrained electric gold/amber. Segmented rounded health bar (3 variations: compact, wide, minimal cinematic). Recommended: compact segmented rounded bar for balance of readability and screen economy.
 
-Always visible: health/stamina, cash, weapon/ammo, minimap/compass, mission objective. Contextual: career-specific, negotiation, business, police alerts. Hidden unless requested: detailed bank, reputation breakdown, settings.
+Always visible: segmented health, stamina, cash, weapon/ammo, nav (minimap+compass), mission objective. Contextual: career, negotiation, business, police. Hidden unless requested: bank detail, reputation breakdown.
 
-16:9 desktop presentation. Controller + keyboard prompts. Safe-area positioning. Accessibility: text size, contrast, visual indicators.
+Health/stamina consistent with approved mechanics (no new values). Server-authoritative. Accessibility: text size, contrast, visual indicators. 16:9 presentation, controller+keyboard prompts, safe-area.
