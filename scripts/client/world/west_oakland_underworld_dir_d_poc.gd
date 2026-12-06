@@ -20,9 +20,16 @@ var hero_coupe_node: Node3D = null
 var current_lighting_mode: String = "golden_hour"
 
 var _player_anim: AnimationPlayer = null
+var _player_anim_tree: AnimationTree = null
+var _player_sm_playback: AnimationNodeStateMachinePlayback = null
+var _player_ik_nodes: Array[Node] = []
 var _ped_anim: AnimationPlayer = null
 var _dir_d_pavement_mats: Array[ShaderMaterial] = []
+var _saved_dir_d_mats: Dictionary = {}
+var _gn_refined_mats: Dictionary = {}
+var current_art_style: String = "direction_d"
 var _demo_motion_active: bool = false
+var _demo_state: String = "Idle"
 var _ped_patrol_t: float = 0.0
 var _road_yaw: float = deg_to_rad(-16.0)
 
@@ -51,24 +58,68 @@ func _process(delta: float) -> void:
 		var dir_sign := 1.0 if cos(_ped_patrol_t) >= 0.0 else -1.0
 		pedestrian_node.rotation.y = _road_yaw + (0.0 if dir_sign > 0.0 else PI)
 
-	# Drive playable character Idle/Walk animation from real velocity or demo walk toggle
-	if player_node != null and _player_anim != null:
-		var moving := _demo_motion_active or Vector2(player_node.velocity.x, player_node.velocity.z).length() > 0.25
-		if _demo_motion_active:
+	# Drive playable character AnimationTree state machine (Idle / Walk / Run / TurnLeft / TurnRight)
+	if player_node != null and _player_sm_playback != null:
+		var spd := Vector2(player_node.velocity.x, player_node.velocity.z).length()
+		var target_state := _demo_state if _demo_motion_active else ("Run" if spd > 4.2 else ("Walk" if spd > 0.25 else "Idle"))
+		if _demo_motion_active and (target_state == "Walk" or target_state == "Run"):
 			var fwd := Vector3(sin(_road_yaw), 0.0, -cos(_road_yaw))
-			player_node.global_position += fwd * (1.45 * delta)
+			var move_v := 3.4 if target_state == "Run" else 1.45
+			player_node.global_position += fwd * (move_v * delta)
 			player_node.global_position.y = sample_terrain_y(player_node.global_position.x, player_node.global_position.z) + 0.14
+		if _player_sm_playback.get_current_node() != target_state:
+			_player_sm_playback.travel(target_state)
+	elif player_node != null and _player_anim != null:
+		var moving := _demo_motion_active or Vector2(player_node.velocity.x, player_node.velocity.z).length() > 0.25
 		var target_anim := "Walk" if moving else "Idle"
 		if _player_anim.has_animation(target_anim) and _player_anim.current_animation != target_anim:
 			_player_anim.play(target_anim, 0.2)
 
 
-func set_character_demo_motion(enabled: bool) -> void:
+func set_character_demo_motion(enabled: bool, state_name: String = "Walk") -> void:
 	_demo_motion_active = enabled
-	if _player_anim != null:
-		var target := "Walk" if enabled else "Idle"
-		if _player_anim.has_animation(target):
-			_player_anim.play(target, 0.15)
+	_demo_state = state_name if enabled else "Idle"
+	if _player_sm_playback != null:
+		_player_sm_playback.travel(_demo_state)
+	elif _player_anim != null and _player_anim.has_animation(_demo_state):
+		_player_anim.play(_demo_state, 0.15)
+
+
+func set_art_style(style_name: String) -> void:
+	## Runtime identical-camera style switcher for Gate 2 comparison:
+	## "direction_d" (Chalk & Chrome Noir PBR) vs "graphic_novel_refined" (soft 3-band illustrated shader, zero thick black outlines)
+	current_art_style = style_name
+	if style_name == "graphic_novel_refined":
+		if _gn_refined_mats.is_empty() and ResourceLoader.exists("res://shaders/underworld_refined_gn.gdshader"):
+			var sh: Shader = load("res://shaders/underworld_refined_gn.gdshader")
+			for key in ["brick", "stucco", "slate_siding", "concrete_panel", "basalt_podium", "context_wall"]:
+				var orig: Material = _mats.get(key)
+				if orig is StandardMaterial3D:
+					var sm := ShaderMaterial.new()
+					sm.shader = sh
+					var std := orig as StandardMaterial3D
+					sm.set_shader_parameter("albedo_tint", std.albedo_color)
+					sm.set_shader_parameter("roughness_val", std.roughness)
+					if std.albedo_texture != null:
+						sm.set_shader_parameter("albedo_tex", std.albedo_texture)
+						sm.set_shader_parameter("use_texture", true)
+					else:
+						sm.set_shader_parameter("use_texture", false)
+					_gn_refined_mats[key] = sm
+		for child in find_children("*", "MeshInstance3D", true, false):
+			var mi := child as MeshInstance3D
+			var mat: Material = mi.material_override if mi.material_override != null else (mi.mesh.surface_get_material(0) if mi.mesh != null and mi.mesh.get_surface_count() > 0 else null)
+			for key in _gn_refined_mats.keys():
+				if mat == _mats.get(key):
+					if not _saved_dir_d_mats.has(mi.get_instance_id()):
+						_saved_dir_d_mats[mi.get_instance_id()] = [mi, mi.material_override]
+					mi.material_override = _gn_refined_mats[key]
+					break
+	else:
+		for entry in _saved_dir_d_mats.values():
+			var mi: MeshInstance3D = entry[0]
+			if is_instance_valid(mi):
+				mi.material_override = entry[1]
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -80,6 +131,8 @@ func _unhandled_input(event: InputEvent) -> void:
 				set_lighting_mode("daytime")
 			KEY_3:
 				set_lighting_mode("rainy_night")
+			KEY_G:
+				set_art_style("graphic_novel_refined" if current_art_style == "direction_d" else "direction_d")
 	if player_node == null:
 		super._unhandled_input(event)
 
@@ -306,12 +359,73 @@ func _spawn_playable_mpfb_player(road_yaw: float) -> void:
 			vroot.add_child(mpfb_inst)
 			for ap in mpfb_inst.find_children("*", "AnimationPlayer", true, false):
 				_player_anim = ap as AnimationPlayer
-				if _player_anim.has_animation("Idle"):
-					var a := _player_anim.get_animation("Idle")
-					a.loop_mode = Animation.LOOP_LINEAR
-					_player_anim.play("Idle")
-				if _player_anim.has_animation("Walk"):
-					_player_anim.get_animation("Walk").loop_mode = Animation.LOOP_LINEAR
+				for aname in ["Idle", "Walk", "Run", "TurnLeft", "TurnRight"]:
+					if _player_anim.has_animation(aname):
+						_player_anim.get_animation(aname).loop_mode = Animation.LOOP_LINEAR
+				_setup_player_animation_tree(mpfb_inst, _player_anim)
+			_setup_player_two_bone_foot_ik(mpfb_inst)
+
+
+func _setup_player_animation_tree(char_root: Node3D, anim_player: AnimationPlayer) -> void:
+	var tree := AnimationTree.new()
+	tree.name = "Gate2_LocomotionTree"
+	char_root.add_child(tree)
+	tree.anim_player = tree.get_path_to(anim_player)
+
+	var sm := AnimationNodeStateMachine.new()
+	var states := ["Idle", "Walk", "Run", "TurnLeft", "TurnRight"]
+	var added: Array[String] = []
+	for st in states:
+		if anim_player.has_animation(st):
+			var node_anim := AnimationNodeAnimation.new()
+			node_anim.animation = st
+			sm.add_node(st, node_anim)
+			added.append(st)
+
+	# Smooth 0.18s cross-fade transitions between all locomotion states
+	for a in added:
+		for b in added:
+			if a != b:
+				var tr := AnimationNodeStateMachineTransition.new()
+				tr.xfade_time = 0.18
+				sm.add_transition(a, b, tr)
+	if "Idle" in added:
+		sm.add_transition("Start", "Idle", AnimationNodeStateMachineTransition.new())
+
+	tree.tree_root = sm
+	tree.active = true
+	_player_anim_tree = tree
+	_player_sm_playback = tree.get("parameters/playback") as AnimationNodeStateMachinePlayback
+	if _player_sm_playback != null and "Idle" in added:
+		_player_sm_playback.start("Idle")
+
+
+func _setup_player_two_bone_foot_ik(char_root: Node3D) -> void:
+	# Verified Godot 4.7.2 native TwoBoneIK3D (IKModifier3D / SkeletonModifier3D stack; zero deprecated SkeletonIK3D)
+	if not ClassDB.class_exists(&"TwoBoneIK3D"):
+		return
+	var skels := char_root.find_children("*", "Skeleton3D", true, false)
+	if skels.is_empty():
+		return
+	var skel := skels[0] as Skeleton3D
+	for side in [["FootIK_Left", "thigh_l", "calf_l", "foot_l"], ["FootIK_Right", "thigh_r", "calf_r", "foot_r"]]:
+		if skel.find_bone(side[1]) < 0 or skel.find_bone(side[2]) < 0 or skel.find_bone(side[3]) < 0:
+			continue
+		var ik := ClassDB.instantiate(&"TwoBoneIK3D") as Node
+		ik.name = side[0]
+		var tgt := Marker3D.new()
+		tgt.name = side[0] + "_Target"
+		char_root.add_child(tgt)
+		ik.set("active", false)
+		skel.add_child(ik)
+		if ik.has_method("set_setting_count"):
+			ik.call("set_setting_count", 1)
+			ik.call("set_root_bone_name", 0, side[1])
+			ik.call("set_middle_bone_name", 0, side[2])
+			ik.call("set_end_bone_name", 0, side[3])
+			if ik.has_method("set_target_node"):
+				ik.call("set_target_node", 0, ik.get_path_to(tgt))
+		_player_ik_nodes.append(ik)
 
 
 func _spawn_mpfb_pedestrian(road_yaw: float) -> void:
