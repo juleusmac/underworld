@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/client/world/west_oakland_quality_sample.gd" id="1_qs"]
+
+[node name="WestOaklandQualitySample" type="Node3D"]
+script = ExtResource("1_qs")
