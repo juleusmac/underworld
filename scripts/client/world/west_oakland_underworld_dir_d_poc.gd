@@ -296,7 +296,9 @@ func _build_milestone_b1_modular_showcase(road_yaw: float) -> void:
 		up_inst.position = Vector3(0.0, 3.80, 0.0)
 		mod_root.add_child(up_inst)
 
-	var int_path := "res://assets/models/glb/architecture/oakland_mod_interior_market_v1.glb"
+	var int_path := "res://assets/models/glb/architecture/oakland_mod_interior_market_v2.glb"
+	if not ResourceLoader.exists(int_path):
+		int_path = "res://assets/models/glb/architecture/oakland_mod_interior_market_v1.glb"
 	if ResourceLoader.exists(int_path):
 		var int_inst := (load(int_path) as PackedScene).instantiate() as Node3D
 		int_inst.name = "Mod_EnterableMarketInterior"
@@ -314,6 +316,73 @@ func _build_milestone_b1_modular_showcase(road_yaw: float) -> void:
 		int_inst.add_child(int_light)
 		_enterable_interior_root = int_inst
 		_enterable_interior_pos = int_inst.global_position
+
+	# Branded ADELINE CORNER MARKET exterior fascia sign overlay (preserves B-1 GLB untouched!)
+	if ResourceLoader.exists("res://assets/textures/west_oakland/sign_adeline_corner_market_b2.png"):
+		var sign_mi := MeshInstance3D.new()
+		sign_mi.name = "AdelineMarket_BrandedSignOverlay"
+		var qm := QuadMesh.new()
+		qm.size = Vector2(5.36, 0.48)
+		sign_mi.mesh = qm
+		var sm := StandardMaterial3D.new()
+		var stex: Texture2D = load("res://assets/textures/west_oakland/sign_adeline_corner_market_b2.png")
+		sm.albedo_texture = stex
+		sm.emission_enabled = true
+		sm.emission_texture = stex
+		sm.emission_energy_multiplier = 1.15
+		sm.roughness = 0.30
+		sign_mi.material_override = sm
+		# Blender front +Y = Godot -Z, so rotate quad 180 deg around Y to face outward toward Adeline St
+		sign_mi.position = Vector3(-0.4, 3.38, -0.47)
+		sign_mi.rotation.y = PI
+		mod_root.add_child(sign_mi)
+
+	# --- MILESTONE B-2: Adjacent 1929 Cuts & Fades Barbershop Storefront + Upper Brick ---
+	var barber_root := Node3D.new()
+	barber_root.name = "MilestoneB2_BarberCommercialRow"
+	# Place flush next to Adeline Corner Market (8.1m along Adeline St local +X)
+	var row_dir := Vector3(cos(facing_yaw), 0.0, -sin(facing_yaw))
+	var b_pos := Vector3(anchor_xz.x, ay, anchor_xz.y) + row_dir * 8.15
+	b_pos.y = sample_terrain_y(b_pos.x, b_pos.z)
+	barber_root.position = b_pos
+	barber_root.rotation.y = facing_yaw
+	add_child(barber_root)
+
+	var barb_path := "res://assets/models/glb/architecture/oakland_mod_storefront_barber_v1.glb"
+	if ResourceLoader.exists(barb_path):
+		var bi := (load(barb_path) as PackedScene).instantiate() as Node3D
+		bi.name = "Mod_BarberStorefront_Ground"
+		barber_root.add_child(bi)
+	if ResourceLoader.exists(up_path):
+		var bi_up := (load(up_path) as PackedScene).instantiate() as Node3D
+		bi_up.name = "Mod_BarberUpperBrick"
+		bi_up.position = Vector3(0.0, 3.80, 0.0)
+		barber_root.add_child(bi_up)
+
+	# --- MILESTONE B-2: West Oakland Craftsman Duplex (Residential Transition) ---
+	var dup_path := "res://assets/models/glb/architecture/oakland_mod_craftsman_duplex_v1.glb"
+	if ResourceLoader.exists(dup_path):
+		var dup_pos := Vector3(anchor_xz.x, ay, anchor_xz.y) - row_dir * 10.8
+		dup_pos.y = sample_terrain_y(dup_pos.x, dup_pos.z)
+		var dup_inst := (load(dup_path) as PackedScene).instantiate() as Node3D
+		dup_inst.name = "MilestoneB2_CraftsmanDuplex"
+		dup_inst.position = dup_pos
+		dup_inst.rotation.y = facing_yaw
+		add_child(dup_inst)
+		# Grounded residential landscaping shrubs flanking the Craftsman front porch steps
+		var front_v := -dup_inst.global_transform.basis.z
+		var right_v := dup_inst.global_transform.basis.x
+		for s_off: Vector3 in [front_v * 5.2 - right_v * 2.8, front_v * 5.2 + right_v * 3.8]:
+			var sp: Vector3 = dup_pos + s_off
+			_spawn_glb_prop("res://assets/models/glb/props/ph_shrub_opt.glb", "B2_ResShrub", Vector2(sp.x, sp.z), facing_yaw, 1.05, 75.0, false)
+
+	# --- MILESTONE B-2: Street-Level Environmental Details (Fire Escape, Alley Dumpster, Utility Box) ---
+	var fe_pos := Vector3(anchor_xz.x, ay, anchor_xz.y) - row_dir * 4.25
+	_spawn_glb_prop("res://assets/models/glb/props/ph_fire_escape_opt.glb", "B2_FlushFireEscape", Vector2(fe_pos.x, fe_pos.z), facing_yaw + PI * 0.5, 0.95, 110.0, false)
+	var alley_pos := Vector3(anchor_xz.x, ay, anchor_xz.y) + row_dir * 4.0 + mod_root.global_transform.basis.z * 7.8
+	_spawn_glb_prop("res://assets/models/glb/props/oakland_dumpster_v2.glb", "B2_AlleyDumpster", Vector2(alley_pos.x, alley_pos.z), facing_yaw, 1.0, 80.0, false)
+	var util_pos := alley_pos - row_dir * 2.6
+	_spawn_glb_prop("res://assets/models/glb/props/ph_utility_box_opt.glb", "B2_AlleyUtilityBox", Vector2(util_pos.x, util_pos.z), facing_yaw, 1.0, 75.0, false)
 
 
 func _apply_igpu_performance_optimizations() -> void:

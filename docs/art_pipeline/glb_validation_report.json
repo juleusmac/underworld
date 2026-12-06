@@ -38,6 +38,25 @@
     "pass": true
   },
   {
+    "file": "assets/models/glb/architecture/oakland_mod_craftsman_duplex_v1.glb",
+    "gltf_version": "2.0",
+    "size_kb": 232.4,
+    "meshes": 2,
+    "triangles": 536,
+    "vertices": 1074,
+    "materials": 8,
+    "skins": 0,
+    "animations": [],
+    "missing_normals": 0,
+    "missing_uvs": 0,
+    "bounds_m": [
+      9.6,
+      13.225,
+      10.97
+    ],
+    "pass": true
+  },
+  {
     "file": "assets/models/glb/architecture/oakland_mod_interior_market_v1.glb",
     "gltf_version": "2.0",
     "size_kb": 34.7,
@@ -53,6 +72,44 @@
       8.0,
       5.0,
       6.0
+    ],
+    "pass": true
+  },
+  {
+    "file": "assets/models/glb/architecture/oakland_mod_interior_market_v2.glb",
+    "gltf_version": "2.0",
+    "size_kb": 256.7,
+    "meshes": 5,
+    "triangles": 348,
+    "vertices": 696,
+    "materials": 9,
+    "skins": 0,
+    "animations": [],
+    "missing_normals": 0,
+    "missing_uvs": 0,
+    "bounds_m": [
+      8.0,
+      5.0,
+      6.0
+    ],
+    "pass": true
+  },
+  {
+    "file": "assets/models/glb/architecture/oakland_mod_storefront_barber_v1.glb",
+    "gltf_version": "2.0",
+    "size_kb": 141.3,
+    "meshes": 3,
+    "triangles": 560,
+    "vertices": 968,
+    "materials": 10,
+    "skins": 0,
+    "animations": [],
+    "missing_normals": 0,
+    "missing_uvs": 0,
+    "bounds_m": [
+      11.75,
+      3.82,
+      1.78
     ],
     "pass": true
   },
