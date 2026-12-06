@@ -99,11 +99,11 @@
   {
     "file": "assets/models/glb/characters/oakland_pedestrian_mpfb_v2.glb",
     "gltf_version": "2.0",
-    "size_kb": 617.0,
+    "size_kb": 334.6,
     "meshes": 1,
-    "triangles": 15000,
-    "vertices": 8894,
-    "materials": 5,
+    "triangles": 6800,
+    "vertices": 4231,
+    "materials": 6,
     "skins": 1,
     "animations": [
       "Idle",
@@ -112,9 +112,9 @@
     "missing_normals": 0,
     "missing_uvs": 0,
     "bounds_m": [
-      1.001,
-      1.567,
-      0.435
+      1.004,
+      1.564,
+      0.439
     ],
     "pass": true
   },
@@ -143,10 +143,10 @@
   {
     "file": "assets/models/glb/characters/oakland_player_rigged_v3.glb",
     "gltf_version": "2.0",
-    "size_kb": 612.3,
+    "size_kb": 334.4,
     "meshes": 1,
-    "triangles": 15000,
-    "vertices": 8772,
+    "triangles": 6800,
+    "vertices": 4227,
     "materials": 6,
     "skins": 1,
     "animations": [
@@ -156,9 +156,9 @@
     "missing_normals": 0,
     "missing_uvs": 0,
     "bounds_m": [
-      1.207,
-      1.852,
-      0.523
+      1.208,
+      1.851,
+      0.528
     ],
     "pass": true
   },

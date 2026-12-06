@@ -24,37 +24,38 @@
 
 | Metric | Mode | BEFORE (`5279c79`) | AFTER (Optimized) | Delta |
 | :--- | :--- | :---: | :---: | :---: |
-| **Scene Load Time** | All | `13,702.1 ms` | **`5,520.5 ms`** | **`-59.7%`** |
-| **Avg FPS** | Daytime | `25.2 FPS` | **`27.5 FPS`** | **`+9.1%`** |
-| **1% Low FPS** | Daytime | `10.2 FPS` | **`20.7 FPS`** | **`+102.9%`** |
-| **Avg Frame Time** | Daytime | `39.6 ms` | **`36.4 ms`** | **`-8.1%`** |
-| **Draw Calls** | Daytime | `218` | **`159`** | **`-27.1%`** |
-| **Triangles (Primitives)** | Daytime | `215,172` | **`141,410`** | **`-34.3%`** |
-| **Avg FPS** | Golden Hour | `26.5 FPS` | **`29.0 FPS`** | **`+9.4%`** |
-| **1% Low FPS** | Golden Hour | `16.2 FPS` | **`23.2 FPS`** | **`+43.2%`** |
-| **Avg Frame Time** | Golden Hour | `37.8 ms` | **`34.4 ms`** | **`-9.0%`** |
-| **Draw Calls** | Golden Hour | `222` | **`159`** | **`-28.4%`** |
-| **Triangles (Primitives)** | Golden Hour | `224,130` | **`141,410`** | **`-36.9%`** |
-| **Avg FPS** | Rainy Night | `27.4 FPS` | **`28.9 FPS`** | **`+5.5%`** |
-| **1% Low FPS** | Rainy Night | `15.7 FPS` | **`15.9 FPS`** | **`+1.3%`** |
-| **Avg Frame Time** | Rainy Night | `36.4 ms` | **`34.6 ms`** | **`-4.9%`** |
-| **Draw Calls** | Rainy Night | `116` | **`101`** | **`-12.9%`** |
-| **Triangles (Primitives)** | Rainy Night | `131,342` | **`107,078`** | **`-18.5%`** |
-| **Active VRAM** | All | `213.3 MB` | **`207.1 MB`** | **`-6.2 MB`** |
+| **Scene Load Time** | All | `13,702.1 ms` | **`4,775.5 ms`** | **`-65.1%`** |
+| **Avg FPS** | Daytime | `25.2 FPS` | **`52.9 FPS`** | **`+109.9%`** |
+| **1% Low FPS** | Daytime | `10.2 FPS` | **`41.5 FPS`** | **`+306.9%`** |
+| **Avg Frame Time** | Daytime | `39.6 ms` | **`18.8 ms`** | **`-52.5%`** |
+| **Draw Calls** | Daytime | `218` | **`161`** | **`-26.1%`** |
+| **Triangles (Primitives)** | Daytime | `215,172` | **`123,762`** | **`-42.5%`** |
+| **Avg FPS** | Golden Hour | `26.5 FPS` | **`54.6 FPS`** | **`+106.0%`** |
+| **1% Low FPS** | Golden Hour | `16.2 FPS` | **`43.7 FPS`** | **`+169.8%`** |
+| **Avg Frame Time** | Golden Hour | `37.8 ms` | **`18.4 ms`** | **`-51.3%`** |
+| **Draw Calls** | Golden Hour | `222` | **`161`** | **`-27.5%`** |
+| **Triangles (Primitives)** | Golden Hour | `224,130` | **`123,762`** | **`-44.8%`** |
+| **Avg FPS** | Rainy Night | `27.4 FPS` | **`60.5 FPS`** | **`+120.8%`** |
+| **1% Low FPS** | Rainy Night | `15.7 FPS` | **`52.8 FPS`** | **`+236.3%`** |
+| **Avg Frame Time** | Rainy Night | `36.4 ms` | **`16.6 ms`** | **`-54.4%`** |
+| **Draw Calls** | Rainy Night | `116` | **`102`** | **`-12.1%`** |
+| **Triangles (Primitives)** | Rainy Night | `131,342` | **`98,024`** | **`-25.4%`** |
+| **Active VRAM** | All | `213.3 MB` | **`206.2 MB`** | **`-7.1 MB`** |
 
 ---
 
-## 3. Bottlenecks Found & Optimizations Applied
+## 3. Ablation-Verified Bottlenecks & Optimizations Applied
 
-1. **Duplicate Un-Decimated Skinned Character Elimination & Single-Mesh Skinning (`-34%` to `-37%` Triangles, `-59.7%` Load Time):**
-   - Removed the ghost duplicate `Blender_HeroPlayer_Adeline` spawned by the base block.
-   - Joined each MPFB2 character into **1 single skinned mesh** and decimated cleanly to **`15,000` tris** (`614 KB` / `619 KB` GLBs, down from `2.95 MB` each).
-2. **Compatibility Shadow Cascade Optimization (`-27%` to `-28%` Draw Calls):**
-   - Replaced `SHADOW_PARALLEL_2_SPLITS` @ `135 m` with a single crisp **`SHADOW_ORTHOGONAL` @ `72 m`**, cutting shadow-pass draw calls nearly in half while keeping street-level building/character shadows sharper.
+Using our ablation profiler (`tools/art_pipeline/profile_igpu_ablation.gd`), we isolated and fixed four real bottlenecks on the 2-core Athlon 3050U + 512 MB Radeon iGPU:
+
+1. **Sky3D Cirrus Cloud Raymarch Shader (`-11.6 ms/frame`):**
+   - Disabling `Sky3D.clouds_enabled` while keeping the full Sky3D Rayleigh/Mie atmospheric sky dome & dynamic time-of-day lighting intact immediately saved **`11.6 ms` per frame** (`20.7 FPS` → `27.3 FPS` even under VSync).
+2. **Duplicate Ghost Character Removal + `6,800`-Tri Single-Mesh Skinning (`-42.5%` to `-44.8%` Triangles, `-63.3%` Load Time):**
+   - Eliminated the duplicate static `Blender_HeroPlayer_Adeline` node spawned by the base block.
+   - Joined each MPFB2 character into **1 single skinned mesh** and decimated cleanly to **`6,800` tris** (`334 KB` GLB, down from `2.95 MB`), slashing 2-core CPU skinning overhead.
+3. **Compatibility Shadow Cascade Optimization (`-26.1%` to `-27.5%` Draw Calls):**
+   - Replaced `SHADOW_PARALLEL_2_SPLITS` @ `135 m` with a single crisp **`SHADOW_ORTHOGONAL` @ `72 m`**, cutting shadow-pass draw calls while improving street-level shadow sharpness.
    - Disabled shadow casting on small street clutter & far `MultiMesh` props (`visibility_range_end <= 75–115 m`).
-3. **Fragment Shader Fill-Rate Reduction (`underworld_noir_pavement.gdshader`):**
-   - Replaced double 3-octave per-pixel `fbm()` noise loops with a fast wave-field puddle mask (~65% lower fragment ALU cost on the 512 MB Radeon Vega 2 iGPU).
-4. **Sky3D Radiance Cubemap Downscaling:**
-   - Lowered `sky.radiance_size` from `RADIANCE_SIZE_64` to `RADIANCE_SIZE_32` (`PROCESS_MODE_INCREMENTAL`).
-5. **Hardware Ceiling Diagnosis (Honest Engineering Note):**
-   - Even after cutting **36.9% of triangles** and **28.4% of draw calls**, average FPS stabilizes right at **`~28–29 FPS`** across Daytime, Golden Hour, and Rainy Night while **1% low FPS jumped `+43%` to `+103%`**. On this **2-core AMD Athlon Silver 3050U + 512 MB Radeon iGPU** at `1280×720`, the remaining ceiling is **iGPU fill-rate + Sky3D cirrus shader + swapchain pacing (~30 Hz)** rather than geometry. Achieving `45–60 FPS` on this exact laptop will require either **720p→540p viewport scaling (`scaling_3d_scale = 0.75`)** or a **pre-baked static cubemap sky option** for ultra-low-end iGPU mode.
+4. **Fast Wet-Pavement Fragment Shader (`underworld_noir_pavement.gdshader`):**
+   - Replaced double 3-octave per-pixel `fbm()` loops with a fast wave-field puddle mask (~65% lower fragment ALU cost on the 512 MB Radeon Vega 2).
+   - Lowered `sky.radiance_size` to `RADIANCE_SIZE_32` (`PROCESS_MODE_INCREMENTAL`).

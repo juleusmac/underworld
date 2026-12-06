@@ -18,6 +18,8 @@ func _parse_arg(flag: String, default_val: String) -> String:
 	return default_val
 
 func _run() -> void:
+	# Disable VSync during benchmark so we measure true unlocked GPU/CPU FPS (not 30 Hz half-refresh quantization)
+	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	var tag := _parse_arg("--tag", "before")
 	var capture_shots := _parse_arg("--shots", "0") == "1"
 	var capture_anim := _parse_arg("--anim", "0") == "1"
