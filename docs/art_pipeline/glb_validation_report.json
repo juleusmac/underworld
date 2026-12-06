@@ -19,6 +19,25 @@
     "pass": true
   },
   {
+    "file": "assets/models/glb/architecture/oakland_horizon_skyline_v3.glb",
+    "gltf_version": "2.0",
+    "size_kb": 58.1,
+    "meshes": 1,
+    "triangles": 804,
+    "vertices": 1608,
+    "materials": 3,
+    "skins": 0,
+    "animations": [],
+    "missing_normals": 0,
+    "missing_uvs": 0,
+    "bounds_m": [
+      581.963,
+      196.0,
+      50.82
+    ],
+    "pass": true
+  },
+  {
     "file": "assets/models/glb/architecture/oakland_rooftop_hvac_v2.glb",
     "gltf_version": "2.0",
     "size_kb": 14.9,
@@ -53,6 +72,27 @@
       1.58,
       1.86,
       0.27
+    ],
+    "pass": true
+  },
+  {
+    "file": "assets/models/glb/characters/oakland_pedestrian_mpfb_v1.glb",
+    "gltf_version": "2.0",
+    "size_kb": 2950.7,
+    "meshes": 4,
+    "triangles": 86568,
+    "vertices": 47017,
+    "materials": 4,
+    "skins": 1,
+    "animations": [
+      "Human.rigAction"
+    ],
+    "missing_normals": 0,
+    "missing_uvs": 0,
+    "bounds_m": [
+      0.994,
+      1.545,
+      0.426
     ],
     "pass": true
   },
@@ -113,6 +153,105 @@
       3.252,
       3.2,
       3.065
+    ],
+    "pass": true
+  },
+  {
+    "file": "assets/models/glb/graphic_novel/gn_bldg_corner_storefront.glb",
+    "gltf_version": "2.0",
+    "size_kb": 72.5,
+    "meshes": 1,
+    "triangles": 932,
+    "vertices": 1872,
+    "materials": 9,
+    "skins": 0,
+    "animations": [],
+    "missing_normals": 0,
+    "missing_uvs": 0,
+    "bounds_m": [
+      14.9,
+      13.1,
+      11.12
+    ],
+    "pass": true
+  },
+  {
+    "file": "assets/models/glb/graphic_novel/gn_bldg_midrise_apartments.glb",
+    "gltf_version": "2.0",
+    "size_kb": 75.7,
+    "meshes": 1,
+    "triangles": 1124,
+    "vertices": 2012,
+    "materials": 7,
+    "skins": 0,
+    "animations": [],
+    "missing_normals": 0,
+    "missing_uvs": 0,
+    "bounds_m": [
+      15.2,
+      20.475,
+      11.475
+    ],
+    "pass": true
+  },
+  {
+    "file": "assets/models/glb/graphic_novel/gn_bldg_victorian_townhouse.glb",
+    "gltf_version": "2.0",
+    "size_kb": 37.0,
+    "meshes": 1,
+    "triangles": 468,
+    "vertices": 888,
+    "materials": 7,
+    "skins": 0,
+    "animations": [],
+    "missing_normals": 0,
+    "missing_uvs": 0,
+    "bounds_m": [
+      9.926,
+      11.9,
+      11.425
+    ],
+    "pass": true
+  },
+  {
+    "file": "assets/models/glb/graphic_novel/gn_pedestrian_v1.glb",
+    "gltf_version": "2.0",
+    "size_kb": 169.6,
+    "meshes": 1,
+    "triangles": 2376,
+    "vertices": 2512,
+    "materials": 8,
+    "skins": 1,
+    "animations": [
+      "Walk"
+    ],
+    "missing_normals": 0,
+    "missing_uvs": 0,
+    "bounds_m": [
+      0.628,
+      1.8,
+      0.35
+    ],
+    "pass": true
+  },
+  {
+    "file": "assets/models/glb/graphic_novel/gn_player_v1.glb",
+    "gltf_version": "2.0",
+    "size_kb": 168.0,
+    "meshes": 1,
+    "triangles": 2376,
+    "vertices": 2512,
+    "materials": 8,
+    "skins": 1,
+    "animations": [
+      "Idle"
+    ],
+    "missing_normals": 0,
+    "missing_uvs": 0,
+    "bounds_m": [
+      0.628,
+      1.8,
+      0.35
     ],
     "pass": true
   },
@@ -189,6 +328,25 @@
       51.53,
       17.0,
       6.663
+    ],
+    "pass": true
+  },
+  {
+    "file": "assets/models/glb/props/ph_apartment_hero_bay.glb",
+    "gltf_version": "2.0",
+    "size_kb": 267.6,
+    "meshes": 1,
+    "triangles": 518,
+    "vertices": 910,
+    "materials": 3,
+    "skins": 0,
+    "animations": [],
+    "missing_normals": 0,
+    "missing_uvs": 0,
+    "bounds_m": [
+      11.528,
+      6.039,
+      4.523
     ],
     "pass": true
   },
@@ -440,6 +598,25 @@
     "pass": true
   },
   {
+    "file": "assets/models/glb/props/ph_single_elec_pole.glb",
+    "gltf_version": "2.0",
+    "size_kb": 387.6,
+    "meshes": 1,
+    "triangles": 776,
+    "vertices": 1750,
+    "materials": 2,
+    "skins": 0,
+    "animations": [],
+    "missing_normals": 0,
+    "missing_uvs": 0,
+    "bounds_m": [
+      2.443,
+      6.13,
+      0.849
+    ],
+    "pass": true
+  },
+  {
     "file": "assets/models/glb/props/ph_street_bench_opt.glb",
     "gltf_version": "2.0",
     "size_kb": 540.8,
@@ -516,6 +693,25 @@
     "pass": true
   },
   {
+    "file": "assets/models/glb/vehicles/oakland_coupe_jolt_v3.glb",
+    "gltf_version": "2.0",
+    "size_kb": 188.5,
+    "meshes": 8,
+    "triangles": 5922,
+    "vertices": 4668,
+    "materials": 8,
+    "skins": 0,
+    "animations": [],
+    "missing_normals": 0,
+    "missing_uvs": 1,
+    "bounds_m": [
+      2.1,
+      1.72,
+      4.65
+    ],
+    "pass": true
+  },
+  {
     "file": "assets/models/glb/vehicles/oakland_coupe_v2.glb",
     "gltf_version": "2.0",
     "size_kb": 194.1,
@@ -531,6 +727,44 @@
       2.1,
       1.507,
       4.64
+    ],
+    "pass": true
+  },
+  {
+    "file": "assets/models/glb/vehicles/oakland_pickup_v2.glb",
+    "gltf_version": "2.0",
+    "size_kb": 48.4,
+    "meshes": 1,
+    "triangles": 716,
+    "vertices": 1224,
+    "materials": 6,
+    "skins": 0,
+    "animations": [],
+    "missing_normals": 0,
+    "missing_uvs": 0,
+    "bounds_m": [
+      2.22,
+      1.74,
+      5.38
+    ],
+    "pass": true
+  },
+  {
+    "file": "assets/models/glb/vehicles/oakland_suv_v2.glb",
+    "gltf_version": "2.0",
+    "size_kb": 55.7,
+    "meshes": 1,
+    "triangles": 812,
+    "vertices": 1440,
+    "materials": 6,
+    "skins": 0,
+    "animations": [],
+    "missing_normals": 0,
+    "missing_uvs": 0,
+    "bounds_m": [
+      2.12,
+      1.64,
+      4.94
     ],
     "pass": true
   }

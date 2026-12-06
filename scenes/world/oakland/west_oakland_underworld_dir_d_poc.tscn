@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/client/world/west_oakland_underworld_dir_d_poc.gd" id="1_dird"]
+
+[node name="WestOaklandUnderworldDirDPOC" type="Node3D"]
+script = ExtResource("1_dird")
+initial_lighting_mode = "golden_hour"
+enable_playable_player = true

@@ -1,0 +1,28 @@
+{
+  "pipeline": "THE_UNDERWORLD_BLENDER_PREP_V1",
+  "input": "C:\\Users\\shatt\\OneDrive\\Desktop\\1929_game_st_phase1_west_oakland_geo\\assets\\models\\glb\\vehicles\\oakland_coupe_v2.glb",
+  "output": "C:\\Users\\shatt\\OneDrive\\Desktop\\1929_game_st_phase1_west_oakland_geo\\assets\\models\\glb\\vehicles\\oakland_coupe_jolt_v3.glb",
+  "asset_type": "vehicle",
+  "timestamp": "2026-12-05T22:54:42",
+  "source_bounds_m": [
+    2.1,
+    4.64,
+    1.38
+  ],
+  "normalized_bounds_m": [
+    2.1,
+    4.64,
+    1.38
+  ],
+  "scale_applied": 1.0,
+  "uv_maps_generated": 0,
+  "materials_calibrated": 8,
+  "textures_resized": 0,
+  "tris_before": 5910,
+  "tris_after_lod0": 5910,
+  "lod1_tris": 1662,
+  "jolt_collision_node": "oakland_coupe_jolt_v3-colonly",
+  "blend_archive": "C:\\Users\\shatt\\OneDrive\\Desktop\\1929_game_st_phase1_west_oakland_geo\\assets\\blender_sources\\oakland_coupe_jolt_v3.blend",
+  "elapsed_sec": 3.88,
+  "output_size_kb": 188.5
+}
