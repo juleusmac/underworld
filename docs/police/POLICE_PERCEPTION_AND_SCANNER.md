@@ -1,13 +1,13 @@
-# POLICE PERCEPTION & VEHICLE SCANNER (revised, provisional)
+# POLICE PERCEPTION & VEHICLE SCANNER (revised R7, provisional)
 
 ## Detection vs identification
 Detection (sound/visual) != identification. Hearing a gunshot never auto-identifies shooter. Directly witnessing a crime may justify immediate intervention. Evidence-based suspect identification preserved.
 
 ## Visual perception
-FOV cone + line-of-sight raycast. Lighting/weather/distance/visibility affect identification. Officers lose sight when target leaves FOV/LOS; no tracking through buildings/solid obstacles. On loss of sight: investigate last known area, not track.
+FOV cone + line-of-sight raycast. Lighting/weather/distance/visibility affect identification. Officers lose sight when target leaves FOV/LOS; no tracking through buildings/solid obstacles. On loss of sight: investigate last known area, not track. Configurable ranges: visual 40-60m.
 
 ## Auditory perception
-Sound events with propagation (distance, walls, doors, environmental noise). Hearing != locating source. Officers investigate estimated source area. No automatic offender knowledge.
+Sound events with propagation (distance, walls, doors, environmental noise). Hearing != locating source. Officers investigate estimated source area. No automatic offender knowledge. Configurable ranges: gunshot 100-150m, loud disturbances 40-80m.
 
 ## Immediate intervention
 Directly witnessed crimes trigger immediate reaction (investigate/approach/command/detain/arrest/pursue/escalate) without heat accumulation. Not every detected disturbance = automatic arrest.
@@ -17,6 +17,33 @@ Requires player-owned vehicle + authorized customization access. Reject stolen/b
 
 ## Multiplayer/performance
 Server-authoritative detection/identification/dispatch/scanner auth/persistence. Spatial partitioning + update scheduling to reduce checks. Multiple simultaneous incidents handled. Measurable performance validation for 100-player target.
+
+## A. Witness memory and suspect descriptions
+Officers remember what they actually observed:
+- Clothing and colors
+- Approximate height and build
+- Vehicle make, color, distinguishing features
+- Direction of travel
+- Whether face was seen
+Officer who sees red hoodie but no face doesn't magically know identity.
+
+## B. Multiple officers sharing information
+Realistic coordination:
+- Officers share confirmed suspect descriptions
+- Dispatch distributes incident information
+- Nearby patrol units respond to assistance requests
+- Officers distinguish reported info from personal observations
+- Incomplete/incorrect descriptions don't become guaranteed identification
+
+## C. Different police response levels
+Situation | Response
+--- | ---
+Suspicious noise | Investigate
+Gunshot heard | Investigate estimated source
+Crime witnessed | Immediate intervention
+Suspect identified | Pursuit or detention
+Suspect escapes | Search last-known area
+Serious ongoing threat | Escalation and backup
 
 ## Ten-scenario test matrix
 1. Crime witnessed within visual range → immediate intervention.
@@ -30,4 +57,11 @@ Server-authoritative detection/identification/dispatch/scanner auth/persistence.
 9. Scanner install in unowned/stolen vehicle → rejected.
 10. Scanner broadcasts + persistence after reconnect → verified.
 
-Documentation only. No production code. Provisional tuning (visual 40-60m, gunshot 100-150m, loud 40-80m). Awaiting owner approval.
+## Additional tests (witness memory, coordination)
+11. Officer observes suspect (red hoodie, no face) → description recorded, identity unknown.
+12. Witnessing officer shares description → nearby unit receives it, treats as reported not personal.
+13. Second officer sees different suspect matching partial description → does not auto-identify.
+14. Dispatch broadcasts description → all patrol units receive, coordinate search.
+15. Suspect escapes visual range → officers search last-known area, no magical tracking.
+
+Documentation only. No production code. Provisional tuning ranges. Awaiting owner approval for implementation.
